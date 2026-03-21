@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Donor Portal — FoodBridge Ultra</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🍛</text></svg>"/>
+<link rel="stylesheet" href="../css/style.css"/>
+<style>
+  .voice-recording-overlay {
+    display: none;
+    background: rgba(0,0,0,0.7);
+    backdrop-filter: blur(8px);
+    position: fixed;
+    top: 0; left: 0; width: 100%; height: 100%;
+    z-index: 1000;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    color: white;
+  }
+  .mic-pulse {
+    width: 80px;
+    height: 80px;
+    background: var(--red-500);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2.5rem;
+    margin-bottom: 2rem;
+    box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7);
+    animation: pulse-red 1.5s infinite;
+  }
+  @keyframes pulse-red {
+    0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7); }
+    70% { transform: scale(1); box-shadow: 0 0 0 20px rgba(239, 68, 68, 0); }
+    100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
+  }
+  .waveform {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    height: 40px;
+    margin-bottom: 1rem;
+  }
+  .waveform div {
+    width: 4px;
+    background: var(--amber-400);
+    border-radius: 2px;
+    animation: wave 1s ease-in-out infinite;
+  }
+  @keyframes wave {
+    0%, 100% { height: 10px; }
+    50% { height: 40px; }
+  }
+  .voice-transcript {
+    max-width: 500px;
+    text-align: center;
+    font-style: italic;
+    opacity: 0.8;
+    margin-top: 1rem;
+  }
+</style>
+</head>
+<body>
+
+<!-- Voice Recording Overlay -->
+<div class="voice-recording-overlay" id="voiceOverlay">
+  <div class="mic-pulse">🎤</div>
+  <h2 style="font-size:1.5rem;font-weight:700">Listening...</h2>
+  <p style="color:var(--text-muted);margin-bottom:2rem">Tell us what you're donating</p>
+  <div class="waveform">
+    <div style="animation-delay:0.1s"></div>
+    <div style="animation-delay:0.3s"></div>
+    <div style="animation-delay:0.2s"></div>
+    <div style="animation-delay:0.4s"></div>
+    <div style="animation-delay:0.1s"></div>
+  </div>
+  <div class="voice-transcript" id="voiceTranscript">"I have 50 plates of chicken biryani..."</div>
+  <button class="btn btn-outline" style="margin-top:2rem;border-color:white;color:white" onclick="stopVoiceRecording()">Stop & Process</button>
+</div>
+
+<nav class="navbar" id="navbar">
+  <a href="../index.html" class="nav-brand"><div class="brand-icon">🍱</div>FoodBridge<span style="color:var(--amber-500)">Ultra</span></a>
+  <ul class="nav-links">
+    <li><a href="../index.html">Home</a></li>
+    <li><a href="donor.html" class="active">Donate Food</a></li>
+    <li><a href="volunteer.html">Volunteer</a></li>
+    <li><a href="dashboard.html">NGO Dashboard</a></li>
+    <li><a href="needs-board.html">Needs Board</a></li>
+    <li><a href="admin.html">Admin</a></li>
+    <li><a href="ai-chatbot.html" style="color:var(--amber-500);font-weight:700">🤖 AI Chatbot</a></li>
+    <li><a href="recipe-rescue.html" style="color:var(--orange-500);font-weight:700">🧑‍🍳 AI Recipe</a></li>
+    <li><a href="impact-report.html" style="color:var(--red-500);font-weight:700">📊 AI Report</a></li>
+  </ul>
+  <div class="nav-cta">
+    <a href="volunteer.html" class="btn-nav btn-nav-outline">Volunteer Instead</a>
+  </div>
+  <div class="hamburger" onclick="document.querySelector('.mobile-menu').classList.toggle('open')">
+    <span></span><span></span><span></span>
+  </div>
+</nav>
+<div class="mobile-menu">
+  <a href="../index.html">🏠 Home</a><a href="donor.html">🍛 Donate Food</a>
+  <a href="volunteer.html">🚴 Volunteer</a><a href="dashboard.html">📊 Dashboard</a><a href="needs-board.html">📋 Needs Board</a>
+</div>
+
+<!-- Page Header -->
+<div class="page-header">
+  <div class="page-header-content">
+    <div class="page-header-eyebrow">🍛 Donor Portal · Features #1, #7, #8</div>
+    <h1 class="page-header-title">Post a Food Donation</h1>
+    <p class="page-header-sub">Use voice command or AI camera — no typing needed. AI matches your donation to the nearest NGO in seconds.</p>
+  </div>
+</div>
+
+<!-- Main Layout -->
+<div class="page-layout" style="padding-top:3rem">
+
+  <!-- LEFT: FORM -->
+  <div class="page-main">
+
+    <!-- AI Input Buttons -->
+    <div class="ai-input-buttons reveal">
+      <div>
+        <p style="font-size:.78rem;font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:.07em;margin-bottom:.5rem">🤖 World-First AI Features</p>
+        <div style="display:flex;gap:.75rem;flex-wrap:wrap">
+          <button class="camera-btn" id="scanFoodBtn" onclick="window.location='ai-scanner.html'">📷 AI Food Scanner</button>
+          <button class="voice-btn" id="voiceBtn" onclick="startVoiceRecording()">🎤 Voice Donate</button>
+        </div>
+        <p style="font-size:.75rem;color:var(--text-muted);margin-top:.5rem">Scanner: Point camera at food → form auto-fills. Voice: Speak donation details naturally.</p>
+      </div>
+    </div>
+
+    <div id="aiScanResult" style="display:none;margin-bottom:1.5rem"></div>
+
+    <!-- FORM CARD -->
+    <div class="card reveal">
+      <div class="card-header">
+        <span style="font-weight:700">📋 Donation Details</span>
+        <span class="badge badge-green badge-pulse">● Secure & Verified</span>
+      </div>
+      <div class="card-body" id="donorFormContainer">
+        <form id="donorForm">
+
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">Organisation Name <span class="form-required">*</span></label>
+              <input class="form-input" type="text" placeholder="e.g. Spice Garden Restaurant" required/>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Contact Phone <span class="form-required">*</span></label>
+              <input class="form-input" type="tel" placeholder="+91 9876543210" required/>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Food Title <span class="form-required">*</span></label>
+            <input class="form-input" type="text" id="foodTitle" placeholder="e.g. Chicken Biryani Packets" required/>
+            <div class="form-hint">Be specific — helps AI match to the right NGO</div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">Category <span class="form-required">*</span></label>
+              <select class="form-select" id="foodCategory" required>
+                <option value="">Select category</option>
+                <option value="cooked">🍲 Cooked Meals</option>
+                <option value="bakery">🥖 Bakery & Bread</option>
+                <option value="fresh">🥗 Fresh Produce</option>
+                <option value="packaged">📦 Packaged / Dry</option>
+                <option value="dairy">🥛 Dairy Products</option>
+                <option value="beverages">🧃 Beverages</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Quantity <span class="form-required">*</span></label>
+              <div style="display:flex;gap:.5rem">
+                <input class="form-input" type="number" id="foodQty" placeholder="30" min="1" required style="flex:1"/>
+                <select class="form-select" id="foodUnit" style="width:120px">
+                  <option value="packets">Packets</option>
+                  <option value="kg">kg</option>
+                  <option value="portions">Portions</option>
+                  <option value="boxes">Boxes</option>
+                  <option value="litres">Litres</option>
+                  <option value="items">Items</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">Available From <span class="form-required">*</span></label>
+              <input class="form-input" type="datetime-local" id="foodPickupTime" required/>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Expires By <span class="form-required">*</span></label>
+              <input class="form-input" type="datetime-local" id="foodExpiry" required/>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Pickup Address <span class="form-required">*</span></label>
+            <input class="form-input" type="text" id="foodAddress" placeholder="Full address with landmark" required/>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Dietary Information</label>
+            <div class="checkbox-grid">
+              <label class="form-check"><input type="checkbox" value="veg"/> Vegetarian</label>
+              <label class="form-check"><input type="checkbox" value="vegan"/> Vegan</label>
+              <label class="form-check"><input type="checkbox" value="halal"/> Halal</label>
+              <label class="form-check"><input type="checkbox" value="gf"/> Gluten-Free</label>
+              <label class="form-check"><input type="checkbox" value="nuts"/> Contains Nuts</label>
+              <label class="form-check"><input type="checkbox" value="dairy"/> Contains Dairy</label>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Additional Notes</label>
+            <textarea class="form-textarea" id="foodNotes" placeholder="Storage instructions, serving suggestions, any allergens not listed above..."></textarea>
+          </div>
+
+          <!-- Good Samaritan Notice -->
+          <div style="background:var(--green-50);border:1px solid rgba(38,168,101,.2);border-radius:var(--radius-md);padding:1rem;margin-bottom:1.5rem;font-size:.8rem;color:var(--text-secondary);line-height:1.6">
+            <strong style="color:var(--green-700)">⚖️ Good Samaritan Act Protection</strong><br>
+            By submitting, you confirm this food is safe for consumption and meets basic hygiene standards. Donors are protected under Good Samaritan food donation laws.
+          </div>
+
+          <button type="submit" class="btn btn-primary w-full btn-lg">
+            🤖 Post & Run AI Match →
+          </button>
+        </form>
+      </div>
+
+      <!-- SUCCESS STATE -->
+      <div class="success-state" id="donorSuccess">
+        <div class="success-icon">✅</div>
+        <h3 class="success-title">Donation Posted!</h3>
+        <p class="success-sub">AI has matched your donation to <strong>Hope Kitchen</strong> (0.8km, 87/100 score). 3 volunteers notified. ETA: ~8 minutes.</p>
+        <div style="display:flex;gap:1rem;justify-content:center;flex-wrap:wrap">
+          <a href="#" class="btn btn-primary" onclick="location.reload()">Post Another →</a>
+          <a href="volunteer.html" class="btn btn-outline">Track Delivery</a>
+        </div>
+
+        <!-- AI Match explanation -->
+        <div style="background:var(--cream-dark);border-radius:var(--radius-lg);padding:1.5rem;margin-top:2rem;text-align:left">
+          <p style="font-weight:700;font-size:.9rem;margin-bottom:1rem">🤖 Why This Match? (Explainable AI)</p>
+          <div style="display:flex;flex-direction:column;gap:.5rem">
+            <div style="display:flex;justify-content:space-between;align-items:center;font-size:.85rem">
+              <span>📍 Distance Score (nearest: 0.8km)</span>
+              <div style="display:flex;align-items:center;gap:.5rem"><div style="width:100px;height:6px;background:rgba(0,0,0,.08);border-radius:3px;overflow:hidden"><div style="width:80%;height:100%;background:var(--green-500)"></div></div><span style="font-weight:700;color:var(--green-700)">80%</span></div>
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:center;font-size:.85rem">
+              <span>⚡ Urgency (expires in 2hrs)</span>
+              <div style="display:flex;align-items:center;gap:.5rem"><div style="width:100px;height:6px;background:rgba(0,0,0,.08);border-radius:3px;overflow:hidden"><div style="width:75%;height:100%;background:var(--amber-500)"></div></div><span style="font-weight:700;color:var(--amber-600)">75%</span></div>
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:center;font-size:.85rem">
+              <span>🏥 NGO Capacity (60% free)</span>
+              <div style="display:flex;align-items:center;gap:.5rem"><div style="width:100px;height:6px;background:rgba(0,0,0,.08);border-radius:3px;overflow:hidden"><div style="width:60%;height:100%;background:var(--blue-500)"></div></div><span style="font-weight:700;color:var(--blue-600)">60%</span></div>
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:center;font-size:.85rem">
+              <span>🥗 Preference Match (veg ✓)</span>
+              <div style="display:flex;align-items:center;gap:.5rem"><div style="width:100px;height:6px;background:rgba(0,0,0,.08);border-radius:3px;overflow:hidden"><div style="width:100%;height:100%;background:var(--green-400)"></div></div><span style="font-weight:700;color:var(--green-600)">100%</span></div>
+            </div>
+          </div>
+          <div style="margin-top:1rem;padding:.75rem;background:var(--green-100);border-radius:var(--radius-md);font-size:.85rem;color:var(--green-700);font-weight:700">
+            Final Score: 87/100 — Best available match ✓
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- FOOD STORY PREVIEW -->
+    <div class="card reveal mt-3">
+      <div class="card-header">
+        <span style="font-weight:700">📖 Feature #6 — Food Story Preview</span>
+        <span class="badge badge-blue">Tamper-evident trail</span>
+      </div>
+      <div class="card-body">
+        <p style="font-size:.875rem;color:var(--text-secondary);margin-bottom:1.5rem">Every donation gets a public Food Story page — shareable on social media for viral transparency.</p>
+        <div class="food-story-timeline">
+          <div class="story-event">
+            <div class="story-event-icon">🏪</div>
+            <div class="story-event-header">
+              <div class="story-event-title">🏪 Posted by Spice Garden Restaurant</div>
+              <div class="story-event-time">Today, 11:32am</div>
+            </div>
+            <div class="story-event-desc">40 biryani packets, expires 2pm. Vegetarian & Halal. Banjara Hills.</div>
+          </div>
+          <div class="story-event">
+            <div class="story-event-icon">🤖</div>
+            <div class="story-event-header">
+              <div class="story-event-title">🤖 AI Matched to Hope Kitchen</div>
+              <div class="story-event-time">Today, 11:32am +43s</div>
+            </div>
+            <div class="story-event-desc">Score: 87/100 — nearest, 60% capacity, preference match. 3 volunteers notified.</div>
+          </div>
+          <div class="story-event">
+            <div class="story-event-icon">🚴</div>
+            <div class="story-event-header">
+              <div class="story-event-title">🚴 Alex J. accepted pickup</div>
+              <div class="story-event-time">Today, 11:35am</div>
+            </div>
+            <div class="story-event-desc">ETA 8 minutes. Live tracking enabled — donor & NGO can watch in real time.</div>
+          </div>
+          <div class="story-event" style="opacity:.4">
+            <div class="story-event-icon">✅</div>
+            <div class="story-event-header">
+              <div class="story-event-title">✅ Delivered — awaiting confirmation</div>
+              <div class="story-event-time">Pending...</div>
+            </div>
+            <div class="story-event-desc">Awaiting delivery proof photo and NGO confirmation.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- RIGHT SIDEBAR -->
+  <div class="page-sidebar">
+
+    <!-- My Impact -->
+    <div class="sidebar-card reveal">
+      <div class="sidebar-card-header">🌱 My Impact This Month</div>
+      <div class="sidebar-card-body">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;text-align:center">
+          <div style="padding:.75rem;background:var(--green-50);border-radius:var(--radius-md)">
+            <div style="font-family:var(--font-display);font-size:1.5rem;font-weight:700;color:var(--green-700)" data-count="85">0</div>
+            <div style="font-size:.75rem;color:var(--text-muted);margin-top:.2rem">Meals Donated</div>
+          </div>
+          <div style="padding:.75rem;background:var(--amber-100);border-radius:var(--radius-md)">
+            <div style="font-family:var(--font-display);font-size:1.5rem;font-weight:700;color:var(--amber-600)" data-count="3">0</div>
+            <div style="font-size:.75rem;color:var(--text-muted);margin-top:.2rem">Donations</div>
+          </div>
+          <div style="padding:.75rem;background:var(--blue-100);border-radius:var(--radius-md)">
+            <div style="font-family:var(--font-display);font-size:1.5rem;font-weight:700;color:var(--blue-600)">2.1kg</div>
+            <div style="font-size:.75rem;color:var(--text-muted);margin-top:.2rem">CO2 Saved</div>
+          </div>
+          <div style="padding:.75rem;background:var(--red-100);border-radius:var(--radius-md)">
+            <div style="font-family:var(--font-display);font-size:1.5rem;font-weight:700;color:var(--red-600)">0</div>
+            <div style="font-size:.75rem;color:var(--text-muted);margin-top:.2rem">Expired</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Nearby NGOs -->
+    <div class="sidebar-card reveal">
+      <div class="sidebar-card-header">🏥 Nearby NGOs</div>
+      <div class="sidebar-card-body" style="padding:0">
+        <div style="display:flex;flex-direction:column">
+          <div style="padding:1rem 1.25rem;border-bottom:1px solid rgba(0,0,0,.06);display:flex;align-items:center;justify-content:space-between">
+            <div>
+              <div style="font-weight:600;font-size:.9rem">Hope Kitchen</div>
+              <div style="font-size:.78rem;color:var(--text-muted)">0.8km · 60% capacity</div>
+            </div>
+            <div style="text-align:right">
+              <div class="badge badge-green">● Accepting</div>
+              <div style="font-size:.72rem;color:var(--text-muted);margin-top:.25rem">Score: 87</div>
+            </div>
+          </div>
+          <div style="padding:1rem 1.25rem;border-bottom:1px solid rgba(0,0,0,.06);display:flex;align-items:center;justify-content:space-between">
+            <div>
+              <div style="font-weight:600;font-size:.9rem">Community Care</div>
+              <div style="font-size:.78rem;color:var(--text-muted)">2.1km · 44% capacity</div>
+            </div>
+            <div style="text-align:right">
+              <div class="badge badge-green">● Accepting</div>
+              <div style="font-size:.72rem;color:var(--text-muted);margin-top:.25rem">Score: 72</div>
+            </div>
+          </div>
+          <div style="padding:1rem 1.25rem;display:flex;align-items:center;justify-content:space-between">
+            <div>
+              <div style="font-weight:600;font-size:.9rem">Sunrise Food Bank</div>
+              <div style="font-size:.78rem;color:var(--text-muted)">3.4km · 33% capacity</div>
+            </div>
+            <div style="text-align:right">
+              <div class="badge badge-green">● Accepting</div>
+              <div style="font-size:.72rem;color:var(--text-muted);margin-top:.25rem">Score: 65</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Past Donations -->
+    <div class="sidebar-card reveal">
+      <div class="sidebar-card-header">📋 Recent Donations</div>
+      <div class="sidebar-card-body" style="padding:0">
+        <div style="display:flex;flex-direction:column">
+          <div style="padding:.9rem 1.25rem;border-bottom:1px solid rgba(0,0,0,.06);display:flex;align-items:center;justify-content:space-between">
+            <div><div style="font-weight:600;font-size:.85rem">Biryani Packets (40)</div><div style="font-size:.75rem;color:var(--text-muted)">Mar 18 · Hope Kitchen</div></div>
+            <span class="badge badge-green">✓ Delivered</span>
+          </div>
+          <div style="padding:.9rem 1.25rem;border-bottom:1px solid rgba(0,0,0,.06);display:flex;align-items:center;justify-content:space-between">
+            <div><div style="font-weight:600;font-size:.85rem">Bread Loaves (25)</div><div style="font-size:.75rem;color:var(--text-muted)">Mar 14 · Sunrise Food Bank</div></div>
+            <span class="badge badge-green">✓ Delivered</span>
+          </div>
+          <div style="padding:.9rem 1.25rem;display:flex;align-items:center;justify-content:space-between">
+            <div><div style="font-weight:600;font-size:.85rem">Fruit Boxes (20)</div><div style="font-size:.75rem;color:var(--text-muted)">Mar 10 · Community Care</div></div>
+            <span class="badge badge-green">✓ Delivered</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tips -->
+    <div class="sidebar-card card-green reveal">
+      <div class="card-body">
+        <h4 style="font-weight:700;margin-bottom:.75rem">💡 Tips for Fast Matching</h4>
+        <ul style="list-style:none;display:flex;flex-direction:column;gap:.5rem;font-size:.875rem;opacity:.9">
+          <li>📷 Use AI scanner to save time</li>
+          <li>⏰ Post at least 2hrs before expiry</li>
+          <li>📍 Add accurate address for fast routing</li>
+          <li>🏷️ Check dietary tags for better matches</li>
+          <li>📸 Add a photo to increase trust</li>
+        </ul>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<footer style="background:var(--dark);color:rgba(249,250,251,.5);padding:2rem;text-align:center;font-size:.875rem;margin-top:4rem">
+  🍱 FoodBridge Ultra · <a href="../index.html" style="color:var(--green-400)">Back to Home</a>
+</footer>
+
+<div id="toast-container"></div>
+<script src="../js/firebase-config.js"></script>
+<script src="../js/main.js"></script>
+<script>
+// Set default datetime values
+document.addEventListener('DOMContentLoaded', () => {
+  const now = new Date();
+  const nowStr = now.toISOString().slice(0,16);
+  const in4h = new Date(now.getTime() + 4*3600000).toISOString().slice(0,16);
+  const pickupEl = document.getElementById('foodPickupTime');
+  const expiryEl = document.getElementById('foodExpiry');
+  if (pickupEl) pickupEl.value = nowStr;
+  if (expiryEl) expiryEl.value = in4h;
+
+  // Auto-fill from AI Scanner result
+  try {
+    const saved = sessionStorage.getItem('aiScanResult');
+    if (saved) {
+      const data = JSON.parse(saved);
+      if (data.title) {
+        const titleEl = document.getElementById('foodTitle');
+        const catEl   = document.getElementById('foodCategory');
+        const notesEl = document.getElementById('foodNotes');
+        const expEl   = document.getElementById('foodExpiry');
+        if (titleEl) titleEl.value = data.title;
+        if (catEl && data.category) catEl.value = data.category;
+        if (notesEl && data.notes) notesEl.value = data.notes;
+        if (expEl && data.expiry) expEl.value = data.expiry;
+        // Show AI scan result panel
+        const panel = document.getElementById('aiScanResult');
+        if (panel) {
+          panel.style.display = 'block';
+          panel.innerHTML = `
+            <div style="padding:1rem;background:var(--green-50);border-radius:var(--radius-md);border:1px solid rgba(38,168,101,.2);margin-bottom:1rem">
+              <p style="font-weight:700;color:var(--green-700);margin-bottom:.5rem">🤖 AI Scanner Pre-filled Form</p>
+              <p style="font-size:.875rem;color:var(--text-secondary)">Detected: <strong>${data.title}</strong> · ${data.calories || '?'} kcal · Freshness: <strong>${data.freshness || 'Good'}</strong></p>
+              <p style="font-size:.75rem;color:var(--text-muted)">YOLOv8 · USDA database · Fields auto-populated</p>
+            </div>
+          `;
+        }
+        showToast('✅ Scanner Data Loaded', '🤖 Form pre-filled from AI food scanner!', 'success', 4000);
+        sessionStorage.removeItem('aiScanResult'); // Clear after use
+      }
+    }
+  } catch(e) {}
+});
+
+// 🎤 VOICE RECORDING LOGIC
+let recognition;
+function startVoiceRecording() {
+  const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SpeechRecognition) {
+    alert("Speech Recognition not supported in this browser. Please use Chrome.");
+    return;
+  }
+  
+  recognition = new SpeechRecognition();
+  recognition.lang = 'en-IN'; // Supports Indian accent better
+  recognition.interimResults = true;
+  
+  const overlay = document.getElementById('voiceOverlay');
+  const transcriptEl = document.getElementById('voiceTranscript');
+  overlay.style.display = 'flex';
+  transcriptEl.innerText = "Listening...";
+
+  recognition.onresult = (event) => {
+    let transcript = "";
+    for (let i = event.resultIndex; i < event.results.length; ++i) {
+      transcript += event.results[i][0].transcript;
+    }
+    transcriptEl.innerText = `"${transcript}"`;
+  };
+
+  recognition.onend = () => {
+    // Wait a bit to show the final transcript
+    setTimeout(() => {
+      const finalTranscript = transcriptEl.innerText.replace(/"/g, '');
+      if (finalTranscript && finalTranscript !== "Listening...") {
+        processVoiceTranscript(finalTranscript);
+      } else {
+        overlay.style.display = 'none';
+      }
+    }, 1000);
+  };
+
+  recognition.start();
+}
+
+function stopVoiceRecording() {
+  if (recognition) recognition.stop();
+}
+
+async function processVoiceTranscript(transcript) {
+  const overlay = document.getElementById('voiceOverlay');
+  const transcriptEl = document.getElementById('voiceTranscript');
+  transcriptEl.innerText = "🧠 AI Parsing...";
+  
+  try {
+    const response = await fetch('/api/ai/voice-parse', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ transcript })
+    });
+    const data = await response.json();
+    
+    if (data.success && data.parsed) {
+      const p = data.parsed;
+      if (p.title) document.getElementById('foodTitle').value = p.title;
+      if (p.category) document.getElementById('foodCategory').value = p.category;
+      if (p.quantity) document.getElementById('foodQty').value = p.quantity;
+      if (p.unit) document.getElementById('foodUnit').value = p.unit;
+      if (p.address) document.getElementById('foodAddress').value = p.address;
+      if (p.notes) document.getElementById('foodNotes').value = p.notes;
+      
+      // Dietary tags
+      if (p.dietary && Array.isArray(p.dietary)) {
+        const checks = document.querySelectorAll('.checkbox-grid input[type="checkbox"]');
+        checks.forEach(c => {
+          if (p.dietary.includes(c.value)) c.checked = true;
+        });
+      }
+      
+      showToast('🎤 Voice Data Processed', '🤖 Form filled using AI!', 'success');
+    }
+  } catch (e) {
+    console.error('Voice parse error:', e);
+    showToast('❌ Error', 'Could not parse voice data.', 'error');
+  } finally {
+    overlay.style.display = 'none';
+  }
+}
+</script>
+</body>
+</html>

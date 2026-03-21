@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Volunteer App — FoodBridge Ultra</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🚴</text></svg>"/>
+<link rel="stylesheet" href="../css/style.css"/>
+</head>
+<body>
+
+<nav class="navbar" id="navbar">
+  <a href="../index.html" class="nav-brand"><div class="brand-icon">🍱</div>FoodBridge<span style="color:var(--amber-500)">Ultra</span></a>
+  <ul class="nav-links">
+    <li><a href="../index.html">Home</a></li>
+    <li><a href="donor.html">Donate Food</a></li>
+    <li><a href="volunteer.html" class="active">Volunteer</a></li>
+    <li><a href="dashboard.html">NGO Dashboard</a></li>
+    <li><a href="needs-board.html">Needs Board</a></li>
+    <li><a href="carbon-passport.html">Carbon Passport</a></li>
+    <li><a href="admin.html">Admin</a></li>
+  </ul>
+  <div class="hamburger" onclick="document.querySelector('.mobile-menu').classList.toggle('open')">
+    <span></span><span></span><span></span>
+  </div>
+</nav>
+<div class="mobile-menu">
+  <a href="../index.html">🏠 Home</a><a href="donor.html">🍛 Donate Food</a>
+  <a href="volunteer.html">🚴 Volunteer</a><a href="dashboard.html">📊 Dashboard</a><a href="needs-board.html">📋 Needs</a>
+</div>
+
+<div class="page-header">
+  <div class="page-header-content">
+    <div class="page-header-eyebrow">🚴 Volunteer Portal · Features #4, #5, #9</div>
+    <h1 class="page-header-title">Volunteer Dashboard</h1>
+    <p class="page-header-sub">Accept pickup tasks, earn Carbon Passport credits, and climb the leaderboard. Bundle routes save time.</p>
+  </div>
+</div>
+
+<div class="page-layout" style="padding-top:3rem">
+  <div class="page-main">
+
+    <!-- Profile Card -->
+    <div class="volunteer-profile reveal">
+      <div class="profile-avatar">👤</div>
+      <div>
+        <div class="profile-name">Alex Johnson</div>
+        <div class="profile-sub">🌟 Volunteer · Joined Jan 2025 · Hyderabad</div>
+        <div style="display:flex;gap:.5rem;margin-top:.5rem">
+          <span class="badge badge-dark">🥉 Rank #3</span>
+          <span class="badge badge-dark">⭐ 4.9 rating</span>
+          <span class="badge badge-amber">420 pts</span>
+        </div>
+      </div>
+      <div class="profile-stats">
+        <div class="profile-stat">
+          <div class="profile-stat-value" data-count="34">0</div>
+          <div class="profile-stat-label">Deliveries</div>
+        </div>
+        <div class="profile-stat">
+          <div class="profile-stat-value" data-count="847">0</div>
+          <div class="profile-stat-label">Meals Saved</div>
+        </div>
+        <div class="profile-stat">
+          <div class="profile-stat-value">2.1t</div>
+          <div class="profile-stat-label">CO2 Saved</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Live Tracking Map -->
+    <div class="card reveal mb-3">
+      <div class="card-header">
+        <span style="font-weight:700">📡 Feature #9 — Live Volunteer Tracking Map</span>
+        <span class="badge badge-amber badge-pulse">● LIVE TRACKING</span>
+      </div>
+      <div class="card-body" style="padding:0">
+        <div class="tracking-map">
+          <div class="tracking-grid"></div>
+          <!-- Route -->
+          <div class="tracking-route" style="top:60%;left:20%;width:200px;transform:rotate(-15deg)"></div>
+          <!-- Origin (Pickup) -->
+          <div class="tracking-origin" style="top:62%;left:18%" title="Pickup: Spice Garden"></div>
+          <!-- Destination (NGO) -->
+          <div class="tracking-dest" style="top:37%;left:68%" title="NGO: Hope Kitchen"></div>
+          <!-- Volunteer dot -->
+          <div class="tracking-volunteer" style="top:58%;left:24%"></div>
+          <!-- Labels -->
+          <span style="position:absolute;top:65%;left:12%;font-size:.65rem;color:rgba(255,255,255,.5);font-weight:700">📍 PICKUP</span>
+          <span style="position:absolute;top:30%;left:65%;font-size:.65rem;color:rgba(255,255,255,.5);font-weight:700">🏥 NGO</span>
+          <div class="tracking-eta">🕐 ETA: ~10 min</div>
+          <div style="position:absolute;top:1rem;left:1rem;display:flex;gap:.5rem">
+            <span style="padding:.35rem .8rem;background:rgba(0,0,0,.7);color:#fff;border-radius:99px;font-size:.72rem;font-weight:700;backdrop-filter:blur(10px)">🚴 Alex J. — Active Task</span>
+            <span class="badge badge-green badge-pulse" style="background:rgba(0,0,0,.7)">● Live</span>
+          </div>
+        </div>
+        <div style="padding:1rem 1.5rem;background:var(--cream-dark);display:flex;gap:1rem;font-size:.85rem;align-items:center">
+          <span>📍 <strong>Pickup:</strong> Spice Garden, Banjara Hills</span>
+          <span style="color:var(--text-muted)">→</span>
+          <span>🏥 <strong>NGO:</strong> Hope Kitchen, Jubilee Hills</span>
+          <span class="badge badge-amber" style="margin-left:auto">1.4km route</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Available Tasks -->
+    <div class="reveal">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1.25rem">
+        <h2 style="font-size:1.1rem;font-weight:700">📋 Available Tasks</h2>
+        <div style="display:flex;gap:.5rem">
+          <span class="badge badge-red">🔥 1 Urgent</span>
+          <span class="badge badge-amber">📦 1 Bundle</span>
+          <span class="badge badge-green">2 Normal</span>
+        </div>
+      </div>
+      <div class="tasks-grid">
+
+        <!-- URGENT TASK -->
+        <div class="task-card urgent reveal">
+          <div class="task-card-header">
+            <div style="display:flex;align-items:center;gap:.5rem">
+              <span style="font-size:1.1rem">🔥</span>
+              <span style="font-weight:700">Biryani Packets — Spice Garden</span>
+            </div>
+            <div style="display:flex;align-items:center;gap:.5rem">
+              <span class="badge badge-red badge-pulse">🔥 URGENT 52min</span>
+              <span class="badge badge-green">+65 pts</span>
+            </div>
+          </div>
+          <div class="task-card-body">
+            <div class="task-locations">
+              <div class="task-loc">
+                <div class="task-loc-label">📍 Pickup</div>
+                <div class="task-loc-name">Spice Garden Restaurant</div>
+                <div style="font-size:.78rem;color:var(--text-muted)">Banjara Hills · 0.6km</div>
+              </div>
+              <div class="task-arrow">→</div>
+              <div class="task-loc">
+                <div class="task-loc-label">🏥 Delivery</div>
+                <div class="task-loc-name">Hope Kitchen</div>
+                <div style="font-size:.78rem;color:var(--text-muted)">Jubilee Hills · 1.4km total</div>
+              </div>
+            </div>
+            <div style="display:flex;gap:.5rem;flex-wrap:wrap">
+              <span class="badge badge-amber">🍛 40 packets</span>
+              <span class="badge badge-green">Vegetarian ✓</span>
+              <span class="badge badge-green">Halal ✓</span>
+            </div>
+          </div>
+          <div class="task-card-footer">
+            <div class="task-meta">
+              <div class="task-meta-item">⏱ 8 min ETA</div>
+              <div class="task-meta-item">📏 1.4km</div>
+              <div class="task-meta-item">+65 pts</div>
+            </div>
+            <div class="task-actions">
+              <button class="btn btn-outline btn-sm">🗺️ Route</button>
+              <button class="btn btn-primary btn-sm task-accept-btn">✓ Accept Task</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- BUNDLE TASK (Feature 5) -->
+        <div class="task-card bundle reveal">
+          <div class="task-card-header">
+            <div style="display:flex;align-items:center;gap:.5rem">
+              <span style="font-size:1.1rem">🔗</span>
+              <span style="font-weight:700">🔗 Bundle Route — 3 Pickups (Feature #5)</span>
+            </div>
+            <div style="display:flex;align-items:center;gap:.5rem">
+              <span class="badge badge-amber">BUNDLE</span>
+              <span class="badge badge-green">+120 pts</span>
+            </div>
+          </div>
+          <div class="task-card-body">
+            <div style="background:var(--amber-100);border-radius:var(--radius-md);padding:.85rem;margin-bottom:1rem;font-size:.85rem">
+              <strong style="color:var(--amber-600)">🤖 AI Bundle Engine:</strong> Grouped 3 nearby donations into 1 optimized route. Saves 12km vs separate pickups.
+            </div>
+            <div style="display:flex;flex-direction:column;gap:.5rem;margin-bottom:1rem">
+              <div style="display:flex;align-items:center;gap:.75rem;padding:.6rem .85rem;background:#fff;border-radius:var(--radius-md);border:1px solid rgba(0,0,0,.06);font-size:.85rem">
+                <span>🅐</span><div><strong>Golden Bakery</strong> — 25 bread loaves · Jubilee Hills</div><span class="badge badge-amber" style="margin-left:auto">0.4km</span>
+              </div>
+              <div style="display:flex;align-items:center;gap:.75rem;padding:.6rem .85rem;background:#fff;border-radius:var(--radius-md);border:1px solid rgba(0,0,0,.06);font-size:.85rem">
+                <span>🅑</span><div><strong>Anna Catering</strong> — 30kg curry · Madhapur</div><span class="badge badge-amber" style="margin-left:auto">0.9km</span>
+              </div>
+              <div style="display:flex;align-items:center;gap:.75rem;padding:.6rem .85rem;background:#fff;border-radius:var(--radius-md);border:1px solid rgba(0,0,0,.06);font-size:.85rem">
+                <span>🅒</span><div><strong>Fresh Farms</strong> — 20 fruit boxes · Gachibowli</div><span class="badge badge-amber" style="margin-left:auto">1.2km</span>
+              </div>
+            </div>
+            <div style="font-size:.85rem;color:var(--text-secondary)">→ All deliver to: <strong>Sunrise Food Bank, Kondapur</strong></div>
+          </div>
+          <div class="task-card-footer">
+            <div class="task-meta">
+              <div class="task-meta-item">⏱ 22 min total</div>
+              <div class="task-meta-item">📏 3.8km route</div>
+              <div class="task-meta-item">+120 pts</div>
+            </div>
+            <div class="task-actions">
+              <button class="btn btn-outline btn-sm">🗺️ Bundle Route</button>
+              <button class="btn btn-amber btn-sm task-accept-btn">✓ Accept Bundle</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- NORMAL TASK -->
+        <div class="task-card normal reveal">
+          <div class="task-card-header">
+            <div style="display:flex;align-items:center;gap:.5rem">
+              <span style="font-size:1.1rem">🥗</span>
+              <span style="font-weight:700">Vegetable Curry — Anna Catering</span>
+            </div>
+            <div style="display:flex;align-items:center;gap:.5rem">
+              <span class="badge badge-green">Normal</span>
+              <span class="badge badge-green">+45 pts</span>
+            </div>
+          </div>
+          <div class="task-card-body">
+            <div class="task-locations">
+              <div class="task-loc">
+                <div class="task-loc-label">📍 Pickup</div>
+                <div class="task-loc-name">Anna Catering</div>
+                <div style="font-size:.78rem;color:var(--text-muted)">Madhapur · 1.1km</div>
+              </div>
+              <div class="task-arrow">→</div>
+              <div class="task-loc">
+                <div class="task-loc-label">🏥 Delivery</div>
+                <div class="task-loc-name">Community Care</div>
+                <div style="font-size:.78rem;color:var(--text-muted)">Gachibowli · 2.3km total</div>
+              </div>
+            </div>
+            <div style="display:flex;gap:.5rem;flex-wrap:wrap">
+              <span class="badge badge-green">🥗 30kg</span>
+              <span class="badge badge-green">Vegan ✓</span>
+              <span class="badge badge-blue">Expires 4h</span>
+            </div>
+          </div>
+          <div class="task-card-footer">
+            <div class="task-meta">
+              <div class="task-meta-item">⏱ 12 min ETA</div>
+              <div class="task-meta-item">📏 2.3km</div>
+              <div class="task-meta-item">+45 pts</div>
+            </div>
+            <div class="task-actions">
+              <button class="btn btn-outline btn-sm">🗺️ Route</button>
+              <button class="btn btn-primary btn-sm task-accept-btn">✓ Accept</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- IN PROGRESS TASK -->
+        <div class="task-card normal reveal">
+          <div class="task-card-header">
+            <div style="display:flex;align-items:center;gap:.5rem">
+              <span style="font-size:1.1rem">📦</span>
+              <span style="font-weight:700">Fresh Bread — Golden Bakery</span>
+            </div>
+            <div style="display:flex;align-items:center;gap:.5rem">
+              <span class="badge badge-amber badge-pulse">🚴 En Route</span>
+            </div>
+          </div>
+          <div class="task-card-body">
+            <div class="task-locations">
+              <div class="task-loc">
+                <div class="task-loc-label">📍 Pickup</div>
+                <div class="task-loc-name">Golden Bakery</div>
+                <div style="font-size:.78rem;color:var(--text-muted)">Jubilee Hills · ✓ Picked up</div>
+              </div>
+              <div class="task-arrow">→</div>
+              <div class="task-loc">
+                <div class="task-loc-label">🏥 Delivery</div>
+                <div class="task-loc-name">Sunrise Food Bank</div>
+                <div style="font-size:.78rem;color:var(--text-muted)">Kondapur · 1.8km remaining</div>
+              </div>
+            </div>
+            <div class="progress-bar-container">
+              <div class="progress-bar-fill" style="width:65%"></div>
+            </div>
+            <div style="font-size:.78rem;color:var(--text-muted);margin-top:.35rem">65% complete · ~5 min remaining</div>
+          </div>
+          <div class="task-card-footer">
+            <div class="task-meta">
+              <div class="task-meta-item">🍞 25 loaves</div>
+              <div class="task-meta-item">📏 1.8km left</div>
+            </div>
+            <div class="task-actions">
+              <button class="btn btn-primary btn-sm task-complete-btn">✅ Mark Delivered</button>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- SIDEBAR -->
+  <div class="page-sidebar">
+
+    <!-- Carbon Passport (Feature 4) -->
+    <div class="carbon-passport reveal">
+      <div class="passport-header">
+        <div class="passport-logo">
+          <div class="passport-eyebrow">🌱 FoodBridge Ultra</div>
+          <div class="passport-title">Carbon Passport</div>
+        </div>
+        <div class="passport-qr">🔲</div>
+      </div>
+      <div class="passport-name">Alex Johnson</div>
+      <div class="passport-subtitle">Volunteer · Hyderabad · Since Jan 2025</div>
+      <div class="passport-metrics">
+        <div class="passport-metric">
+          <span class="passport-metric-value" data-count="847">0</span>
+          <div class="passport-metric-label">Meals Saved</div>
+        </div>
+        <div class="passport-metric">
+          <span class="passport-metric-value">2.1t</span>
+          <div class="passport-metric-label">CO2 Prevented</div>
+        </div>
+        <div class="passport-metric">
+          <span class="passport-metric-value" data-count="34">0</span>
+          <div class="passport-metric-label">Deliveries</div>
+        </div>
+      </div>
+      <div class="passport-equivalents">
+        <div class="equiv-item">
+          <span class="equiv-icon">🌳</span>
+          <div>96 trees</div>
+        </div>
+        <div class="equiv-item">
+          <span class="equiv-icon">🚗</span>
+          <div>8,400km</div>
+        </div>
+        <div class="equiv-item">
+          <span class="equiv-icon">✈️</span>
+          <div>2.8 flights</div>
+        </div>
+      </div>
+      <button class="share-passport-btn">📤 Share My Carbon Passport</button>
+    </div>
+
+    <!-- Leaderboard -->
+    <div class="sidebar-card reveal">
+      <div class="sidebar-card-header">🏆 Leaderboard — This Week</div>
+      <div class="sidebar-card-body">
+        <div class="leaderboard">
+          <div class="lb-item">
+            <div class="lb-rank">🥇</div>
+            <div class="lb-avatar">P</div>
+            <div class="lb-info">
+              <div class="lb-name">Priya Sharma</div>
+              <div class="lb-sub">52 deliveries · 1,420 meals</div>
+            </div>
+            <div class="lb-points">680 pts</div>
+          </div>
+          <div class="lb-item">
+            <div class="lb-rank">🥈</div>
+            <div class="lb-avatar" style="background:linear-gradient(135deg,var(--blue-600),var(--blue-400))">R</div>
+            <div class="lb-info">
+              <div class="lb-name">Ravi Kumar</div>
+              <div class="lb-sub">38 deliveries · 980 meals</div>
+            </div>
+            <div class="lb-points">510 pts</div>
+          </div>
+          <div class="lb-item highlight">
+            <div class="lb-rank">🥉</div>
+            <div class="lb-avatar" style="background:linear-gradient(135deg,var(--amber-600),var(--amber-400))">A</div>
+            <div class="lb-info">
+              <div class="lb-name">Alex Johnson <span style="font-size:.7rem;color:var(--green-600)">(You)</span></div>
+              <div class="lb-sub">34 deliveries · 847 meals</div>
+            </div>
+            <div class="lb-points">420 pts</div>
+          </div>
+          <div class="lb-item">
+            <div class="lb-rank" style="font-size:.9rem;color:var(--text-muted)">4</div>
+            <div class="lb-avatar" style="background:linear-gradient(135deg,#6d28d9,#7c3aed)">D</div>
+            <div class="lb-info">
+              <div class="lb-name">Divya Reddy</div>
+              <div class="lb-sub">29 deliveries · 720 meals</div>
+            </div>
+            <div class="lb-points">380 pts</div>
+          </div>
+          <div class="lb-item">
+            <div class="lb-rank" style="font-size:.9rem;color:var(--text-muted)">5</div>
+            <div class="lb-avatar" style="background:linear-gradient(135deg,#dc2626,#ef4444)">S</div>
+            <div class="lb-info">
+              <div class="lb-name">Suresh Babu</div>
+              <div class="lb-sub">22 deliveries · 560 meals</div>
+            </div>
+            <div class="lb-points">290 pts</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Registration Form -->
+    <div class="sidebar-card reveal">
+      <div class="sidebar-card-header">🚀 New? Register as Volunteer</div>
+      <div class="sidebar-card-body">
+        <form onsubmit="event.preventDefault();showToast('🎉 Registered!','Welcome to FoodBridge! Check your email for verification.','success')">
+          <div class="form-group">
+            <label class="form-label">Full Name</label>
+            <input class="form-input" type="text" placeholder="Your name"/>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Phone</label>
+            <input class="form-input" type="tel" placeholder="+91 9876543210"/>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Service Area</label>
+            <select class="form-select">
+              <option>Banjara Hills</option>
+              <option>Jubilee Hills</option>
+              <option>Madhapur</option>
+              <option>Gachibowli</option>
+              <option>Kondapur</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Vehicle Type</label>
+            <select class="form-select">
+              <option>🚴 Bicycle</option>
+              <option>🛵 Scooter / Bike</option>
+              <option>🚗 Car</option>
+              <option>🚶 Walking (nearby only)</option>
+            </select>
+          </div>
+          <button type="submit" class="btn btn-primary w-full">Join as Volunteer →</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<footer style="background:var(--dark);color:rgba(249,250,251,.5);padding:2rem;text-align:center;font-size:.875rem;margin-top:4rem">
+  🍱 FoodBridge Ultra · <a href="../index.html" style="color:var(--green-400)">Back to Home</a>
+</footer>
+
+<div id="toast-container"></div>
+<script src="../js/firebase-config.js"></script>
+<script src="../js/main.js"></script>
+</body>
+</html>

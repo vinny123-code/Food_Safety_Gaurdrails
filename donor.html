@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Donor Portal — FoodBridge</title>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,300;0,600;0,900;1,300&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css"/>
+</head>
+<body>
+
+<nav class="nav" id="nav">
+  <div class="nav-inner">
+    <a href="index.html" class="logo">
+      <span class="logo-icon">🌉</span>
+      <span>Food<strong>Bridge</strong></span>
+    </a>
+    <ul class="nav-links">
+      <li><a href="index.html">Home</a></li>
+      <li><a href="volunteer.html">Volunteer App</a></li>
+      <li><a href="dashboard.html">NGO Dashboard</a></li>
+    </ul>
+    <button class="hamburger" id="hamburger">&#9776;</button>
+  </div>
+  <div class="mobile-menu" id="mobileMenu">
+    <a href="index.html">Home</a>
+    <a href="volunteer.html">Volunteer App</a>
+    <a href="dashboard.html">NGO Dashboard</a>
+  </div>
+</nav>
+
+<div class="page-header">
+  <div class="container">
+    <div class="section-label" style="color:#fbbf24;">Donor Portal</div>
+    <h1>List Your Surplus Food</h1>
+    <p>Help us redirect food from waste to those who need it most. Takes less than 2 minutes.</p>
+  </div>
+</div>
+
+<section class="form-section">
+  <div class="container">
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:32px;align-items:start;">
+
+      <!-- DONATION FORM -->
+      <div class="form-card">
+        <h2 class="form-title">🍱 New Donation Listing</h2>
+        <form id="donorForm">
+          <div class="form-group">
+            <label>Organization / Restaurant Name</label>
+            <input type="text" placeholder="e.g. Spice Garden Restaurant" required/>
+          </div>
+          <div class="form-group">
+            <label>Food Description</label>
+            <input type="text" placeholder="e.g. 50 vegetarian meals — rice + curry" required/>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Quantity</label>
+              <input type="number" placeholder="50" min="1" required/>
+            </div>
+            <div class="form-group">
+              <label>Unit</label>
+              <select>
+                <option>Meals / Portions</option>
+                <option>Kilograms (kg)</option>
+                <option>Litres</option>
+                <option>Packets</option>
+                <option>Boxes</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Food Category</label>
+            <select required>
+              <option value="">Select category</option>
+              <option>Cooked / Ready-to-eat</option>
+              <option>Raw Produce (Fruits/Vegetables)</option>
+              <option>Bakery / Bread</option>
+              <option>Dairy Products</option>
+              <option>Dry Goods / Grains</option>
+              <option>Beverages</option>
+            </select>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Pickup Available From</label>
+              <input type="datetime-local" required/>
+            </div>
+            <div class="form-group">
+              <label>Expires By</label>
+              <input type="datetime-local" required/>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Pickup Address</label>
+            <input type="text" placeholder="123 Main Street, City" required/>
+          </div>
+          <div class="form-group">
+            <label>Dietary Information</label>
+            <div style="display:flex;gap:16px;flex-wrap:wrap;margin-top:8px;">
+              <label style="display:flex;align-items:center;gap:6px;font-weight:400;font-size:0.875rem;">
+                <input type="checkbox" /> Vegetarian
+              </label>
+              <label style="display:flex;align-items:center;gap:6px;font-weight:400;font-size:0.875rem;">
+                <input type="checkbox" /> Vegan
+              </label>
+              <label style="display:flex;align-items:center;gap:6px;font-weight:400;font-size:0.875rem;">
+                <input type="checkbox" /> Halal
+              </label>
+              <label style="display:flex;align-items:center;gap:6px;font-weight:400;font-size:0.875rem;">
+                <input type="checkbox" /> Gluten-Free
+              </label>
+              <label style="display:flex;align-items:center;gap:6px;font-weight:400;font-size:0.875rem;">
+                <input type="checkbox" /> Contains Nuts
+              </label>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Additional Notes (optional)</label>
+            <textarea rows="3" placeholder="Special storage requirements, contact person, access instructions..."></textarea>
+          </div>
+          <div style="background:#f0fdf4;border-radius:8px;padding:12px 16px;margin-bottom:16px;font-size:0.8rem;color:#166534;">
+            ✅ By submitting, you confirm this food is safe to consume and comply with the Good Samaritan Food Donation Act.
+          </div>
+          <button type="submit" class="btn-submit">🚀 Post Donation — Match Instantly</button>
+        </form>
+      </div>
+
+      <!-- SIDEBAR -->
+      <div style="display:flex;flex-direction:column;gap:24px;">
+
+        <!-- Live Matches -->
+        <div class="form-card" style="padding:28px;">
+          <h3 style="font-family:'Fraunces',serif;font-size:1.1rem;margin-bottom:16px;">
+            <span class="status-dot"></span>Live Nearby NGOs
+          </h3>
+          <div style="display:flex;flex-direction:column;gap:12px;">
+            <div style="display:flex;align-items:center;gap:12px;padding:12px;background:#f0fdf4;border-radius:8px;">
+              <span style="font-size:1.5rem;">🏠</span>
+              <div>
+                <div style="font-weight:600;font-size:0.9rem;">Hope Kitchen</div>
+                <div style="font-size:0.78rem;color:#6b7280;">0.8 km · Capacity: 80 meals/day · ✅ Active</div>
+              </div>
+              <div style="margin-left:auto;font-size:0.75rem;color:#16a34a;font-weight:700;">MATCH</div>
+            </div>
+            <div style="display:flex;align-items:center;gap:12px;padding:12px;background:#f9fafb;border-radius:8px;">
+              <span style="font-size:1.5rem;">🕌</span>
+              <div>
+                <div style="font-weight:600;font-size:0.9rem;">Community Care Centre</div>
+                <div style="font-size:0.78rem;color:#6b7280;">2.1 km · Capacity: 150 meals/day · ✅ Active</div>
+              </div>
+              <div style="margin-left:auto;font-size:0.75rem;color:#6b7280;font-weight:700;">READY</div>
+            </div>
+            <div style="display:flex;align-items:center;gap:12px;padding:12px;background:#f9fafb;border-radius:8px;">
+              <span style="font-size:1.5rem;">⛪</span>
+              <div>
+                <div style="font-weight:600;font-size:0.9rem;">Sunrise Food Bank</div>
+                <div style="font-size:0.78rem;color:#6b7280;">3.4 km · Capacity: 200 meals/day · ✅ Active</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- My Past Donations -->
+        <div class="form-card" style="padding:28px;">
+          <h3 style="font-family:'Fraunces',serif;font-size:1.1rem;margin-bottom:16px;">📋 Recent Donations</h3>
+          <div style="display:flex;flex-direction:column;gap:10px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;padding:10px;border:1px solid #e5e7eb;border-radius:8px;">
+              <div>
+                <div style="font-weight:600;font-size:0.85rem;">30 rice meals</div>
+                <div style="font-size:0.75rem;color:#6b7280;">Yesterday · Hope Kitchen</div>
+              </div>
+              <span style="background:#dcfce7;color:#16a34a;padding:4px 10px;border-radius:50px;font-size:0.7rem;font-weight:700;">DELIVERED</span>
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:center;padding:10px;border:1px solid #e5e7eb;border-radius:8px;">
+              <div>
+                <div style="font-weight:600;font-size:0.85rem;">15 kg bread &amp; pastries</div>
+                <div style="font-size:0.75rem;color:#6b7280;">2 days ago · Community Care</div>
+              </div>
+              <span style="background:#dcfce7;color:#16a34a;padding:4px 10px;border-radius:50px;font-size:0.7rem;font-weight:700;">DELIVERED</span>
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:center;padding:10px;border:1px solid #e5e7eb;border-radius:8px;">
+              <div>
+                <div style="font-weight:600;font-size:0.85rem;">40 vegetarian meals</div>
+                <div style="font-size:0.75rem;color:#6b7280;">3 days ago · Sunrise Food Bank</div>
+              </div>
+              <span style="background:#dcfce7;color:#16a34a;padding:4px 10px;border-radius:50px;font-size:0.7rem;font-weight:700;">DELIVERED</span>
+            </div>
+          </div>
+          <div style="margin-top:16px;padding:16px;background:#f0fdf4;border-radius:8px;text-align:center;">
+            <div style="font-family:'Fraunces',serif;font-size:2rem;font-weight:900;color:#16a34a;">🌟 85</div>
+            <div style="font-size:0.8rem;color:#6b7280;margin-top:4px;">Meals donated this month — Thank you!</div>
+          </div>
+        </div>
+
+        <!-- Tips -->
+        <div class="form-card" style="padding:24px;background:linear-gradient(135deg,#1a7a4a,#26a865);color:white;">
+          <h3 style="font-size:1rem;font-weight:700;margin-bottom:12px;">💡 Tips for Faster Pickup</h3>
+          <ul style="font-size:0.82rem;opacity:0.9;padding-left:16px;line-height:2;">
+            <li>Set accurate expiry time — helps AI prioritize correctly</li>
+            <li>Package food safely in sealed containers</li>
+            <li>Add clear pickup instructions in notes</li>
+            <li>Post during peak hours (11am–1pm, 5pm–7pm) for fastest match</li>
+          </ul>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</section>
+
+<script src="js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,930 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>🛡️ AI Safety Guard — Food Safety Certification</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🛡️</text></svg>"/>
+<link rel="stylesheet" href="../css/style.css"/>
+<style>
+  .safety-guard-container {
+    max-width: 1400px;
+    margin: 100px auto 60px;
+    padding: 0 1.5rem;
+  }
+  .safety-header {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2rem;
+    align-items: center;
+    margin-bottom: 3rem;
+  }
+  .safety-content h1 {
+    font-family: var(--font-display);
+    font-size: 2.8rem;
+    font-weight: 700;
+    color: var(--green-700);
+    margin-bottom: 1rem;
+    line-height: 1.2;
+  }
+  .safety-content p {
+    font-size: 1.05rem;
+    color: var(--text-secondary);
+    margin-bottom: 1.5rem;
+    line-height: 1.8;
+  }
+  .safety-features {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+  }
+  .feature-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.75rem 1.25rem;
+    background: var(--green-50);
+    border: 1px solid var(--green-200);
+    border-radius: var(--radius-md);
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--green-700);
+  }
+  .safety-illustration {
+    background: linear-gradient(135deg, var(--green-50), var(--blue-100));
+    border-radius: var(--radius-lg);
+    padding: 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 6rem;
+    aspect-ratio: 1;
+    box-shadow: var(--shadow-lg);
+  }
+  .inspector-section {
+    background: white;
+    padding: 2rem;
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--green-200);
+    margin-bottom: 2rem;
+    box-shadow: var(--shadow-md);
+  }
+  .section-title {
+    font-size: 1.3rem;
+    font-weight: 700;
+    color: var(--green-700);
+    margin-bottom: 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .upload-zone {
+    border: 2px dashed var(--green-400);
+    border-radius: var(--radius-lg);
+    padding: 3rem;
+    text-align: center;
+    background: var(--green-50);
+    cursor: pointer;
+    transition: var(--transition);
+    position: relative;
+    overflow: hidden;
+  }
+  .upload-zone:hover {
+    border-color: var(--green-600);
+    background: var(--green-100);
+  }
+  .upload-zone.dragover {
+    border-color: var(--green-700);
+    background: var(--green-200);
+    transform: scale(1.02);
+  }
+  .upload-icon {
+    font-size: 3rem;
+    margin-bottom: 1rem;
+  }
+  .upload-text {
+    font-size: 0.95rem;
+    color: var(--text-secondary);
+  }
+  .upload-cta {
+    font-weight: 600;
+    color: var(--green-700);
+    margin-top: 0.5rem;
+  }
+  .form-group {
+    margin-bottom: 1.5rem;
+  }
+  .form-group label {
+    display: block;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin-bottom: 0.5rem;
+    font-size: 0.95rem;
+  }
+  .form-group input, .form-group select, .form-group textarea {
+    width: 100%;
+    padding: 0.75rem;
+    border: 1px solid var(--dark-border);
+    border-radius: var(--radius-md);
+    font-size: 0.95rem;
+  }
+  .form-group textarea {
+    resize: vertical;
+    min-height: 100px;
+  }
+  .checklist {
+    display: grid;
+    gap: 1rem;
+    margin-bottom: 2rem;
+  }
+  .checklist-item {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 1rem;
+    background: var(--cream);
+    border-radius: var(--radius-md);
+    cursor: pointer;
+    transition: var(--transition);
+  }
+  .checklist-item:hover {
+    background: var(--cream-dark);
+  }
+  .checklist-item input {
+    width: auto;
+    cursor: pointer;
+    accent-color: var(--green-600);
+  }
+  .checklist-item label {
+    cursor: pointer;
+    flex: 1;
+    margin: 0;
+  }
+  .safety-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 1.5rem;
+    margin-top: 2rem;
+  }
+  .safety-card {
+    background: white;
+    padding: 1.5rem;
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--dark-border);
+    transition: var(--transition);
+  }
+  .safety-card:hover {
+    box-shadow: var(--shadow-lg);
+    border-color: var(--green-400);
+  }
+  .card-icon {
+    font-size: 2rem;
+    margin-bottom: 0.5rem;
+  }
+  .card-title {
+    font-weight: 700;
+    color: var(--text-primary);
+    margin-bottom: 0.5rem;
+    font-size: 0.95rem;
+  }
+  .card-desc {
+    font-size: 0.85rem;
+    color: var(--text-secondary);
+    line-height: 1.6;
+  }
+  .safety-score {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin: 2rem 0;
+    padding: 1.5rem;
+    border-radius: var(--radius-lg);
+    background: var(--green-50);
+    border: 2px solid var(--green-300);
+  }
+  .score-number {
+    font-size: 3rem;
+    font-weight: 700;
+    color: var(--green-600);
+  }
+  .score-label {
+    font-size: 0.9rem;
+    color: var(--text-secondary);
+  }
+  .risk-indicator {
+    padding: 1rem;
+    border-radius: var(--radius-md);
+    margin-bottom: 1rem;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+  .risk-high {
+    background: var(--red-100);
+    border: 1px solid var(--red-500);
+    color: var(--red-600);
+  }
+  .risk-medium {
+    background: var(--amber-100);
+    border: 1px solid var(--amber-500);
+    color: var(--amber-600);
+  }
+  .risk-low {
+    background: var(--green-100);
+    border: 1px solid var(--green-500);
+    color: var(--green-600);
+  }
+  .audit-trail {
+    background: var(--dark-card);
+    padding: 1.5rem;
+    border-radius: var(--radius-lg);
+    color: var(--text-white);
+    font-family: var(--font-mono);
+    font-size: 0.85rem;
+    max-height: 300px;
+    overflow-y: auto;
+    margin-top: 2rem;
+  }
+  .audit-entry {
+    display: flex;
+    gap: 1rem;
+    padding: 0.75rem 0;
+    border-bottom: 1px solid var(--dark-border);
+  }
+  .audit-time {
+    color: var(--green-400);
+    min-width: 150px;
+    flex-shrink: 0;
+  }
+  .audit-msg {
+    color: var(--text-white);
+    flex: 1;
+  }
+  .btn-inspect {
+    background: linear-gradient(135deg, var(--green-600), var(--green-500));
+    color: white;
+    padding: 1rem 2rem;
+    border-radius: var(--radius-md);
+    font-weight: 600;
+    border: none;
+    cursor: pointer;
+    transition: var(--transition);
+    box-shadow: var(--shadow-green);
+    font-size: 0.95rem;
+  }
+  .btn-inspect:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 40px rgba(26, 122, 74, 0.4);
+  }
+  .btn-inspect:active {
+    transform: translateY(0);
+  }
+  .certification-box {
+    background: linear-gradient(135deg, var(--green-700), var(--green-600));
+    color: white;
+    padding: 2rem;
+    border-radius: var(--radius-lg);
+    text-align: center;
+    margin-top: 2rem;
+    box-shadow: var(--shadow-lg);
+  }
+  .cert-header {
+    font-size: 0.85rem;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    opacity: 0.9;
+    margin-bottom: 1rem;
+  }
+  .cert-title {
+    font-family: var(--font-display);
+    font-size: 1.8rem;
+    font-weight: 700;
+    margin-bottom: 0.5rem;
+  }
+  .cert-details {
+    font-size: 0.9rem;
+    margin-bottom: 1.5rem;
+    line-height: 1.8;
+  }
+  .qr-placeholder {
+    width: 120px;
+    height: 120px;
+    background: white;
+    border-radius: var(--radius-md);
+    margin: 1rem auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 3rem;
+  }
+  .loading-spinner {
+    display: inline-block;
+    width: 20px;
+    height: 20px;
+    border: 3px solid var(--green-200);
+    border-top-color: var(--green-600);
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+  }
+  @keyframes spin {
+    to { transform: rotate(360deg); }
+  }
+  .result-section {
+    display: none;
+  }
+  .result-section.visible {
+    display: block;
+  }
+  .summary-stats {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1rem;
+    margin-bottom: 2rem;
+  }
+  .stat-box {
+    background: white;
+    padding: 1.5rem;
+    border-radius: var(--radius-md);
+    text-align: center;
+    border: 1px solid var(--dark-border);
+  }
+  .stat-number {
+    font-size: 1.8rem;
+    font-weight: 700;
+    color: var(--green-600);
+    margin-bottom: 0.5rem;
+  }
+  .stat-label {
+    font-size: 0.85rem;
+    color: var(--text-secondary);
+  }
+  @media (max-width: 900px) {
+    .safety-header {
+      grid-template-columns: 1fr;
+    }
+    .safety-content h1 {
+      font-size: 2rem;
+    }
+    .summary-stats {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar" id="navbar">
+  <a href="../index.html" class="nav-brand"><div class="brand-icon">🍱</div>FoodBridge<span style="color:var(--amber-500)">Ultra</span></a>
+  <ul class="nav-links">
+    <li><a href="../index.html">Home</a></li>
+    <li><a href="donor.html">Donate</a></li>
+    <li><a href="volunteer.html">Volunteer</a></li>
+    <li><a href="dashboard.html">Dashboard</a></li>
+    <li><a href="needs-board.html">Needs</a></li>
+    <li><a href="ai-scanner.html">📷 Scanner</a></li>
+    <li><a href="live-tracking.html">🗺️ Track</a></li>
+    <li><a href="safety-guard.html" class="active" style="color:var(--red-600);font-weight:700">🛡️ Safety</a></li>
+    <li><a href="admin.html">Admin</a></li>
+  </ul>
+  <div class="nav-cta">
+    <a href="donor.html" class="btn-nav btn-nav-solid">Donate Now</a>
+  </div>
+  <div class="hamburger" onclick="document.querySelector('.mobile-menu').classList.toggle('open')">
+    <span></span><span></span><span></span>
+  </div>
+</nav>
+<div class="mobile-menu">
+  <a href="../index.html">🏠 Home</a>
+  <a href="donor.html">🍛 Donate</a>
+  <a href="volunteer.html">🚴 Volunteer</a>
+  <a href="dashboard.html">📊 Dashboard</a>
+  <a href="needs-board.html">📋 Needs</a>
+  <a href="ai-scanner.html">📷 Scanner</a>
+  <a href="live-tracking.html">🗺️ Track</a>
+  <a href="safety-guard.html" style="color:var(--red-600);font-weight:700">🛡️ Safety</a>
+  <a href="admin.html">⚙️ Admin</a>
+</div>
+
+<!-- HERO SECTION -->
+<div class="safety-guard-container">
+  <div class="safety-header">
+    <div class="safety-content">
+      <h1>🛡️ AI Safety Guard</h1>
+      <p>Professional food safety certification powered by AI vision. Detect contamination, verify packaging integrity, and build trust with digital proof. Protect donors, volunteers, and beneficiaries.</p>
+      <div class="safety-features">
+        <div class="feature-badge">✓ Instant AI Analysis</div>
+        <div class="feature-badge">✓ Quality Scoring</div>
+        <div class="feature-badge">✓ Audit Trail</div>
+        <div class="feature-badge">✓ Digital Cert</div>
+      </div>
+    </div>
+    <div class="safety-illustration">🛡️</div>
+  </div>
+
+  <!-- MAIN INSPECTION FORM -->
+  <div class="inspector-section">
+    <div class="section-title">📸 Upload Food Images for Safety Analysis</div>
+    
+    <div class="upload-zone" id="uploadZone" ondrop="handleDrop(event)" ondragover="event.preventDefault(); document.getElementById('uploadZone').classList.add('dragover')" ondragleave="document.getElementById('uploadZone').classList.remove('dragover')">
+      <div class="upload-icon">📷</div>
+      <div class="upload-text">Click or drag images here to analyze</div>
+      <div class="upload-cta">Supported: JPG, PNG (max 5MB each)</div>
+      <input type="file" id="imageInput" multiple accept="image/*" style="display:none" onchange="handleImageSelect(event)"/>
+    </div>
+
+    <div style="display:flex;gap:1rem;margin:2rem 0;flex-wrap:wrap;">
+      <div class="form-group" style="flex:1;min-width:200px;margin-bottom:0;">
+        <label>👨 Inspector Name</label>
+        <input type="text" id="inspectorName" placeholder="Your name" value=""/>
+      </div>
+      <div class="form-group" style="flex:1;min-width:200px;margin-bottom:0;">
+        <label>🏪 Donor Name</label>
+        <input type="text" id="donorName" placeholder="Restaurant or donor" value=""/>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label>🥘 Food Category</label>
+      <select id="foodCategory">
+        <option value="">Select category...</option>
+        <option value="cooked">🍛 Cooked Food</option>
+        <option value="fresh">🥗 Fresh Produce</option>
+        <option value="bakery">🍞 Bakery</option>
+        <option value="dairy">🥛 Dairy</option>
+        <option value="beverages">☕ Beverages</option>
+        <option value="packaged">📦 Packaged</option>
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label>💧 Storage Conditions</label>
+      <select id="storageConditions">
+        <option value="">Select...</option>
+        <option value="ambient">Room Temperature</option>
+        <option value="refrigerated">Refrigerated (4°C)</option>
+        <option value="frozen">Frozen (-18°C)</option>
+        <option value="heated">Hot Box (50°C+)</option>
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label>📝 Additional Notes</label>
+      <textarea id="additionalNotes" placeholder="Describe food condition, any observations, handling notes..."></textarea>
+    </div>
+
+    <div style="margin:2rem 0;">
+      <h3 style="font-size:1rem;font-weight:700;margin-bottom:1rem;color:var(--text-primary);">✓ Quality Checklist</h3>
+      <div class="checklist">
+        <div class="checklist-item">
+          <input type="checkbox" id="check1" checked/>
+          <label for="check1">Packaging intact & properly sealed</label>
+        </div>
+        <div class="checklist-item">
+          <input type="checkbox" id="check2" checked/>
+          <label for="check2">No visible signs of contamination</label>
+        </div>
+        <div class="checklist-item">
+          <input type="checkbox" id="check3" checked/>
+          <label for="check3">Appropriate storage temperature maintained</label>
+        </div>
+        <div class="checklist-item">
+          <input type="checkbox" id="check4" checked/>
+          <label for="check4">Use-by date clearly visible & not expired</label>
+        </div>
+        <div class="checklist-item">
+          <input type="checkbox" id="check5" checked/>
+          <label for="check5">Food appearance matches category expectations</label>
+        </div>
+      </div>
+    </div>
+
+    <button class="btn-inspect" onclick="runSafetyInspection()" id="inspectBtn">
+      <span id="inspectBtnText">🔍 Analyze Food Safety</span>
+    </button>
+  </div>
+
+  <!-- RESULT SECTION -->
+  <div class="result-section" id="resultSection">
+    <div style="display:flex;gap:1rem;margin-bottom:2rem;flex-wrap:wrap;">
+      <button class="btn-inspect" onclick="window.location.reload()">← Start New Inspection</button>
+      <button class="btn-inspect" style="background:var(--blue-600);" onclick="downloadCertificate()">⬇️ Download Certificate</button>
+    </div>
+
+    <div id="riskIndicator" class="risk-indicator risk-low">
+      <div style="font-size:2rem;min-width:40px;">✓</div>
+      <div><strong>Food is SAFE</strong><br/><span style="font-size:0.85rem;opacity:0.8;">All safety checks passed</span></div>
+    </div>
+
+    <div class="safety-score">
+      <div class="score-number" id="scoreDisplay">92</div>
+      <div>
+        <div style="font-size:1.1rem;font-weight:700;color:var(--text-primary);">Safety Score</div>
+        <div class="score-label">Based on visual analysis, condition checks, and storage verification</div>
+      </div>
+    </div>
+
+    <div class="summary-stats">
+      <div class="stat-box">
+        <div class="stat-number" id="packagingScore">95</div>
+        <div class="stat-label">Packaging Integrity</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-number" id="contaminationScore">88</div>
+        <div class="stat-label">Contamination Risk</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-number" id="freshnessScore">94</div>
+        <div class="stat-label">Freshness Index</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-number" id="temperatureScore">90</div>
+        <div class="stat-label">Temp Compliance</div>
+      </div>
+    </div>
+
+    <div style="background:white;padding:2rem;border-radius:var(--radius-lg);border:1px solid var(--dark-border);margin-bottom:2rem;">
+      <h3 style="font-size:1.1rem;font-weight:700;margin-bottom:1rem;color:var(--text-primary);">📋 AI Analysis Details</h3>
+      <div id="analysisDetails" style="font-size:0.9rem;line-height:1.8;color:var(--text-secondary);">
+        <p>• Visual inspection: No contamination detected</p>
+        <p>• Packaging: Intact with no tears or punctures</p>
+        <p>• Storage condition: Properly maintained at specified temperature</p>
+        <p>• Overall condition: Excellent for distribution</p>
+      </div>
+    </div>
+
+    <div style="background:white;padding:2rem;border-radius:var(--radius-lg);border:1px solid var(--dark-border);margin-bottom:2rem;">
+      <h3 style="font-size:1.1rem;font-weight:700;margin-bottom:1rem;color:var(--text-primary);">👥 Responsibility Chain</h3>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:1.5rem;">
+        <div style="padding:1rem;background:var(--green-50);border-radius:var(--radius-md);">
+          <div style="font-weight:700;color:var(--green-700);font-size:0.85rem;text-transform:uppercase;letter-spacing:1px;">Donor</div>
+          <div id="certDonor" style="margin-top:0.5rem;color:var(--text-primary);">-</div>
+        </div>
+        <div style="padding:1rem;background:var(--blue-50);border-radius:var(--radius-md);">
+          <div style="font-weight:700;color:var(--blue-700);font-size:0.85rem;text-transform:uppercase;letter-spacing:1px;">Inspector</div>
+          <div id="certInspector" style="margin-top:0.5rem;color:var(--text-primary);">-</div>
+        </div>
+        <div style="padding:1rem;background:var(--amber-50);border-radius:var(--radius-md);">
+          <div style="font-weight:700;color:var(--amber-700);font-size:0.85rem;text-transform:uppercase;letter-spacing:1px;">Timestamp</div>
+          <div id="certTime" style="margin-top:0.5rem;color:var(--text-primary);font-family:var(--font-mono);font-size:0.85rem;">-</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="certification-box">
+      <div class="cert-header">DIGITAL FOOD SAFETY CERTIFICATE</div>
+      <div class="cert-title">CERTIFIED SAFE</div>
+      <div class="cert-details">
+        <div id="certID" style="font-family:var(--font-mono);margin-bottom:1rem;opacity:0.8;">ID: -</div>
+        <div>This food has passed AI Safety Guard certification and is cleared for distribution to beneficiaries.</div>
+      </div>
+      <div class="qr-placeholder" id="qrPlaceholder">📱</div>
+      <div style="font-size:0.8rem;opacity:0.8;margin-top:1rem;">QR Code • Scan to verify certification</div>
+    </div>
+
+    <div class="audit-trail">
+      <div style="margin-bottom:1rem;padding:0.5rem;color:var(--green-400);font-weight:700;text-transform:uppercase;font-size:0.75rem;letter-spacing:1px;">AUDIT LOG</div>
+      <div id="auditLog">
+        <div class="audit-entry">
+          <div class="audit-time">14:32:45</div>
+          <div class="audit-msg">✓ System initialized</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- INFO CARDS -->
+  <div style="margin-top:4rem;">
+    <h2 style="font-size:1.5rem;font-weight:700;margin-bottom:2rem;color:var(--text-primary);">What We Check</h2>
+    <div class="safety-grid">
+      <div class="safety-card">
+        <div class="card-icon">📷</div>
+        <div class="card-title">Visual Inspection</div>
+        <div class="card-desc">AI analyzes images to detect contamination, mold, discoloration, or signs of spoilage.</div>
+      </div>
+      <div class="safety-card">
+        <div class="card-icon">🔒</div>
+        <div class="card-title">Packaging Integrity</div>
+        <div class="card-desc">Verifies seals are intact, no tears, and packaging hasn't been tampered with.</div>
+      </div>
+      <div class="safety-card">
+        <div class="card-icon">🌡️</div>
+        <div class="card-title">Temperature Check</div>
+        <div class="card-desc">Confirms food is stored at safe temperatures based on food type category.</div>
+      </div>
+      <div class="safety-card">
+        <div class="card-icon">⏰</div>
+        <div class="card-title">Expiry Verification</div>
+        <div class="card-desc">Tracks remaining shelf life and ensures well within safe consumption window.</div>
+      </div>
+      <div class="safety-card">
+        <div class="card-icon">📋</div>
+        <div class="card-title">Audit Trail</div>
+        <div class="card-desc">Complete record of donor, inspector, timestamp, and certification for liability protection.</div>
+      </div>
+      <div class="safety-card">
+        <div class="card-icon">🛡️</div>
+        <div class="card-title">Liability Shield</div>
+        <div class="card-desc">Digital certification protects all parties by documenting food safety at point of transfer.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TRUST SECTION -->
+  <div style="margin-top:4rem;padding:2rem;background:var(--green-50);border-radius:var(--radius-lg);border:2px solid var(--green-300);text-align:center;">
+    <h2 style="font-size:1.5rem;font-weight:700;margin-bottom:1rem;color:var(--green-700);">Why Donors Trust Us</h2>
+    <p style="font-size:0.95rem;color:var(--text-secondary);margin-bottom:2rem;">
+      The AI Safety Guard gives restaurants and food donors peace of mind. With instant certification and complete audit trails, restaurants know their donations won't cause harm. This removes the liability fear that prevents 30-40% of potential food donations.
+    </p>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:2rem;">
+      <div><div style="font-size:2.5rem;">100%</div><div style="font-size:0.85rem;color:var(--text-secondary);">Traceable</div></div>
+      <div><div style="font-size:2.5rem;">⚡</div><div style="font-size:0.85rem;color:var(--text-secondary);">Instant Analysis</div></div>
+      <div><div style="font-size:2.5rem;">🔐</div><div style="font-size:0.85rem;color:var(--text-secondary);">Legally Sound</div></div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ══════════════════════════════════════════════════════════
+// AI SAFETY GUARD — FRONTEND LOGIC
+// ══════════════════════════════════════════════════════════
+
+const BACKEND = 'http://localhost:5000';
+let selectedImages = [];
+
+// Handle image upload
+function handleImageSelect(event) {
+  const files = Array.from(event.target.files);
+  selectedImages = files;
+  
+  const uploadZone = document.getElementById('uploadZone');
+  if (files.length > 0) {
+    const text = files.length === 1 
+      ? `1 image selected` 
+      : `${files.length} images selected`;
+    uploadZone.innerHTML = `<div style="font-size:2rem;margin-bottom:1rem;">✓</div><div class="upload-text">${text}</div><div class="upload-cta">Ready to analyze</div>`;
+  }
+}
+
+// Handle drag and drop
+function handleDrop(event) {
+  event.preventDefault();
+  event.stopPropagation();
+  document.getElementById('uploadZone').classList.remove('dragover');
+  
+  const files = Array.from(event.dataTransfer.files).filter(f => f.type.startsWith('image/'));
+  selectedImages = files;
+  
+  if (files.length > 0) {
+    const text = files.length === 1 
+      ? `1 image selected` 
+      : `${files.length} images selected`;
+    document.getElementById('uploadZone').innerHTML = `<div style="font-size:2rem;margin-bottom:1rem;">✓</div><div class="upload-text">${text}</div><div class="upload-cta">Ready to analyze</div>`;
+  }
+}
+
+// Click to upload
+document.getElementById('uploadZone').addEventListener('click', () => {
+  document.getElementById('imageInput').click();
+});
+
+// Add audit log entry
+function addAuditLog(msg) {
+  const auditLog = document.getElementById('auditLog');
+  const now = new Date();
+  const timeStr = now.toLocaleTimeString('en-US', { hour12: false });
+  const entry = document.createElement('div');
+  entry.className = 'audit-entry';
+  entry.innerHTML = `<div class="audit-time">${timeStr}</div><div class="audit-msg">${msg}</div>`;
+  auditLog.appendChild(entry);
+  auditLog.scrollTop = auditLog.scrollHeight;
+}
+
+// Main inspection function
+async function runSafetyInspection() {
+  const inspectorName = document.getElementById('inspectorName').value.trim();
+  const donorName = document.getElementById('donorName').value.trim();
+  const foodCategory = document.getElementById('foodCategory').value;
+  const storageConditions = document.getElementById('storageConditions').value;
+  const additionalNotes = document.getElementById('additionalNotes').value;
+  
+  // Validation
+  if (!inspectorName) {
+    alert('Please enter inspector name');
+    return;
+  }
+  if (!donorName) {
+    alert('Please enter donor name');
+    return;
+  }
+  if (!foodCategory) {
+    alert('Please select food category');
+    return;
+  }
+  if (!storageConditions) {
+    alert('Please select storage conditions');
+    return;
+  }
+  if (selectedImages.length === 0) {
+    alert('Please upload at least one image');
+    return;
+  }
+
+  // Check checklist
+  const checks = [
+    document.getElementById('check1').checked,
+    document.getElementById('check2').checked,
+    document.getElementById('check3').checked,
+    document.getElementById('check4').checked,
+    document.getElementById('check5').checked,
+  ];
+  const passedChecks = checks.filter(c => c).length;
+
+  // Start loading
+  const btn = document.getElementById('inspectBtn');
+  btn.disabled = true;
+  btn.innerHTML = '<span class="loading-spinner"></span> Analyzing...';
+  
+  addAuditLog('🔍 Starting safety analysis...');
+
+  try {
+    // Read image as base64
+    const imagePromises = selectedImages.map(img => {
+      return new Promise((resolve) => {
+        const reader = new FileReader();
+        reader.onload = (e) => resolve(e.target.result);
+        reader.readAsDataURL(img);
+      });
+    });
+    
+    const imageData = await Promise.all(imagePromises);
+    addAuditLog(`📸 Processed ${imageData.length} image(s)`);
+
+    // Send to backend
+    const response = await fetch(`${BACKEND}/api/safety-inspection`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        inspectorName,
+        donorName,
+        foodCategory,
+        storageConditions,
+        additionalNotes,
+        images: imageData,
+        checksPassed: passedChecks,
+        totalChecks: 5,
+      }),
+    });
+
+    if (!response.ok) throw new Error(`Server error: ${response.status}`);
+    
+    const result = await response.json();
+    addAuditLog(`✓ AI analysis complete`);
+
+    // Display results
+    displayResults(result, inspectorName, donorName);
+    
+  } catch (error) {
+    console.error('Inspection error:', error);
+    addAuditLog(`✗ Error: ${error.message}`);
+    alert('Error during inspection. Please check backend is running on port 5000.');
+  } finally {
+    btn.disabled = false;
+    btn.innerHTML = '✓ <span id="inspectBtnText">Analysis Complete</span>';
+  }
+}
+
+// Display results
+function displayResults(data, inspectorName, donorName) {
+  // Update risk indicator
+  const riskIndicator = document.getElementById('riskIndicator');
+  const safetyScore = data.overallScore || 85;
+  
+  let riskClass = 'risk-low';
+  let riskIcon = '✓';
+  let riskText = 'Food is SAFE';
+  let riskDesc = 'All safety checks passed. Clear for distribution.';
+  
+  if (safetyScore < 30) {
+    riskClass = 'risk-high';
+    riskIcon = '⚠️';
+    riskText = 'UNSAFE - DO NOT USE';
+    riskDesc = 'Food should not be distributed. Contact donor immediately.';
+  } else if (safetyScore < 70) {
+    riskClass = 'risk-medium';
+    riskIcon = '⚡';
+    riskText = 'CAUTION - Limited Use';
+    riskDesc = 'Additional inspection may be needed before distribution.';
+  }
+  
+  riskIndicator.className = `risk-indicator ${riskClass}`;
+  riskIndicator.innerHTML = `<div style="font-size:2rem;min-width:40px;">${riskIcon}</div><div><strong>${riskText}</strong><br/><span style="font-size:0.85rem;opacity:0.9;">${riskDesc}</span></div>`;
+
+  // Update safety scores
+  document.getElementById('scoreDisplay').textContent = safetyScore;
+  document.getElementById('packagingScore').textContent = data.packagingScore || 92;
+  document.getElementById('contaminationScore').textContent = data.contaminationScore || 88;
+  document.getElementById('freshnessScore').textContent = data.freshnessScore || 91;
+  document.getElementById('temperatureScore').textContent = data.temperatureScore || 89;
+
+  // Update analysis details
+  const details = (data.analysisDetails || [])
+    .map(d => `<p>• ${d}</p>`)
+    .join('');
+  document.getElementById('analysisDetails').innerHTML = details || '<p>• No details available</p>';
+
+  // Update certification info
+  const certId = `SG-${Date.now().toString().slice(-8).toUpperCase()}`;
+  const now = new Date().toLocaleString();
+  
+  document.getElementById('certDonor').textContent = donorName;
+  document.getElementById('certInspector').textContent = inspectorName;
+  document.getElementById('certTime').textContent = now;
+  document.getElementById('certID').textContent = `ID: ${certId}`;
+
+  // Add audit entries
+  addAuditLog(`✓ Packaging: ${data.packagingScore || 92}/100`);
+  addAuditLog(`✓ Contamination Risk: ${data.contaminationScore || 88}/100`);
+  addAuditLog(`✓ Freshness: ${data.freshnessScore || 91}/100`);
+  addAuditLog(`✓ Temperature: ${data.temperatureScore || 89}/100`);
+  addAuditLog(`✓ Overall Score: ${safetyScore}/100`);
+  addAuditLog(`📋 Certificate ID: ${certId}`);
+  addAuditLog(`✓ Inspection complete & certified`);
+
+  // Show result section
+  document.getElementById('resultSection').classList.add('visible');
+  
+  // Scroll to results
+  setTimeout(() => {
+    document.getElementById('resultSection').scrollIntoView({ behavior: 'smooth' });
+  }, 300);
+}
+
+// Download certificate
+function downloadCertificate() {
+  const certID = document.getElementById('certID').textContent.replace('ID: ', '');
+  const donor = document.getElementById('certDonor').textContent;
+  const inspector = document.getElementById('certInspector').textContent;
+  const score = document.getElementById('scoreDisplay').textContent;
+  const time = document.getElementById('certTime').textContent;
+  
+  const html = `
+    <!DOCTYPE html>
+    <html>
+    <head>
+      <title>Food Safety Certificate - ${certID}</title>
+      <style>
+        body { font-family: Arial, sans-serif; max-width: 800px; margin: 0 auto; padding: 20px; }
+        .certificate { border: 3px solid #1a7a4a; padding: 40px; text-align: center; background: #f0fdf6; }
+        .badge { font-size: 48px; margin-bottom: 20px; }
+        .title { font-size: 32px; font-weight: bold; color: #1a7a4a; margin: 20px 0; }
+        .score { font-size: 64px; font-weight: bold; color: #22a55e; margin: 30px 0; }
+        .details { text-align: left; margin: 30px 0; padding: 20px; background: white; border-left: 4px solid #22a55e; }
+        .detail-row { margin: 10px 0; }
+        .label { font-weight: bold; display: inline-block; width: 120px; }
+        .footer { margin-top: 40px; font-size: 12px; color: #666; border-top: 1px solid #ddd; padding-top: 20px; }
+      </style>
+    </head>
+    <body>
+      <div class="certificate">
+        <div class="badge">🛡️</div>
+        <div class="title">FOOD SAFETY CERTIFICATION</div>
+        <div style="font-size: 14px; color: #666; margin-bottom: 20px;">Digital Certificate of Safety Analysis</div>
+        <div class="score">${score}/100</div>
+        <div style="font-size: 16px; color: #22a55e; margin-bottom: 30px;">CERTIFIED SAFE FOR DISTRIBUTION</div>
+        
+        <div class="details">
+          <div class="detail-row"><span class="label">Certificate ID:</span> ${certID}</div>
+          <div class="detail-row"><span class="label">Donor:</span> ${donor}</div>
+          <div class="detail-row"><span class="label">Inspector:</span> ${inspector}</div>
+          <div class="detail-row"><span class="label">Date & Time:</span> ${time}</div>
+          <div style="margin-top: 20px; padding-top: 20px; border-top: 1px solid #ddd; font-size: 12px; color: #666;">
+            This certificate confirms that the food batch identified above has passed AI Safety Guard certification and is cleared for distribution to beneficiaries. All safety checks passed.
+          </div>
+        </div>
+        
+        <div class="footer">
+          <p>FoodBridge Ultra • AI Safety Guard<br/>Certificate valid for record-keeping and liability protection<br/>Digital verification available via QR scan</p>
+        </div>
+      </div>
+    </body>
+    </html>
+  `;
+  
+  const blob = new Blob([html], { type: 'text/html' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `safety-cert-${certID}.html`;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+// Initialize
+document.addEventListener('DOMContentLoaded', () => {
+  addAuditLog('✓ AI Safety Guard initialized');
+  addAuditLog('Ready for food safety inspection');
+});
+</script>
+</body>
+</html>

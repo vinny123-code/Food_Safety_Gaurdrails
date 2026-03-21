@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>AI Recipe Rescue — FoodBridge Ultra</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>👨‍🍳</text></svg>"/>
+<link rel="stylesheet" href="../css/style.css"/>
+<style>
+  :root {
+    --chef-primary: #f97316; /* Orange */
+    --chef-secondary: #064e3b; /* Dark Green */
+    --chef-bg: #fffcf9;
+  }
+  .chef-page {
+    background: var(--chef-bg);
+    min-height: 100vh;
+  }
+  .chef-hero {
+    background: linear-gradient(rgba(0,0,0,0.6), rgba(0,0,0,0.6)), url('https://images.unsplash.com/photo-1556910103-1c02745aae4d?auto=format&fit=crop&q=80&w=2000');
+    background-size: cover;
+    background-position: center;
+    color: white;
+    padding: 6rem 0 4rem;
+    text-align: center;
+    margin-bottom: -3rem;
+  }
+  .ingredient-selector {
+    background: white;
+    padding: 2rem;
+    border-radius: var(--radius-xl);
+    box-shadow: var(--shadow-xl);
+    max-width: 900px;
+    margin: 0 auto;
+    position: relative;
+    z-index: 10;
+  }
+  .tag-input-box {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    padding: 0.5rem;
+    border: 1px solid #e2e8f0;
+    border-radius: var(--radius-md);
+    min-height: 50px;
+    align-items: center;
+    margin-bottom: 1rem;
+  }
+  .tag {
+    background: var(--chef-primary);
+    color: white;
+    padding: 4px 12px;
+    border-radius: 99px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.85rem;
+  }
+  .tag span { cursor: pointer; opacity: 0.8; }
+  .tag span:hover { opacity: 1; }
+  
+  .recipe-card {
+    display: none;
+    max-width: 900px;
+    margin: 3rem auto;
+    background: white;
+    border-radius: var(--radius-xl);
+    overflow: hidden;
+    box-shadow: var(--shadow-2xl);
+    border-left: 8px solid var(--chef-primary);
+  }
+  .recipe-header {
+    background: var(--chef-secondary);
+    color: white;
+    padding: 2.5rem;
+  }
+  .recipe-body {
+    padding: 2.5rem;
+    display: grid;
+    grid-template-columns: 1fr 2fr;
+    gap: 2.5rem;
+  }
+  .recipe-sidebar {
+    border-right: 1px solid #e2e8f0;
+    padding-right: 2.5rem;
+  }
+  .waste-free-tip {
+    background: #fff7ed;
+    border: 1px dashed var(--chef-primary);
+    padding: 1.5rem;
+    border-radius: var(--radius-md);
+    margin-top: 2rem;
+  }
+  .instruction-step {
+    display: flex;
+    gap: 1.5rem;
+    margin-bottom: 1.5rem;
+  }
+  .step-num {
+    background: var(--chef-primary);
+    color: white;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    font-weight: 700;
+    font-size: 0.8rem;
+  }
+  .loading-chef {
+    display: none;
+    text-align: center;
+    padding: 5rem 0;
+  }
+  .chef-hat-anim {
+    font-size: 4rem;
+    animation: bounce 1s infinite alternate;
+  }
+  @keyframes bounce {
+    from { transform: translateY(0); }
+    to { transform: translateY(-20px); }
+  }
+</style>
+</head>
+<body class="chef-page">
+
+<nav class="navbar">
+  <a href="../index.html" class="nav-brand"><div class="brand-icon">🍱</div>FoodBridge<span style="color:var(--amber-500)">Ultra</span></a>
+  <ul class="nav-links">
+    <li><a href="../index.html">Home</a></li>
+    <li><a href="dashboard.html">NGO Dashboard</a></li>
+    <li><a href="impact-report.html">Impact Report</a></li>
+  </ul>
+</nav>
+
+<div class="chef-hero">
+  <div class="container">
+    <h1 style="font-size:3.5rem;font-weight:900;margin-bottom:1rem">AI Recipe Rescue</h1>
+    <p style="font-size:1.25rem;opacity:0.9">Turn random surplus ingredients into nutritious mass-scale meals.</p>
+  </div>
+</div>
+
+<div class="container">
+  <div class="ingredient-selector reveal">
+    <p style="font-weight:700;margin-bottom:1rem;color:var(--chef-secondary)">🧑‍🍳 Add your available ingredients (e.g. Rice, Tomato, Spinach)</p>
+    <div class="tag-input-box" id="tagBox">
+      <input type="text" id="tagInput" placeholder="Type ingredient & press Enter..." style="border:none;outline:none;flex:1;min-width:200px">
+    </div>
+    
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-top:1.5rem">
+      <div style="display:flex;align-items:center;gap:1rem">
+        <label style="font-weight:600;font-size:0.9rem">Feed how many people?</label>
+        <select id="peopleCount" class="btn btn-outline" style="background:white;color:var(--dark)">
+          <option value="50">50 People</option>
+          <option value="100" selected>100 People</option>
+          <option value="250">250 People</option>
+          <option value="500">500 People</option>
+        </select>
+      </div>
+      <button class="btn btn-primary" style="background:var(--chef-primary);border:none" onclick="generateRecipe()">🔥 Generate Rescue Recipe</button>
+    </div>
+  </div>
+
+  <div class="loading-chef" id="loader">
+    <div class="chef-hat-anim">👨‍🍳</div>
+    <h2 style="margin-top:1.5rem">Master AI Chef is working...</h2>
+    <p style="color:var(--text-muted)">Scaling ingredients for mass cooking & optimizing nutrition.</p>
+  </div>
+
+  <div class="recipe-card" id="recipeCard">
+    <div class="recipe-header">
+      <div style="font-size:0.8rem;text-transform:uppercase;letter-spacing:0.1rem;opacity:0.8;margin-bottom:0.5rem">AI-Powered Suggestion</div>
+      <h2 id="recipeName" style="font-size:2.2rem;font-weight:800">Recipe Name</h2>
+      <p id="recipeDesc" style="font-size:1.1rem;opacity:0.9;margin-top:0.5rem">Description</p>
+    </div>
+    <div class="recipe-body">
+      <div class="recipe-sidebar">
+        <h4 style="margin-bottom:1rem;color:var(--chef-secondary)">🛒 Bulk Ingredients</h4>
+        <ul id="ingredientsList" style="font-size:0.9rem;line-height:1.8;list-style:none"></ul>
+        
+        <div style="margin-top:2rem;padding-top:2rem;border-top:1px solid #e2e8f0">
+          <h4 style="color:var(--chef-secondary);margin-bottom:0.5rem">🥗 Nutrition Focus</h4>
+          <p id="nutriFocus" style="font-size:0.85rem;color:var(--text-muted)"></p>
+        </div>
+      </div>
+      <div>
+        <h4 style="margin-bottom:1.5rem;color:var(--chef-secondary)">👨‍🍳 Cooking Instructions</h4>
+        <div id="instructionSteps"></div>
+        
+        <div class="waste-free-tip">
+          <h4 style="color:var(--chef-primary);margin-bottom:0.75rem">♻️ Zero-Waste Hacks</h4>
+          <ul id="wasteTips" style="font-size:0.85rem;padding-left:1.2rem"></ul>
+        </div>
+        
+        <div style="margin-top:2rem;font-style:italic;color:var(--text-muted);border-top:1px solid #e2e8f0;padding-top:1rem">
+          <p id="chefNote"></p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const tagBox = document.getElementById('tagBox');
+  const tagInput = document.getElementById('tagInput');
+  let ingredients = ['Rice', 'Tomatoes', 'Onions'];
+
+  function renderTags() {
+    // Keep the input
+    const input = tagInput;
+    tagBox.innerHTML = '';
+    ingredients.forEach((ing, i) => {
+      const tag = document.createElement('div');
+      tag.className = 'tag';
+      tag.innerHTML = `${ing} <span onclick="removeIng(${i})">&times;</span>`;
+      tagBox.appendChild(tag);
+    });
+    tagBox.appendChild(input);
+    input.focus();
+  }
+
+  tagInput.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+      const val = tagInput.value.trim();
+      if (val && !ingredients.includes(val)) {
+        ingredients.push(val);
+        tagInput.value = '';
+        renderTags();
+      }
+    }
+  });
+
+  function removeIng(i) {
+    ingredients.splice(i, 1);
+    renderTags();
+  }
+
+  renderTags();
+
+  // Reveal animations
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('visible');
+        entry.target.style.opacity = '1';
+        entry.target.style.transform = 'translateY(0)';
+      }
+    });
+  }, { threshold: 0.1 });
+
+  document.querySelectorAll('.reveal').forEach(el => {
+    el.style.opacity = '0';
+    el.style.transform = 'translateY(20px)';
+    el.style.transition = 'all 0.6s ease-out';
+    observer.observe(el);
+  });
+
+  async function generateRecipe() {
+    if (ingredients.length < 2) {
+      alert("Please add at least 2 ingredients.");
+      return;
+    }
+
+    const loader = document.getElementById('loader');
+    const card = document.getElementById('recipeCard');
+    const people = document.getElementById('peopleCount').value;
+
+    loader.style.display = 'block';
+    card.style.display = 'none';
+    window.scrollTo({ top: loader.offsetTop - 100, behavior: 'smooth' });
+
+    try {
+      const resp = await fetch('/api/ai/recipe', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ingredients, peopleCount: people })
+      });
+      const data = await resp.json();
+      loader.style.display = 'none';
+
+      if (data.success && data.recipe) {
+        const r = data.recipe;
+        document.getElementById('recipeName').innerText = r.recipeName;
+        document.getElementById('recipeDesc').innerText = r.description;
+        document.getElementById('nutriFocus').innerText = r.nutritionalFocus;
+        document.getElementById('chefNote').innerText = `Chef's Note: "${r.chefNote}"`;
+
+        const ingList = document.getElementById('ingredientsList');
+        ingList.innerHTML = r.ingredientsList.map(item => `<li>✅ ${item}</li>`).join('');
+
+        const steps = document.getElementById('instructionSteps');
+        steps.innerHTML = r.instructions.map((step, i) => `
+          <div class="instruction-step">
+            <div class="step-num">${i+1}</div>
+            <div style="font-size:0.95rem">${step}</div>
+          </div>
+        `).join('');
+
+        const tips = document.getElementById('wasteTips');
+        tips.innerHTML = r.zeroWasteTips.map(tip => `<li>${tip}</li>`).join('');
+
+        card.style.display = 'block';
+        setTimeout(() => {
+          card.classList.add('reveal', 'visible');
+          window.scrollTo({ top: card.offsetTop - 50, behavior: 'smooth' });
+        }, 100);
+      }
+    } catch (e) {
+      loader.style.display = 'none';
+      alert("AI Chef is busy! Please try again.");
+    }
+  }
+</script>
+</body>
+</html>

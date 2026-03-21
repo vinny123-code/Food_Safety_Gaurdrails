@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Carbon Passport — FoodBridge Ultra</title>
+<meta name="description" content="Your personal Carbon Passport — track environmental impact, share achievements, and inspire others."/>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌱</text></svg>"/>
+<link rel="stylesheet" href="../css/style.css"/>
+<style>
+/* ── Carbon Passport Page ── */
+.cp-hero {
+  background: linear-gradient(135deg, #0a3d1f 0%, #1a7a4a 50%, #0f5c2e 100%);
+  padding: 7rem 2rem 5rem;
+  color: #fff;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+}
+.cp-hero::before {
+  content: '';
+  position: absolute;
+  top: -100px; left: 50%;
+  transform: translateX(-50%);
+  width: 700px; height: 700px;
+  background: radial-gradient(circle, rgba(255,255,255,.05), transparent 70%);
+  border-radius: 50%;
+}
+.cp-hero-title {
+  font-family: var(--font-display);
+  font-size: clamp(2.5rem, 5vw, 4rem);
+  font-weight: 900;
+  margin-bottom: 1rem;
+  position: relative; z-index: 1;
+}
+.cp-hero-sub {
+  font-size: 1.1rem;
+  opacity: .75;
+  max-width: 500px;
+  margin: 0 auto 2rem;
+  line-height: 1.7;
+  position: relative; z-index: 1;
+}
+
+/* ── Big Passport Card ── */
+.passport-page-wrap {
+  max-width: 900px;
+  margin: -3rem auto 0;
+  padding: 0 2rem 4rem;
+  position: relative; z-index: 10;
+}
+.big-passport {
+  background: linear-gradient(135deg, #0a3d1f, #1a7a4a, #26a865);
+  border-radius: var(--radius-xl);
+  padding: 3rem;
+  color: #fff;
+  position: relative;
+  overflow: hidden;
+  box-shadow: 0 24px 80px rgba(0,0,0,.3);
+  border: 1px solid rgba(255,255,255,.1);
+}
+.big-passport::before {
+  content: '';
+  position: absolute;
+  top: -60%; right: -15%;
+  width: 500px; height: 500px;
+  background: radial-gradient(circle, rgba(255,255,255,.08), transparent 65%);
+  border-radius: 50%;
+}
+.big-passport::after {
+  content: '';
+  position: absolute;
+  bottom: -40%; left: -10%;
+  width: 400px; height: 400px;
+  background: radial-gradient(circle, rgba(0,0,0,.12), transparent 60%);
+  border-radius: 50%;
+}
+.passport-watermark {
+  position: absolute;
+  right: 2rem; bottom: 2rem;
+  font-size: 8rem;
+  opacity: .04;
+  font-family: var(--font-display);
+  font-weight: 900;
+  line-height: 1;
+  pointer-events: none;
+}
+.passport-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  margin-bottom: 3rem;
+  position: relative; z-index: 1;
+}
+.passport-brand {
+  display: flex;
+  flex-direction: column;
+  gap: .3rem;
+}
+.passport-brand-eye {
+  font-size: .7rem;
+  letter-spacing: .15em;
+  text-transform: uppercase;
+  opacity: .6;
+}
+.passport-brand-name {
+  font-family: var(--font-display);
+  font-size: 1.6rem;
+  font-weight: 700;
+}
+.passport-id {
+  font-family: var(--font-mono);
+  font-size: .7rem;
+  opacity: .5;
+  margin-top: .25rem;
+}
+.passport-qr-big {
+  width: 90px; height: 90px;
+  background: rgba(255,255,255,.92);
+  border-radius: var(--radius-md);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 3rem;
+  box-shadow: 0 4px 16px rgba(0,0,0,.2);
+  flex-shrink: 0;
+}
+.passport-volunteer-row {
+  display: flex;
+  align-items: center;
+  gap: 2rem;
+  margin-bottom: 3rem;
+  position: relative; z-index: 1;
+  flex-wrap: wrap;
+}
+.passport-avatar-big {
+  width: 90px; height: 90px;
+  border-radius: 50%;
+  background: rgba(255,255,255,.15);
+  border: 3px solid rgba(255,255,255,.4);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 2.5rem;
+  flex-shrink: 0;
+}
+.passport-name-big {
+  font-family: var(--font-display);
+  font-size: 2.5rem;
+  font-weight: 700;
+  line-height: 1;
+}
+.passport-role {
+  font-size: .95rem;
+  opacity: .65;
+  margin-top: .35rem;
+}
+.passport-since {
+  font-size: .8rem;
+  opacity: .5;
+  font-family: var(--font-mono);
+  margin-top: .25rem;
+}
+.passport-rank-badge {
+  margin-left: auto;
+  text-align: center;
+  padding: 1rem 1.5rem;
+  background: rgba(255,255,255,.1);
+  border: 1.5px solid rgba(255,255,255,.2);
+  border-radius: var(--radius-lg);
+  backdrop-filter: blur(10px);
+}
+.passport-rank-val {
+  font-family: var(--font-display);
+  font-size: 2.5rem;
+  font-weight: 700;
+}
+.passport-rank-lab {
+  font-size: .7rem;
+  opacity: .6;
+  text-transform: uppercase;
+  letter-spacing: .08em;
+  margin-top: .2rem;
+}
+.passport-big-metrics {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1rem;
+  margin-bottom: 2rem;
+  position: relative; z-index: 1;
+}
+.passport-big-metric {
+  background: rgba(255,255,255,.1);
+  border: 1px solid rgba(255,255,255,.15);
+  border-radius: var(--radius-lg);
+  padding: 1.5rem 1rem;
+  text-align: center;
+  backdrop-filter: blur(10px);
+  transition: var(--transition);
+}
+.passport-big-metric:hover {
+  background: rgba(255,255,255,.18);
+  transform: translateY(-3px);
+}
+.pbm-val {
+  font-family: var(--font-display);
+  font-size: 2.2rem;
+  font-weight: 700;
+  display: block;
+  line-height: 1;
+}
+.pbm-label {
+  font-size: .72rem;
+  opacity: .65;
+  margin-top: .4rem;
+  text-transform: uppercase;
+  letter-spacing: .06em;
+}
+.passport-big-equivs {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: .75rem;
+  position: relative; z-index: 1;
+  padding: 1.5rem;
+  background: rgba(0,0,0,.15);
+  border-radius: var(--radius-lg);
+  border: 1px solid rgba(255,255,255,.08);
+}
+.pbe-item { text-align: center; }
+.pbe-icon { font-size: 1.8rem; display: block; margin-bottom: .35rem; }
+.pbe-val { font-weight: 700; font-size: .95rem; }
+.pbe-lab { font-size: .7rem; opacity: .55; margin-top: .15rem; }
+
+/* ── Progress sections below card ── */
+.cp-sections {
+  margin-top: 3rem;
+}
+.cp-section-title {
+  font-family: var(--font-display);
+  font-size: 1.4rem;
+  font-weight: 700;
+  margin-bottom: 1.5rem;
+}
+.progress-track {
+  background: #fff;
+  border-radius: var(--radius-lg);
+  padding: 2rem;
+  margin-bottom: 1.5rem;
+  border: 1px solid rgba(0,0,0,.06);
+  box-shadow: var(--shadow-sm);
+}
+.pt-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 1rem;
+}
+.pt-title { font-weight: 700; font-size: .95rem; }
+.pt-pct { font-weight: 700; color: var(--green-700); font-family: var(--font-mono); }
+.pt-bar {
+  height: 12px;
+  background: var(--cream-dark);
+  border-radius: 99px;
+  overflow: hidden;
+  margin-bottom: .5rem;
+}
+.pt-fill {
+  height: 100%;
+  border-radius: 99px;
+  background: linear-gradient(90deg, var(--green-600), var(--green-400));
+  transition: width 1.5s cubic-bezier(.34,1.2,.64,1);
+}
+.pt-sub { font-size: .8rem; color: var(--text-muted); }
+
+/* ── Activity grid ── */
+.delivery-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 1rem;
+}
+.delivery-mini-card {
+  background: #fff;
+  border-radius: var(--radius-md);
+  padding: 1.25rem;
+  border: 1px solid rgba(0,0,0,.06);
+  box-shadow: var(--shadow-sm);
+  transition: var(--transition);
+}
+.delivery-mini-card:hover { box-shadow: var(--shadow-md); transform: translateY(-2px); }
+.dmc-icon { font-size: 1.5rem; margin-bottom: .5rem; }
+.dmc-title { font-weight: 700; font-size: .875rem; }
+.dmc-sub { font-size: .78rem; color: var(--text-muted); margin-top: .15rem; }
+.dmc-pts { font-family: var(--font-mono); font-size: .85rem; font-weight: 700; color: var(--green-700); margin-top: .5rem; }
+
+/* ── Monthly progress ── */
+.monthly-grid {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: .5rem;
+  align-items: flex-end;
+  height: 120px;
+}
+.month-bar-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: .3rem;
+  height: 100%;
+}
+.month-bar-fill {
+  width: 100%;
+  border-radius: 4px 4px 0 0;
+  background: linear-gradient(180deg, var(--green-400), var(--green-600));
+  transition: height 1.5s ease;
+}
+.month-bar-label { font-size: .7rem; color: var(--text-muted); font-weight: 600; }
+.month-bar-val { font-size: .72rem; font-weight: 700; color: var(--green-700); }
+
+@media (max-width: 768px) {
+  .passport-big-metrics { grid-template-columns: repeat(2, 1fr); }
+  .passport-big-equivs { grid-template-columns: repeat(3, 1fr); }
+  .passport-volunteer-row { gap: 1rem; }
+  .passport-rank-badge { margin-left: 0; }
+  .passport-name-big { font-size: 1.75rem; }
+  .monthly-grid { grid-template-columns: repeat(3, 1fr); height: 80px; }
+}
+@media (max-width: 480px) {
+  .big-passport { padding: 2rem 1.5rem; }
+  .passport-top { flex-direction: column; gap: 1rem; }
+}
+</style>
+</head>
+<body>
+
+<nav class="navbar" id="navbar">
+  <a href="../index.html" class="nav-brand"><div class="brand-icon">🍱</div>FoodBridge<span style="color:var(--amber-500)">Ultra</span></a>
+  <ul class="nav-links">
+    <li><a href="../index.html">Home</a></li>
+    <li><a href="donor.html">Donate Food</a></li>
+    <li><a href="volunteer.html" class="active">Volunteer</a></li>
+    <li><a href="dashboard.html">NGO Dashboard</a></li>
+    <li><a href="needs-board.html">Needs Board</a></li>
+  </ul>
+  <div class="hamburger" onclick="document.querySelector('.mobile-menu').classList.toggle('open')">
+    <span></span><span></span><span></span>
+  </div>
+</nav>
+<div class="mobile-menu">
+  <a href="../index.html">🏠 Home</a><a href="donor.html">🍛 Donate</a>
+  <a href="volunteer.html">🚴 Volunteer</a><a href="dashboard.html">📊 Dashboard</a><a href="needs-board.html">📋 Needs</a>
+</div>
+
+<!-- ═══ HERO ═══ -->
+<div class="cp-hero">
+  <div style="position:relative;z-index:1">
+    <div class="hero-eyebrow" style="display:inline-flex;margin-bottom:1.5rem">
+      <span class="dot"></span> Feature #4 — World First
+    </div>
+    <h1 class="cp-hero-title">🌱 Carbon Passport</h1>
+    <p class="cp-hero-sub">Your personal environmental impact certificate — tracking CO2 prevented, meals saved, and the difference you make every delivery.</p>
+  </div>
+</div>
+
+<!-- ═══ MAIN CONTENT ═══ -->
+<div class="passport-page-wrap">
+
+  <!-- ── BIG PASSPORT CARD ── -->
+  <div class="big-passport reveal">
+    <div class="passport-watermark">🌱</div>
+
+    <div class="passport-top">
+      <div class="passport-brand">
+        <div class="passport-brand-eye">🌱 FoodBridge Ultra · Official Document</div>
+        <div class="passport-brand-name">Carbon Passport</div>
+        <div class="passport-id">ID: FBV-2025-00034 · Issued Jan 2025 · Hyderabad</div>
+      </div>
+      <div class="passport-qr-big">🔲</div>
+    </div>
+
+    <div class="passport-volunteer-row">
+      <div class="passport-avatar-big">👤</div>
+      <div>
+        <div class="passport-name-big">Alex Johnson</div>
+        <div class="passport-role">🚴 Certified FoodBridge Volunteer · Hyderabad</div>
+        <div class="passport-since">Member since January 2025 · ⭐ 4.9 Rating</div>
+      </div>
+      <div class="passport-rank-badge">
+        <div class="passport-rank-val">🥉 #3</div>
+        <div class="passport-rank-lab">City Rank</div>
+      </div>
+    </div>
+
+    <div class="passport-big-metrics">
+      <div class="passport-big-metric">
+        <span class="pbm-val" data-count="847">0</span>
+        <div class="pbm-label">Meals Saved</div>
+      </div>
+      <div class="passport-big-metric">
+        <span class="pbm-val">2.1t</span>
+        <div class="pbm-label">CO₂ Prevented</div>
+      </div>
+      <div class="passport-big-metric">
+        <span class="pbm-val" data-count="34">0</span>
+        <div class="pbm-label">Deliveries</div>
+      </div>
+      <div class="passport-big-metric">
+        <span class="pbm-val" data-count="420">0</span>
+        <div class="pbm-label">Impact Points</div>
+      </div>
+    </div>
+
+    <div class="passport-big-equivs">
+      <div class="pbe-item">
+        <span class="pbe-icon">🌳</span>
+        <div class="pbe-val">96</div>
+        <div class="pbe-lab">Trees Planted</div>
+      </div>
+      <div class="pbe-item">
+        <span class="pbe-icon">🚗</span>
+        <div class="pbe-val">8,400km</div>
+        <div class="pbe-lab">Car Trips Avoided</div>
+      </div>
+      <div class="pbe-item">
+        <span class="pbe-icon">✈️</span>
+        <div class="pbe-val">2.8</div>
+        <div class="pbe-lab">Flights Offset</div>
+      </div>
+      <div class="pbe-item">
+        <span class="pbe-icon">💡</span>
+        <div class="pbe-val">2,940h</div>
+        <div class="pbe-lab">Energy Saved</div>
+      </div>
+      <div class="pbe-item">
+        <span class="pbe-icon">🌊</span>
+        <div class="pbe-val">180L</div>
+        <div class="pbe-lab">Water Saved</div>
+      </div>
+    </div>
+
+    <div style="margin-top:2rem;position:relative;z-index:1;display:flex;gap:1rem;flex-wrap:wrap">
+      <button class="share-passport-btn" style="flex:1" onclick="sharePassport('whatsapp')">📤 Share on WhatsApp</button>
+      <button class="share-passport-btn" style="flex:1" onclick="sharePassport('linkedin')">💼 Post on LinkedIn</button>
+      <button class="share-passport-btn" onclick="sharePassport('download')">⬇️ Save as Image</button>
+    </div>
+  </div>
+
+  <!-- ── PROGRESS TRACKS ── -->
+  <div class="cp-sections">
+
+    <h2 class="cp-section-title">📈 Progress Towards Next Rank</h2>
+
+    <div class="progress-track reveal">
+      <div class="pt-header">
+        <div>
+          <div class="pt-title">🥈 Rank #2 — Ravi Kumar</div>
+          <div class="pt-sub" style="margin-top:.2rem">You need 90 more points to overtake Rank #2</div>
+        </div>
+        <div class="pt-pct">82%</div>
+      </div>
+      <div class="pt-bar"><div class="pt-fill" style="width:0" data-target="82"></div></div>
+      <div class="pt-sub">420 pts → 510 pts needed · Keep delivering! 🔥</div>
+    </div>
+
+    <div class="progress-track reveal">
+      <div class="pt-header">
+        <div>
+          <div class="pt-title">🎯 Monthly CO2 Goal — 2.5 Tonnes</div>
+          <div class="pt-sub" style="margin-top:.2rem">2.1t of 2.5t target this month</div>
+        </div>
+        <div class="pt-pct">84%</div>
+      </div>
+      <div class="pt-bar"><div class="pt-fill" style="width:0;background:linear-gradient(90deg,var(--amber-400),var(--amber-600))" data-target="84"></div></div>
+      <div class="pt-sub">400kg more CO2 to hit this month's target 🌱</div>
+    </div>
+
+    <div class="progress-track reveal">
+      <div class="pt-header">
+        <div>
+          <div class="pt-title">🍽️ Meals Milestone — 1,000 Meals</div>
+          <div class="pt-sub" style="margin-top:.2rem">847 of 1,000 meals saved lifetime</div>
+        </div>
+        <div class="pt-pct">84.7%</div>
+      </div>
+      <div class="pt-bar"><div class="pt-fill" style="width:0;background:linear-gradient(90deg,var(--blue-500),var(--blue-400))" data-target="84.7"></div></div>
+      <div class="pt-sub">153 more meals to unlock the "1K Meals" badge 🏅</div>
+    </div>
+
+    <!-- Monthly Chart -->
+    <h2 class="cp-section-title" style="margin-top:2.5rem">📊 Monthly Delivery History</h2>
+    <div class="card reveal">
+      <div class="card-header">
+        <span style="font-weight:700">CO2 Prevented per Month (kg)</span>
+        <span class="badge badge-green">Last 6 Months</span>
+      </div>
+      <div class="card-body">
+        <div class="monthly-grid" id="monthlyChart">
+          <!-- injected by JS -->
+        </div>
+      </div>
+    </div>
+
+    <!-- Recent Deliveries -->
+    <h2 class="cp-section-title" style="margin-top:2.5rem">🚴 Recent Deliveries</h2>
+    <div class="delivery-grid">
+      <div class="delivery-mini-card reveal">
+        <div class="dmc-icon">🍛</div>
+        <div class="dmc-title">Biryani Packets (40)</div>
+        <div class="dmc-sub">Spice Garden → Hope Kitchen · Today</div>
+        <div class="dmc-pts">+65 pts · 2.1kg CO2</div>
+      </div>
+      <div class="delivery-mini-card reveal reveal-delay-1">
+        <div class="dmc-icon">🥖</div>
+        <div class="dmc-title">Bread Loaves (25)</div>
+        <div class="dmc-sub">Golden Bakery → Sunrise Bank · Yesterday</div>
+        <div class="dmc-pts">+40 pts · 0.8kg CO2</div>
+      </div>
+      <div class="delivery-mini-card reveal reveal-delay-2">
+        <div class="dmc-icon">🥗</div>
+        <div class="dmc-title">Vegetable Curry (30kg)</div>
+        <div class="dmc-sub">Anna Catering → Community Care · Mar 18</div>
+        <div class="dmc-pts">+55 pts · 1.5kg CO2</div>
+      </div>
+      <div class="delivery-mini-card reveal reveal-delay-3">
+        <div class="dmc-icon">🍎</div>
+        <div class="dmc-title">Fruit Boxes (20)</div>
+        <div class="dmc-sub">Fresh Farms → Hope Kitchen · Mar 17</div>
+        <div class="dmc-pts">+30 pts · 0.5kg CO2</div>
+      </div>
+      <div class="delivery-mini-card reveal reveal-delay-1">
+        <div class="dmc-icon">🍲</div>
+        <div class="dmc-title">Dal & Rice (60 packs)</div>
+        <div class="dmc-sub">Community Kitchen → Sunrise · Mar 15</div>
+        <div class="dmc-pts">+80 pts · 3.0kg CO2</div>
+      </div>
+      <div class="delivery-mini-card reveal reveal-delay-2">
+        <div class="dmc-icon">🔗</div>
+        <div class="dmc-title">Bundle Route (3 pickups)</div>
+        <div class="dmc-sub">3 donors → Sunrise Food Bank · Mar 14</div>
+        <div class="dmc-pts">+120 pts · 4.8kg CO2</div>
+      </div>
+    </div>
+
+    <!-- Badges -->
+    <h2 class="cp-section-title" style="margin-top:2.5rem">🏅 Earned Badges</h2>
+    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:1rem" class="reveal">
+      <div style="background:#fff;border:1px solid rgba(0,0,0,.07);border-radius:var(--radius-lg);padding:1.25rem;text-align:center;box-shadow:var(--shadow-sm)">
+        <div style="font-size:2.5rem;margin-bottom:.5rem">🚀</div>
+        <div style="font-weight:700;font-size:.875rem">First Delivery</div>
+        <div style="font-size:.75rem;color:var(--text-muted);margin-top:.25rem">Jan 5, 2025</div>
+      </div>
+      <div style="background:#fff;border:1px solid rgba(0,0,0,.07);border-radius:var(--radius-lg);padding:1.25rem;text-align:center;box-shadow:var(--shadow-sm)">
+        <div style="font-size:2.5rem;margin-bottom:.5rem">🔥</div>
+        <div style="font-weight:700;font-size:.875rem">10 Deliveries</div>
+        <div style="font-size:.75rem;color:var(--text-muted);margin-top:.25rem">Feb 2, 2025</div>
+      </div>
+      <div style="background:linear-gradient(135deg,rgba(38,168,101,.1),rgba(38,168,101,.05));border:1px solid rgba(38,168,101,.2);border-radius:var(--radius-lg);padding:1.25rem;text-align:center;box-shadow:var(--shadow-sm)">
+        <div style="font-size:2.5rem;margin-bottom:.5rem">🌱</div>
+        <div style="font-weight:700;font-size:.875rem">1 Tonne CO2</div>
+        <div style="font-size:.75rem;color:var(--green-600);margin-top:.25rem">Feb 18, 2025</div>
+      </div>
+      <div style="background:linear-gradient(135deg,rgba(245,158,11,.1),rgba(245,158,11,.05));border:1px solid rgba(245,158,11,.2);border-radius:var(--radius-lg);padding:1.25rem;text-align:center;box-shadow:var(--shadow-sm)">
+        <div style="font-size:2.5rem;margin-bottom:.5rem">🔗</div>
+        <div style="font-weight:700;font-size:.875rem">Bundle Expert</div>
+        <div style="font-size:.75rem;color:var(--amber-600);margin-top:.25rem">Mar 1, 2025</div>
+      </div>
+      <div style="background:linear-gradient(135deg,rgba(59,130,246,.1),rgba(59,130,246,.05));border:1px solid rgba(59,130,246,.2);border-radius:var(--radius-lg);padding:1.25rem;text-align:center;box-shadow:var(--shadow-sm)">
+        <div style="font-size:2.5rem;margin-bottom:.5rem">⭐</div>
+        <div style="font-weight:700;font-size:.875rem">4.9 Rating</div>
+        <div style="font-size:.75rem;color:var(--blue-600);margin-top:.25rem">Ongoing</div>
+      </div>
+      <div style="background:rgba(0,0,0,.03);border:2px dashed rgba(0,0,0,.1);border-radius:var(--radius-lg);padding:1.25rem;text-align:center">
+        <div style="font-size:2.5rem;margin-bottom:.5rem;opacity:.3">🏆</div>
+        <div style="font-weight:700;font-size:.875rem;color:var(--text-muted)">1,000 Meals</div>
+        <div style="font-size:.75rem;color:var(--text-muted);margin-top:.25rem">153 meals away</div>
+      </div>
+    </div>
+
+    <!-- CTA Buttons -->
+    <div style="margin-top:3rem;display:flex;gap:1rem;flex-wrap:wrap" class="reveal">
+      <a href="volunteer.html" class="btn btn-primary btn-lg" style="flex:1;justify-content:center">🚴 Accept New Tasks</a>
+      <button class="btn btn-outline btn-lg" style="flex:1;justify-content:center" onclick="sharePassport('whatsapp')">📤 Share Passport</button>
+    </div>
+
+  </div>
+</div>
+
+<footer style="background:var(--dark);color:rgba(249,250,251,.5);padding:2rem;text-align:center;font-size:.875rem">
+  🍱 FoodBridge Ultra · <a href="../index.html" style="color:var(--green-400)">Back to Home</a>
+  <span style="margin:0 1rem">·</span>
+  <span style="font-size:.75rem">Feature #4: Volunteer Carbon Passport — Track. Share. Inspire.</span>
+</footer>
+
+<div id="toast-container"></div>
+<script src="../js/firebase-config.js"></script>
+<script src="../js/main.js"></script>
+<script>
+// Monthly chart data
+const monthlyData = [
+  { month: 'Oct', co2: 180 },
+  { month: 'Nov', co2: 290 },
+  { month: 'Dec', co2: 340 },
+  { month: 'Jan', co2: 420 },
+  { month: 'Feb', co2: 510 },
+  { month: 'Mar', co2: 360 },
+];
+
+function buildMonthlyChart() {
+  const chart = document.getElementById('monthlyChart');
+  if (!chart) return;
+  const max = Math.max(...monthlyData.map(d => d.co2));
+  chart.innerHTML = monthlyData.map(d => `
+    <div class="month-bar-wrap">
+      <div class="month-bar-val">${d.co2}kg</div>
+      <div class="month-bar-fill" style="height:${(d.co2/max*100)}%;background:${d.month==='Mar'?'linear-gradient(180deg,var(--amber-400),var(--amber-600))':'linear-gradient(180deg,var(--green-400),var(--green-600))'}"></div>
+      <div class="month-bar-label">${d.month}</div>
+    </div>
+  `).join('');
+}
+
+// Progress bar animations
+function animateProgressBars() {
+  document.querySelectorAll('.pt-fill[data-target]').forEach(bar => {
+    const target = bar.dataset.target;
+    setTimeout(() => {
+      bar.style.width = target + '%';
+    }, 400);
+  });
+}
+
+function sharePassport(platform) {
+  const text = "🌱 I've saved 847 meals and prevented 2.1 tonnes of CO₂ as a FoodBridge Ultra volunteer! My Carbon Passport: " + window.location.href;
+  if (platform === 'whatsapp') {
+    window.open('https://wa.me/?text=' + encodeURIComponent(text), '_blank');
+  } else if (platform === 'linkedin') {
+    window.open('https://www.linkedin.com/sharing/share-offsite/?url=' + encodeURIComponent(window.location.href), '_blank');
+  } else if (platform === 'download') {
+    showToast('📸 Saving...', 'In production, this generates a beautiful PNG image of your passport for sharing!', 'info');
+  } else {
+    navigator.clipboard.writeText(text).then(() => showToast('📋 Copied!', 'Passport link copied!', 'success'));
+  }
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  buildMonthlyChart();
+  animateProgressBars();
+});
+</script>
+</body>
+</html>

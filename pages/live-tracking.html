@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Live Tracking — FoodBridge Ultra</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🗺️</text></svg>"/>
+<link rel="stylesheet" href="../css/style.css"/>
+<!-- Leaflet real map -->
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<style>
+:root {
+  --green-400:#4ade80;--green-500:#22c55e;--green-600:#16a34a;--green-700:#15803d;
+  --amber-400:#fbbf24;--amber-500:#f59e0b;
+  --red-500:#ef4444;--blue-500:#3b82f6;--blue-600:#2563eb;
+  --dark:#0d1117;--dark-card:#161b22;--dark-border:rgba(255,255,255,.08);
+  --text-muted:#6b7280;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'DM Sans',system-ui,sans-serif;background:#f3f4f6;color:#111}
+
+/* ─── NAVBAR ─── */
+.navbar{position:fixed;top:0;left:0;right:0;z-index:1000;background:rgba(13,17,23,.97);backdrop-filter:blur(16px);padding:.9rem 2rem;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--dark-border)}
+.nav-brand{display:flex;align-items:center;gap:.6rem;text-decoration:none;color:#fff;font-weight:800;font-size:1.1rem}
+.brand-icon{font-size:1.3rem}
+.nav-links{display:flex;list-style:none;gap:1.5rem}
+.nav-links a{color:rgba(255,255,255,.7);text-decoration:none;font-size:.875rem;transition:color .2s}
+.nav-links a:hover,.nav-links a.active{color:#fff}
+
+/* ─── PAGE LAYOUT ─── */
+.page-wrap{padding-top:64px;display:grid;grid-template-columns:380px 1fr;height:100vh;overflow:hidden}
+
+/* ─── LEFT PANEL ─── */
+.left-panel{background:#fff;border-right:1px solid #e5e7eb;display:flex;flex-direction:column;overflow:hidden}
+.left-header{padding:1.25rem 1.5rem;border-bottom:1px solid #e5e7eb;background:linear-gradient(135deg,#0d1117,#0a2a1a)}
+.left-header h2{color:#fff;font-size:1.1rem;font-weight:800;margin-bottom:.25rem}
+.left-header p{color:rgba(255,255,255,.55);font-size:.78rem}
+
+/* Status badge */
+.status-row{display:flex;align-items:center;gap:.5rem;padding:.85rem 1.5rem;border-bottom:1px solid #f3f4f6;font-size:.82rem}
+.dot-live{width:9px;height:9px;border-radius:50%;background:var(--green-500);animation:pulse-dot 1.5s ease-in-out infinite;flex-shrink:0}
+@keyframes pulse-dot{0%,100%{box-shadow:0 0 0 0 rgba(34,197,94,.6)}50%{box-shadow:0 0 0 6px rgba(34,197,94,0)}}
+
+/* Progress stepper */
+.progress-stepper{padding:1.25rem 1.5rem;border-bottom:1px solid #e5e7eb}
+.step{display:flex;gap:.9rem;margin-bottom:.75rem;align-items:flex-start}
+.step:last-child{margin-bottom:0}
+.step-icon{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.95rem;flex-shrink:0;position:relative}
+.step-line{position:absolute;left:50%;top:34px;transform:translateX(-50%);width:2px;height:22px;background:#e5e7eb}
+.step-icon.done{background:var(--green-500)}
+.step-icon.active{background:var(--amber-500);animation:step-pulse .9s ease-in-out infinite}
+.step-icon.pending{background:#e5e7eb}
+@keyframes step-pulse{0%,100%{box-shadow:0 0 0 0 rgba(245,158,11,.5)}50%{box-shadow:0 0 0 8px rgba(245,158,11,0)}}
+.step-text{padding-top:.4rem}
+.step-title{font-weight:700;font-size:.875rem;margin-bottom:.15rem}
+.step-sub{font-size:.75rem;color:var(--text-muted);line-height:1.5}
+
+/* ETA card */
+.eta-card{margin:1rem 1.5rem;background:linear-gradient(135deg,#0a3d1f,#1a7a4a);border-radius:14px;padding:1.1rem 1.25rem;color:#fff}
+.eta-card-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:.75rem}
+.eta-big{font-size:2.2rem;font-weight:900;line-height:1}
+.eta-unit{font-size:.8rem;opacity:.6;margin-top:.2rem}
+.eta-label{font-size:.7rem;opacity:.6;text-transform:uppercase;letter-spacing:.07em}
+.eta-progress-bar{height:6px;background:rgba(255,255,255,.2);border-radius:3px;overflow:hidden;margin-top:.75rem}
+.eta-progress-fill{height:100%;background:#fff;border-radius:3px;transition:width .5s ease}
+
+/* Food info card */
+.food-card{margin:0 1.5rem 1rem;border:1px solid #e5e7eb;border-radius:14px;overflow:hidden}
+.food-card-header{background:#f9fafb;padding:.75rem 1rem;font-weight:700;font-size:.85rem;border-bottom:1px solid #e5e7eb;display:flex;align-items:center;gap:.5rem}
+.food-card-body{padding:1rem}
+.food-row{display:flex;justify-content:space-between;align-items:center;padding:.35rem 0;border-bottom:1px solid #f3f4f6;font-size:.82rem}
+.food-row:last-child{border-bottom:none}
+.food-row-label{color:var(--text-muted)}
+.food-row-value{font-weight:700}
+
+/* Volunteer card */
+.volunteer-card{margin:0 1.5rem 1rem;border:1px solid #e5e7eb;border-radius:14px;padding:1rem;display:flex;align-items:center;gap:1rem}
+.vol-avatar{width:48px;height:48px;border-radius:50%;background:linear-gradient(135deg,var(--green-600),var(--green-400));display:flex;align-items:center;justify-content:center;font-size:1.5rem;flex-shrink:0}
+.vol-name{font-weight:700;font-size:.95rem}
+.vol-meta{font-size:.75rem;color:var(--text-muted);margin-top:.1rem}
+.vol-rating{display:flex;align-items:center;gap:.35rem;margin-top:.3rem;font-size:.78rem;font-weight:700;color:var(--amber-500)}
+
+/* Action btns */
+.action-btns{padding:1rem 1.5rem;border-top:1px solid #e5e7eb;display:flex;gap:.75rem;margin-top:auto}
+.btn-call{flex:1;background:var(--green-600);color:#fff;border:none;border-radius:99px;padding:.75rem;font-weight:700;font-size:.875rem;cursor:pointer;transition:all .2s}
+.btn-call:hover{background:var(--green-700);transform:translateY(-1px)}
+.btn-track{flex:1;background:#111;color:#fff;border:none;border-radius:99px;padding:.75rem;font-weight:700;font-size:.875rem;cursor:pointer;transition:all .2s}
+.btn-track:hover{background:#333;transform:translateY(-1px)}
+
+/* ─── MAP ─── */
+#map{flex:1;z-index:1}
+
+/* Custom Leaflet popups */
+.leaflet-popup-content-wrapper{border-radius:12px!important;box-shadow:0 8px 30px rgba(0,0,0,.15)!important;border:none!important}
+.leaflet-popup-content{margin:0!important;padding:0!important}
+.popup-inner{padding:.85rem 1rem;font-family:'DM Sans',sans-serif;min-width:180px}
+.popup-title{font-weight:800;font-size:.92rem;margin-bottom:.25rem}
+.popup-sub{font-size:.75rem;color:#6b7280}
+
+/* Mobile overlay */
+@media(max-width:768px){
+  .page-wrap{grid-template-columns:1fr;grid-template-rows:auto 1fr}
+  .left-panel{max-height:48vh;overflow-y:auto}
+  #map{min-height:52vh}
+}
+
+/* Toast */
+#toast{position:fixed;bottom:2rem;right:2rem;background:#111;color:#fff;padding:.85rem 1.4rem;border-radius:12px;font-size:.875rem;font-weight:600;display:none;z-index:9999;box-shadow:0 8px 30px rgba(0,0,0,.25);animation:toastIn .3s ease}
+@keyframes toastIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+</style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar">
+  <a href="../index.html" class="nav-brand"><div class="brand-icon">🍱</div>FoodBridge<span style="color:var(--amber-500)">Ultra</span></a>
+  <ul class="nav-links">
+    <li><a href="../index.html">Home</a></li>
+    <li><a href="donor.html">Donate Food</a></li>
+    <li><a href="volunteer.html">Volunteer</a></li>
+    <li><a href="dashboard.html">Dashboard</a></li>
+    <li><a href="live-tracking.html" class="active">🗺️ Live Track</a></li>
+  </ul>
+</nav>
+
+<div class="page-wrap">
+
+  <!-- LEFT PANEL -->
+  <div class="left-panel">
+    <div class="left-header">
+      <h2>🗺️ Real-Time Delivery Tracking</h2>
+      <p>Swiggy-style live map · updates every 2 seconds</p>
+    </div>
+
+    <!-- Live status -->
+    <div class="status-row">
+      <div class="dot-live"></div>
+      <span style="font-weight:700;color:var(--green-600)">Volunteer On The Way</span>
+      <span style="margin-left:auto;font-size:.75rem;color:var(--text-muted)" id="lastUpdate">Just now</span>
+    </div>
+
+    <!-- ETA card -->
+    <div class="eta-card">
+      <div class="eta-card-top">
+        <div>
+          <div class="eta-label">Estimated Arrival</div>
+          <div class="eta-big" id="etaMinutes">12</div>
+          <div class="eta-unit">minutes away</div>
+        </div>
+        <div style="text-align:right">
+          <div class="eta-label">Distance Left</div>
+          <div style="font-size:1.5rem;font-weight:900" id="etaDistance">3.2 km</div>
+          <div class="eta-unit">to NGO</div>
+        </div>
+      </div>
+      <div style="font-size:.75rem;opacity:.7;margin-bottom:.4rem" id="etaArrival">Arrives at ~4:35 PM</div>
+      <div class="eta-progress-bar"><div class="eta-progress-fill" id="progressFill" style="width:25%"></div></div>
+    </div>
+
+    <!-- Progress Steps -->
+    <div class="progress-stepper">
+      <div class="step">
+        <div class="step-icon done" id="step1icon">✅<div class="step-line"></div></div>
+        <div class="step-text">
+          <div class="step-title" id="step1title">Donation Posted</div>
+          <div class="step-sub" id="step1sub">Spice Garden, Banjara Hills · 4:10 PM</div>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-icon done" id="step2icon">✅<div class="step-line"></div></div>
+        <div class="step-text">
+          <div class="step-title" id="step2title">Volunteer Assigned</div>
+          <div class="step-sub" id="step2sub">Alex Johnson accepted · 4:13 PM</div>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-icon active" id="step3icon">🚴<div class="step-line"></div></div>
+        <div class="step-text">
+          <div class="step-title" id="step3title">Food Picked Up — En Route</div>
+          <div class="step-sub" id="step3sub">Volunteer is heading to NGO now</div>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-icon pending" id="step4icon">🏥</div>
+        <div class="step-text">
+          <div class="step-title" id="step4title">Delivered to NGO</div>
+          <div class="step-sub" id="step4sub">Hope Kitchen, Jubilee Hills · Pending</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Food Info -->
+    <div class="food-card">
+      <div class="food-card-header">🍛 Donation Details</div>
+      <div class="food-card-body">
+        <div class="food-row"><span class="food-row-label">Food Item</span><span class="food-row-value">Biryani + Curry</span></div>
+        <div class="food-row"><span class="food-row-label">Quantity</span><span class="food-row-value">50 portions</span></div>
+        <div class="food-row"><span class="food-row-label">Calories (est.)</span><span class="food-row-value">~42,000 kcal total</span></div>
+        <div class="food-row"><span class="food-row-label">Expiry</span><span class="food-row-value" style="color:var(--red-500)">⏰ 2h left</span></div>
+        <div class="food-row"><span class="food-row-label">AI Freshness</span><span class="food-row-value" style="color:var(--green-600)">🟢 Good</span></div>
+        <div class="food-row"><span class="food-row-label">NGO Receiving</span><span class="food-row-value">Hope Kitchen</span></div>
+      </div>
+    </div>
+
+    <!-- Volunteer info -->
+    <div class="volunteer-card">
+      <div class="vol-avatar">🚴</div>
+      <div>
+        <div class="vol-name">Alex Johnson</div>
+        <div class="vol-meta">34 deliveries · Hyderabad</div>
+        <div class="vol-rating">⭐ 4.9 · <span style="color:#111;font-weight:400">Carbon Hero</span> 🌱</div>
+      </div>
+      <button class="btn-call" style="margin-left:auto;padding:.5rem 1rem;font-size:.78rem" onclick="toast('📞 Calling Alex Johnson...')">📞 Call</button>
+    </div>
+
+    <!-- Action buttons -->
+    <div class="action-btns">
+      <button class="btn-call" onclick="centerOnVolunteer()">📍 Center Map</button>
+      <button class="btn-track" onclick="toast('🔔 You will be notified on delivery!')">🔔 Notify Me</button>
+    </div>
+  </div>
+
+  <!-- MAP -->
+  <div id="map"></div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+// ═══════════════════════════════════════════════════════
+// FOODBRIDGE ULTRA — Real-Time Live Tracking Map
+// Uses: Leaflet.js + OpenStreetMap (no API key needed!)
+// Simulates: Donor → Volunteer pickup → NGO delivery
+// ═══════════════════════════════════════════════════════
+
+// ── Hyderabad locations (real coordinates) ──
+const DONOR_LOC    = [17.4154, 78.4483]; // Banjara Hills, Hyderabad
+const NGO_LOC      = [17.4326, 78.4071]; // Jubilee Hills, Hyderabad
+const VOLUNTEER_START = [17.4154, 78.4483]; // Starts at donor
+
+// ── Init Map ──
+const map = L.map('map', {
+  center: [17.4240, 78.4277],
+  zoom: 14,
+  zoomControl: true,
+});
+
+// OpenStreetMap tiles — no API key needed!
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+  attribution: '© <a href="https://openstreetmap.org">OpenStreetMap</a> contributors',
+  maxZoom: 19,
+}).addTo(map);
+
+// ── Custom marker icons ──
+function makeIcon(emoji, color) {
+  return L.divIcon({
+    html: `<div style="
+      background:${color};
+      border:3px solid #fff;
+      border-radius:50% 50% 50% 0;
+      transform:rotate(-45deg);
+      width:38px;height:38px;
+      display:flex;align-items:center;justify-content:center;
+      box-shadow:0 4px 15px rgba(0,0,0,.3);
+      font-size:1.1rem;
+    "><span style="transform:rotate(45deg)">${emoji}</span></div>`,
+    iconSize: [38, 38],
+    iconAnchor: [19, 38],
+    popupAnchor: [0, -40],
+    className: '',
+  });
+}
+
+function makeVolunteerIcon() {
+  return L.divIcon({
+    html: `<div style="
+      background:linear-gradient(135deg,#f59e0b,#fbbf24);
+      border:3px solid #fff;
+      border-radius:50%;
+      width:46px;height:46px;
+      display:flex;align-items:center;justify-content:center;
+      box-shadow:0 0 0 6px rgba(245,158,11,.25),0 4px 20px rgba(0,0,0,.3);
+      font-size:1.3rem;
+      animation:none;
+    ">🚴</div>`,
+    iconSize: [46, 46],
+    iconAnchor: [23, 23],
+    popupAnchor: [0, -30],
+    className: '',
+  });
+}
+
+// ── Place markers ──
+const donorMarker = L.marker(DONOR_LOC, { icon: makeIcon('🍛', '#16a34a') }).addTo(map);
+donorMarker.bindPopup(`
+  <div class="popup-inner">
+    <div class="popup-title">📍 Donor Location</div>
+    <div class="popup-sub" style="margin-bottom:.5rem">Spice Garden Restaurant<br>Banjara Hills, Hyderabad</div>
+    <div style="font-size:.78rem;font-weight:700;color:#16a34a">🍛 50 portions of Biryani + Curry</div>
+  </div>
+`);
+
+const ngoMarker = L.marker(NGO_LOC, { icon: makeIcon('🏥', '#2563eb') }).addTo(map);
+ngoMarker.bindPopup(`
+  <div class="popup-inner">
+    <div class="popup-title">🏥 NGO Destination</div>
+    <div class="popup-sub" style="margin-bottom:.5rem">Hope Kitchen<br>Jubilee Hills, Hyderabad</div>
+    <div style="font-size:.78rem;font-weight:700;color:#2563eb">Serving 200+ people daily</div>
+  </div>
+`);
+
+const volunteerMarker = L.marker([...VOLUNTEER_START], { icon: makeVolunteerIcon(), zIndexOffset: 1000 }).addTo(map);
+volunteerMarker.bindPopup(`
+  <div class="popup-inner">
+    <div class="popup-title">🚴 Alex Johnson</div>
+    <div class="popup-sub">⭐ 4.9 · 34 deliveries</div>
+    <div style="margin-top:.4rem;font-size:.78rem;font-weight:700;color:#f59e0b">🟡 En route to NGO</div>
+  </div>
+`);
+
+// ── Draw route line ──
+const routeLine = L.polyline([DONOR_LOC, NGO_LOC], {
+  color: '#16a34a',
+  weight: 5,
+  opacity: 0.7,
+  dashArray: '10, 8',
+}).addTo(map);
+
+// Animated progress line (shows how far volunteer has gone)
+let progressLine = L.polyline([DONOR_LOC, DONOR_LOC], {
+  color: '#f59e0b',
+  weight: 6,
+  opacity: 0.9,
+}).addTo(map);
+
+// Circles for donor and NGO
+L.circle(DONOR_LOC, { color:'#16a34a', fillColor:'#16a34a', fillOpacity:.12, radius:120, weight:2 }).addTo(map);
+L.circle(NGO_LOC,   { color:'#2563eb', fillColor:'#2563eb', fillOpacity:.12, radius:120, weight:2 }).addTo(map);
+
+// ── Fit map to route ──
+map.fitBounds(L.latLngBounds([DONOR_LOC, NGO_LOC]).pad(0.25));
+
+// ── Volunteer movement simulation ──
+let progress = 0; // 0 = at donor, 1 = at NGO
+let direction = 1;
+let deliveredShown = false;
+
+// Interpolate between two lat/lng points
+function lerpLatLng(a, b, t) {
+  return [a[0] + (b[0]-a[0])*t, a[1] + (b[1]-a[1])*t];
+}
+
+// Total distance in km (rough)
+function distKm(a, b) {
+  const R = 6371;
+  const dLat = (b[0]-a[0]) * Math.PI/180;
+  const dLon = (b[1]-a[1]) * Math.PI/180;
+  const sinLat = Math.sin(dLat/2);
+  const sinLon = Math.sin(dLon/2);
+  const c = 2*Math.asin(Math.sqrt(sinLat*sinLat + Math.cos(a[0]*Math.PI/180)*Math.cos(b[0]*Math.PI/180)*sinLon*sinLon));
+  return R*c;
+}
+
+const totalDist = distKm(DONOR_LOC, NGO_LOC);
+
+function updateTracking() {
+  if (progress >= 1) {
+    if (!deliveredShown) {
+      deliveredShown = true;
+      showDelivered();
+    }
+    return;
+  }
+
+  progress += 0.004; // speed — adjust for demo
+  if (progress > 1) progress = 1;
+
+  // Add slight realistic wiggle to path
+  const wiggle = [
+    (Math.random() - 0.5) * 0.0004,
+    (Math.random() - 0.5) * 0.0004,
+  ];
+  const pos = lerpLatLng(DONOR_LOC, NGO_LOC, progress);
+  const posW = [pos[0] + wiggle[0], pos[1] + wiggle[1]];
+
+  volunteerMarker.setLatLng(posW);
+  progressLine.setLatLngs([DONOR_LOC, posW]);
+
+  // Update ETA/distance display
+  const distLeft = distKm(posW, NGO_LOC);
+  const etaMin   = Math.max(1, Math.round(distLeft / 0.25)); // ~15 km/h
+  const fillPct  = Math.round(progress * 100);
+
+  document.getElementById('etaMinutes').textContent  = etaMin;
+  document.getElementById('etaDistance').textContent = distLeft.toFixed(1) + ' km';
+  document.getElementById('progressFill').style.width = fillPct + '%';
+
+  // ETA arrival time
+  const arr = new Date(Date.now() + etaMin * 60000);
+  document.getElementById('etaArrival').textContent = 'Arrives at ~' + arr.toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'});
+
+  // Last update ticker
+  document.getElementById('lastUpdate').textContent = 'Just now';
+
+  // Step transitions
+  if (progress > 0.15 && progress < 0.5) {
+    document.getElementById('step3icon').textContent = '🚴';
+    document.getElementById('step3title').textContent = 'En Route — Passing Madhura Nagar';
+  }
+  if (progress > 0.5) {
+    document.getElementById('step3icon').textContent = '🚴';
+    document.getElementById('step3title').textContent = 'Almost There — Entering Jubilee Hills';
+  }
+}
+
+function showDelivered() {
+  // Snap volunteer to NGO
+  volunteerMarker.setLatLng(NGO_LOC);
+  progressLine.setLatLngs([DONOR_LOC, NGO_LOC]);
+
+  // Update steps
+  document.getElementById('step3icon').innerHTML = '✅';
+  document.getElementById('step3icon').className = 'step-icon done';
+  document.getElementById('step4icon').innerHTML = '✅';
+  document.getElementById('step4icon').className = 'step-icon done';
+  document.getElementById('step4sub').textContent = 'Hope Kitchen, Jubilee Hills · ' + new Date().toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'}) + ' ✅';
+
+  document.getElementById('etaMinutes').textContent = '0';
+  document.getElementById('etaDistance').textContent = '0.0 km';
+  document.getElementById('progressFill').style.width = '100%';
+  document.getElementById('etaArrival').textContent = '✅ Delivered successfully!';
+
+  // Popup on NGO
+  ngoMarker.openPopup();
+
+  toast('🎉 Food Delivered! 50 portions reached Hope Kitchen successfully!', 6000);
+
+  // Bounce animation on NGO marker
+  map.panTo(NGO_LOC, { animate: true, duration: 1 });
+}
+
+// ── Run tracking loop every 1.8 seconds ──
+setInterval(updateTracking, 1800);
+
+// Open popups on click
+donorMarker.on('click', () => donorMarker.openPopup());
+ngoMarker.on('click', () => ngoMarker.openPopup());
+volunteerMarker.on('click', () => volunteerMarker.openPopup());
+
+// Center on volunteer
+function centerOnVolunteer() {
+  map.panTo(volunteerMarker.getLatLng(), { animate: true, duration: 0.5 });
+  toast('📍 Centered on volunteer!');
+}
+window.centerOnVolunteer = centerOnVolunteer;
+
+// Toast notification
+function toast(msg, duration = 3500) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.style.display = 'block';
+  clearTimeout(window._toastTimer);
+  window._toastTimer = setTimeout(() => { el.style.display = 'none'; }, duration);
+}
+window.toast = toast;
+
+// Show donor popup on load briefly
+setTimeout(() => donorMarker.openPopup(), 1000);
+setTimeout(() => { donorMarker.closePopup(); volunteerMarker.openPopup(); }, 4000);
+</script>
+</body>
+</html>

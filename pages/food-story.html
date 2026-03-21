@@ -1,0 +1,879 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Food Story — FoodBridge Ultra</title>
+<meta name="description" content="Track the complete journey of this food donation — from donor to delivery. Full tamper-evident audit trail."/>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📖</text></svg>"/>
+<link rel="stylesheet" href="../css/style.css"/>
+<style>
+/* ── Food Story specific ── */
+.story-hero {
+  background: linear-gradient(135deg, #0d1117 0%, #161b22 60%, #0a3d1f 100%);
+  color: #fff;
+  padding: 7rem 2rem 4rem;
+  position: relative;
+  overflow: hidden;
+}
+.story-hero::before {
+  content: '';
+  position: absolute;
+  top: -100px; right: -100px;
+  width: 500px; height: 500px;
+  background: radial-gradient(circle, rgba(38,168,101,.15), transparent 70%);
+  border-radius: 50%;
+}
+.story-hero-inner {
+  max-width: 900px;
+  margin: 0 auto;
+  position: relative; z-index: 1;
+}
+.story-breadcrumb {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  font-size: .8rem;
+  color: rgba(249,250,251,.5);
+  margin-bottom: 1.5rem;
+}
+.story-breadcrumb a { color: var(--green-400); }
+.story-breadcrumb span { opacity: .4; }
+.story-hero-content {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 3rem;
+  align-items: start;
+}
+.story-title {
+  font-family: var(--font-display);
+  font-size: 2.5rem;
+  font-weight: 700;
+  line-height: 1.1;
+  margin-bottom: .75rem;
+}
+.story-meta-row {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+  margin-bottom: 2rem;
+}
+.story-impact-box {
+  background: rgba(255,255,255,.07);
+  border: 1px solid rgba(255,255,255,.12);
+  border-radius: var(--radius-xl);
+  padding: 2rem;
+  min-width: 220px;
+  text-align: center;
+  backdrop-filter: blur(10px);
+  flex-shrink: 0;
+}
+.story-impact-num {
+  font-family: var(--font-display);
+  font-size: 3rem;
+  font-weight: 700;
+  color: var(--green-400);
+  display: block;
+  line-height: 1;
+}
+.story-impact-label {
+  font-size: .8rem;
+  opacity: .6;
+  margin-top: .35rem;
+  text-transform: uppercase;
+  letter-spacing: .07em;
+}
+.story-impact-sub {
+  font-size: .75rem;
+  color: var(--green-300);
+  margin-top: .5rem;
+}
+
+/* ── Main story layout ── */
+.story-layout {
+  max-width: 900px;
+  margin: 3rem auto;
+  padding: 0 2rem;
+  display: grid;
+  grid-template-columns: 1fr 280px;
+  gap: 2.5rem;
+}
+@media (max-width: 768px) {
+  .story-layout { grid-template-columns: 1fr; padding: 0 1.25rem; }
+  .story-hero-content { grid-template-columns: 1fr; }
+  .story-impact-box { min-width: auto; }
+  .story-title { font-size: 1.75rem; }
+}
+
+/* ── Big timeline ── */
+.big-timeline {
+  position: relative;
+  padding-left: 60px;
+}
+.big-timeline::before {
+  content: '';
+  position: absolute;
+  left: 22px; top: 30px; bottom: 40px;
+  width: 3px;
+  background: linear-gradient(180deg, var(--green-500) 0%, var(--amber-400) 50%, var(--green-400) 100%);
+}
+.tl-event {
+  position: relative;
+  margin-bottom: 2.5rem;
+  animation: fadeSlideIn .5s ease both;
+}
+@keyframes fadeSlideIn {
+  from { opacity: 0; transform: translateX(-15px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+.tl-icon-wrap {
+  position: absolute;
+  left: -60px;
+  top: 0;
+  width: 44px; height: 44px;
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.3rem;
+  z-index: 2;
+  border: 3px solid var(--cream);
+  box-shadow: 0 0 0 2px;
+}
+.tl-icon-wrap.green  { background: var(--green-600); box-shadow-color: var(--green-400); color: #fff; }
+.tl-icon-wrap.amber  { background: var(--amber-500); box-shadow-color: var(--amber-300); color: #fff; }
+.tl-icon-wrap.blue   { background: var(--blue-600); box-shadow-color: var(--blue-400); color: #fff; }
+.tl-icon-wrap.purple { background: #7c3aed; box-shadow-color: #a78bfa; color: #fff; }
+.tl-icon-wrap.gold   { background: linear-gradient(135deg,#d97706,#f59e0b); box-shadow-color: #fbbf24; color: #fff; }
+.tl-icon-wrap.pending { background: rgba(0,0,0,.08); box-shadow-color: rgba(0,0,0,.08); color: var(--text-muted); }
+
+.tl-card {
+  background: #fff;
+  border-radius: var(--radius-lg);
+  border: 1px solid rgba(0,0,0,.07);
+  box-shadow: var(--shadow-sm);
+  overflow: hidden;
+  transition: var(--transition);
+}
+.tl-card:hover { box-shadow: var(--shadow-md); transform: translateX(4px); }
+.tl-card.pending {
+  opacity: .55;
+  filter: grayscale(.5);
+}
+.tl-card-top {
+  padding: 1.25rem 1.5rem .75rem;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.tl-step-label {
+  font-size: .7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .1em;
+  color: var(--text-muted);
+  margin-bottom: .2rem;
+}
+.tl-heading {
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+.tl-time {
+  font-family: var(--font-mono);
+  font-size: .72rem;
+  color: var(--text-muted);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.tl-body {
+  padding: 0 1.5rem 1.25rem;
+}
+.tl-desc {
+  font-size: .9rem;
+  color: var(--text-secondary);
+  line-height: 1.65;
+  margin-bottom: .85rem;
+}
+.tl-tags {
+  display: flex;
+  gap: .5rem;
+  flex-wrap: wrap;
+}
+.tl-photo-strip {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: .5rem;
+  padding: 0 1.5rem 1.25rem;
+}
+.tl-photo {
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  aspect-ratio: 4/3;
+  background: var(--cream-dark);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 2rem;
+  color: var(--text-muted);
+  position: relative;
+}
+.tl-photo-label {
+  position: absolute;
+  bottom: 0; left: 0; right: 0;
+  background: rgba(0,0,0,.6);
+  color: #fff;
+  font-size: .65rem;
+  padding: .25rem .4rem;
+  text-align: center;
+}
+.tl-ai-box {
+  margin: 0 1.5rem 1.25rem;
+  background: linear-gradient(135deg, rgba(38,168,101,.07), rgba(37,99,235,.07));
+  border: 1px solid rgba(38,168,101,.2);
+  border-radius: var(--radius-md);
+  padding: 1rem;
+}
+.tl-ai-title {
+  font-size: .78rem;
+  font-weight: 700;
+  color: var(--green-700);
+  margin-bottom: .75rem;
+}
+.tl-score-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: .8rem;
+  margin-bottom: .5rem;
+}
+.tl-score-bar {
+  width: 80px; height: 6px;
+  background: rgba(0,0,0,.08);
+  border-radius: 3px;
+  overflow: hidden;
+}
+.tl-score-fill {
+  height: 100%;
+  border-radius: 3px;
+}
+.tl-hash {
+  font-family: var(--font-mono);
+  font-size: .7rem;
+  color: var(--text-muted);
+  background: var(--cream-dark);
+  padding: .4rem .75rem;
+  border-radius: var(--radius-sm);
+  word-break: break-all;
+  margin: 0 1.5rem .75rem;
+}
+
+/* ── Sidebar ── */
+.story-sidebar-card {
+  background: #fff;
+  border-radius: var(--radius-lg);
+  border: 1px solid rgba(0,0,0,.07);
+  overflow: hidden;
+  box-shadow: var(--shadow-sm);
+  margin-bottom: 1.5rem;
+}
+.story-sidebar-head {
+  padding: 1rem 1.25rem;
+  background: var(--cream-dark);
+  font-weight: 700;
+  font-size: .875rem;
+  border-bottom: 1px solid rgba(0,0,0,.06);
+}
+.story-sidebar-body { padding: 1.25rem; }
+.share-card {
+  background: linear-gradient(135deg, var(--green-800), var(--green-600));
+  border-radius: var(--radius-xl);
+  padding: 1.75rem;
+  color: #fff;
+  margin-bottom: 1.5rem;
+}
+.share-card h3 {
+  font-family: var(--font-display);
+  font-size: 1.3rem;
+  font-weight: 700;
+  margin-bottom: .5rem;
+}
+.share-card p {
+  font-size: .85rem;
+  opacity: .8;
+  margin-bottom: 1.5rem;
+  line-height: 1.6;
+}
+.share-btns {
+  display: flex;
+  flex-direction: column;
+  gap: .75rem;
+}
+.share-btn {
+  display: flex;
+  align-items: center;
+  gap: .75rem;
+  padding: .75rem 1rem;
+  border-radius: var(--radius-md);
+  font-size: .85rem;
+  font-weight: 600;
+  transition: var(--transition);
+  width: 100%;
+  cursor: pointer;
+  border: none;
+}
+.share-btn-whatsapp { background: #25D366; color: #fff; }
+.share-btn-whatsapp:hover { background: #128C7E; transform: translateY(-1px); }
+.share-btn-linkedin { background: #0077B5; color: #fff; }
+.share-btn-linkedin:hover { background: #005580; transform: translateY(-1px); }
+.share-btn-copy {
+  background: rgba(255,255,255,.15);
+  border: 1.5px solid rgba(255,255,255,.3);
+  color: #fff;
+}
+.share-btn-copy:hover { background: rgba(255,255,255,.25); transform: translateY(-1px); }
+.co2-card {
+  background: var(--cream-dark);
+  border-radius: var(--radius-md);
+  padding: 1rem;
+  text-align: center;
+  margin-bottom: .75rem;
+}
+.co2-big {
+  font-family: var(--font-display);
+  font-size: 2rem;
+  font-weight: 700;
+  color: var(--green-700);
+}
+.co2-label {
+  font-size: .75rem;
+  color: var(--text-muted);
+  margin-top: .2rem;
+  text-transform: uppercase;
+  letter-spacing: .06em;
+}
+.equiv-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: .85rem;
+  padding: .5rem 0;
+  border-bottom: 1px solid rgba(0,0,0,.06);
+}
+.equiv-row:last-child { border-bottom: none; }
+.verification-badge {
+  background: linear-gradient(135deg, rgba(38,168,101,.1), rgba(37,99,235,.1));
+  border: 1px solid rgba(38,168,101,.3);
+  border-radius: var(--radius-md);
+  padding: 1rem;
+  display: flex;
+  align-items: flex-start;
+  gap: .75rem;
+  margin-top: 1rem;
+  font-size: .8rem;
+  color: var(--green-700);
+  line-height: 1.5;
+}
+</style>
+</head>
+<body>
+
+<nav class="navbar" id="navbar">
+  <a href="../index.html" class="nav-brand"><div class="brand-icon">🍱</div>FoodBridge<span style="color:var(--amber-500)">Ultra</span></a>
+  <ul class="nav-links">
+    <li><a href="../index.html">Home</a></li>
+    <li><a href="donor.html">Donate Food</a></li>
+    <li><a href="volunteer.html">Volunteer</a></li>
+    <li><a href="dashboard.html">NGO Dashboard</a></li>
+    <li><a href="needs-board.html">Needs Board</a></li>
+  </ul>
+  <div class="hamburger" onclick="document.querySelector('.mobile-menu').classList.toggle('open')">
+    <span></span><span></span><span></span>
+  </div>
+</nav>
+<div class="mobile-menu">
+  <a href="../index.html">🏠 Home</a><a href="donor.html">🍛 Donate Food</a>
+  <a href="volunteer.html">🚴 Volunteer</a><a href="dashboard.html">📊 Dashboard</a><a href="needs-board.html">📋 Needs</a>
+</div>
+
+<!-- ═══ STORY HERO ═══ -->
+<div class="story-hero">
+  <div class="story-hero-inner">
+    <div class="story-breadcrumb">
+      <a href="../index.html">Home</a>
+      <span>›</span>
+      <a href="donor.html">Donations</a>
+      <span>›</span>
+      <span style="color:rgba(249,250,251,.7)">Food Story #D-2024-001</span>
+    </div>
+
+    <div class="story-hero-content">
+      <div>
+        <div style="display:flex;gap:.75rem;margin-bottom:1rem;flex-wrap:wrap">
+          <span class="badge badge-green">✅ Delivered</span>
+          <span class="badge" style="background:rgba(38,168,101,.15);color:var(--green-300)">🔗 Tamper-Verified</span>
+          <span class="badge" style="background:rgba(255,255,255,.08);color:rgba(249,250,251,.6)">📖 Public Story</span>
+        </div>
+        <h1 class="story-title">40 Biryani Packets<br>fed 40 people today 🎉</h1>
+        <div class="story-meta-row">
+          <span style="font-size:.9rem;opacity:.6">🏪 Spice Garden Restaurant</span>
+          <span style="opacity:.3">·</span>
+          <span style="font-size:.9rem;opacity:.6">📅 Today, 11:32 AM</span>
+          <span style="opacity:.3">·</span>
+          <span style="font-size:.9rem;opacity:.6">🏥 Hope Kitchen</span>
+        </div>
+        <p style="font-size:1rem;opacity:.7;max-width:440px;line-height:1.7">
+          From kitchen surplus to someone's warm meal — this donation went from posting to delivery in just 43 minutes. Follow its complete journey below.
+        </p>
+      </div>
+      <div class="story-impact-box">
+        <span class="story-impact-num" data-count="40">0</span>
+        <div class="story-impact-label">People Fed</div>
+        <div class="story-impact-sub">🌱 2.1kg CO2 prevented</div>
+        <div style="margin-top:1.25rem;padding-top:1.25rem;border-top:1px solid rgba(255,255,255,.1)">
+          <div style="font-size:1.5rem;font-weight:700;color:#fff" data-count="43">0</div>
+          <div style="font-size:.75rem;opacity:.5;margin-top:.2rem">MIN TOTAL TIME</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ STORY BODY ═══ -->
+<div class="story-layout">
+
+  <!-- LEFT: FULL TIMELINE -->
+  <div>
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:2rem">
+      <h2 style="font-size:1.2rem;font-weight:700">📖 Complete Food Journey</h2>
+      <span class="badge badge-green badge-pulse">🔗 Chain Verified</span>
+    </div>
+
+    <div class="big-timeline" id="storyTimeline">
+
+      <!-- EVENT 1: DONATION POSTED -->
+      <div class="tl-event" style="animation-delay:.0s">
+        <div class="tl-icon-wrap green">🏪</div>
+        <div class="tl-card">
+          <div class="tl-card-top">
+            <div>
+              <div class="tl-step-label">Step 1 · Origin</div>
+              <div class="tl-heading">Posted by Spice Garden Restaurant</div>
+            </div>
+            <div class="tl-time">11:32:07 AM</div>
+          </div>
+          <div class="tl-body">
+            <div class="tl-desc">
+              Restaurant posted 40 biryani packets via voice command in 28 seconds. 
+              The donation details, quantity, location, and dietary info were automatically parsed by the AI NLP engine.
+            </div>
+            <div class="tl-tags">
+              <span class="badge badge-green">🍛 Cooked Meals</span>
+              <span class="badge badge-green">40 packets</span>
+              <span class="badge badge-green">Vegetarian ✓</span>
+              <span class="badge badge-green">Halal ✓</span>
+              <span class="badge badge-amber">⏰ Expires 2:00 PM</span>
+            </div>
+          </div>
+          <div class="tl-photo-strip">
+            <div class="tl-photo">🍛<div class="tl-photo-label">Food photo</div></div>
+            <div class="tl-photo">📍<div class="tl-photo-label">Location pin</div></div>
+            <div class="tl-photo">✍️<div class="tl-photo-label">Voice input</div></div>
+          </div>
+          <div class="tl-hash">
+            <span style="font-weight:700;color:var(--text-secondary)">Block Hash:</span>
+            sha256:a3f2d8e1c7b4096f5a2e8d3c1b7f4096a3f2d8e1c7b4096f5a2e8
+          </div>
+        </div>
+      </div>
+
+      <!-- EVENT 2: AI MATCHING -->
+      <div class="tl-event" style="animation-delay:.15s">
+        <div class="tl-icon-wrap purple">🤖</div>
+        <div class="tl-card">
+          <div class="tl-card-top">
+            <div>
+              <div class="tl-step-label">Step 2 · AI Matching</div>
+              <div class="tl-heading">🤖 AI matched to Hope Kitchen in 43 seconds</div>
+            </div>
+            <div class="tl-time">11:32:50 AM</div>
+          </div>
+          <div class="tl-body">
+            <div class="tl-desc">
+              Matching engine scored all 5 active NGOs in real time. Hope Kitchen scored 87/100 — nearest match (0.8km), 
+              food preference aligned, 60% capacity free. 3 volunteers notified instantly.
+            </div>
+          </div>
+          <div class="tl-ai-box">
+            <div class="tl-ai-title">🤖 Why This Match? — Explainable AI</div>
+            <div class="tl-score-row">
+              <span style="color:var(--text-secondary)">📍 Distance (0.8km)</span>
+              <div style="display:flex;align-items:center;gap:.5rem">
+                <div class="tl-score-bar"><div class="tl-score-fill" style="width:80%;background:var(--green-500)"></div></div>
+                <strong style="color:var(--green-700)">30/30</strong>
+              </div>
+            </div>
+            <div class="tl-score-row">
+              <span style="color:var(--text-secondary)">⚡ Urgency (2.5h left)</span>
+              <div style="display:flex;align-items:center;gap:.5rem">
+                <div class="tl-score-bar"><div class="tl-score-fill" style="width:75%;background:var(--amber-500)"></div></div>
+                <strong style="color:var(--amber-600)">27/40</strong>
+              </div>
+            </div>
+            <div class="tl-score-row">
+              <span style="color:var(--text-secondary)">🏥 Capacity (60% free)</span>
+              <div style="display:flex;align-items:center;gap:.5rem">
+                <div class="tl-score-bar"><div class="tl-score-fill" style="width:60%;background:var(--blue-500)"></div></div>
+                <strong style="color:var(--blue-600)">20/20</strong>
+              </div>
+            </div>
+            <div class="tl-score-row">
+              <span style="color:var(--text-secondary)">🥗 Preference match (veg)</span>
+              <div style="display:flex;align-items:center;gap:.5rem">
+                <div class="tl-score-bar"><div class="tl-score-fill" style="width:100%;background:var(--green-400)"></div></div>
+                <strong style="color:var(--green-600)">10/10</strong>
+              </div>
+            </div>
+            <div style="margin-top:.75rem;padding:.65rem 1rem;background:var(--green-100);border-radius:var(--radius-md);display:flex;justify-content:space-between;align-items:center">
+              <span style="font-size:.875rem;color:var(--green-700)">Final Score</span>
+              <strong style="font-size:1.2rem;color:var(--green-700)">87/100 ✓</strong>
+            </div>
+          </div>
+          <div class="tl-hash">
+            <span style="font-weight:700;color:var(--text-secondary)">Block Hash:</span>
+            sha256:b7e4c2a9f1d6038b4e7c2a9f1d6038b7e4c2a9f1d6038b4e7c2a9f
+          </div>
+        </div>
+      </div>
+
+      <!-- EVENT 3: VOLUNTEER ACCEPTED -->
+      <div class="tl-event" style="animation-delay:.3s">
+        <div class="tl-icon-wrap blue">🚴</div>
+        <div class="tl-card">
+          <div class="tl-card-top">
+            <div>
+              <div class="tl-step-label">Step 3 · Assignment</div>
+              <div class="tl-heading">Alex Johnson accepted pickup task</div>
+            </div>
+            <div class="tl-time">11:35:22 AM</div>
+          </div>
+          <div class="tl-body">
+            <div class="tl-desc">
+              Volunteer Alex Johnson (⭐ 4.9 rating, 34 deliveries) accepted the task via the FoodBridge app. 
+              Live GPS tracking enabled — donor and NGO could track in real time. ETA: 8 minutes to pickup.
+            </div>
+            <div class="tl-tags">
+              <span class="badge badge-amber">🏍️ Scooter</span>
+              <span class="badge badge-blue">⭐ 4.9 Rating</span>
+              <span class="badge badge-green">34 Deliveries</span>
+              <span class="badge badge-green">🟢 Live Tracking Active</span>
+            </div>
+          </div>
+          <div class="tl-hash">
+            <span style="font-weight:700;color:var(--text-secondary)">Block Hash:</span>
+            sha256:c5d8f3b1e9a6047c5d8f3b1e9a6047c5d8f3b1e9a6047c5d8f3b1e
+          </div>
+        </div>
+      </div>
+
+      <!-- EVENT 4: PICKED UP -->
+      <div class="tl-event" style="animation-delay:.45s">
+        <div class="tl-icon-wrap amber">📦</div>
+        <div class="tl-card">
+          <div class="tl-card-top">
+            <div>
+              <div class="tl-step-label">Step 4 · Pickup</div>
+              <div class="tl-heading">Pickup confirmed at Spice Garden Restaurant</div>
+            </div>
+            <div class="tl-time">11:43:15 AM</div>
+          </div>
+          <div class="tl-body">
+            <div class="tl-desc">
+              Alex arrived at the pickup location and confirmed all 40 packets. GPS coordinates logged. 
+              Food temperature check confirmed — all items within safe range. 
+              Donor (Spice Garden) was notified via SMS.
+            </div>
+            <div class="tl-tags">
+              <span class="badge badge-green">✅ 40/40 packets collected</span>
+              <span class="badge badge-green">🌡️ Temp OK</span>
+              <span class="badge badge-blue">📍 GPS Logged</span>
+            </div>
+          </div>
+          <div class="tl-photo-strip">
+            <div class="tl-photo">📸<div class="tl-photo-label">Pickup selfie</div></div>
+            <div class="tl-photo">📦<div class="tl-photo-label">Food sealed</div></div>
+            <div class="tl-photo">📍<div class="tl-photo-label">GPS proof</div></div>
+          </div>
+          <div class="tl-hash">
+            <span style="font-weight:700;color:var(--text-secondary)">Block Hash:</span>
+            sha256:d2a6e9c4b7f1035d2a6e9c4b7f1035d2a6e9c4b7f1035d2a6e9c4b7
+          </div>
+        </div>
+      </div>
+
+      <!-- EVENT 5: DELIVERED -->
+      <div class="tl-event" style="animation-delay:.6s">
+        <div class="tl-icon-wrap gold">✅</div>
+        <div class="tl-card">
+          <div class="tl-card-top">
+            <div>
+              <div class="tl-step-label">Step 5 · Delivery</div>
+              <div class="tl-heading">✅ Delivered to Hope Kitchen — 40 people fed!</div>
+            </div>
+            <div class="tl-time">11:55:41 AM</div>
+          </div>
+          <div class="tl-body">
+            <div class="tl-desc">
+              Alex arrived at Hope Kitchen, confirmed delivery with the NGO coordinator. 
+              Proof photo uploaded. NGO rated the food quality 5/5. 
+              40 biryani packets served in Hope Kitchen's lunchtime program. CO2 prevented: 2.1 kg.
+            </div>
+            <div class="tl-tags">
+              <span class="badge badge-green">🏥 Hope Kitchen</span>
+              <span class="badge badge-green">👥 40 people fed</span>
+              <span class="badge badge-green">⭐ 5/5 quality</span>
+              <span class="badge badge-green">🌱 2.1kg CO2 saved</span>
+            </div>
+          </div>
+          <div class="tl-photo-strip">
+            <div class="tl-photo">✅<div class="tl-photo-label">Delivery proof</div></div>
+            <div class="tl-photo">😊<div class="tl-photo-label">NGO confirms</div></div>
+            <div class="tl-photo">🌱<div class="tl-photo-label">Impact logged</div></div>
+          </div>
+          <div style="margin: 0 1.5rem 1.25rem;padding:1rem;background:linear-gradient(135deg,var(--green-50),rgba(37,99,235,.04));border-radius:var(--radius-md);border:1px solid rgba(38,168,101,.2)">
+            <p style="font-style:italic;font-size:.9rem;color:var(--text-secondary);line-height:1.65">
+              "Thank you, Spice Garden Restaurant! The biryani was absolutely delicious and our residents were so grateful. 
+              This kind of generosity is what keeps our program running." — <strong style="color:var(--green-700)">Meena R., Hope Kitchen Coordinator</strong>
+            </p>
+          </div>
+          <div class="tl-hash">
+            <span style="font-weight:700;color:var(--text-secondary)">Block Hash:</span>
+            sha256:e8b3f6d4a9c2051e8b3f6d4a9c2051e8b3f6d4a9c2051e8b3f6d4a9c
+          </div>
+        </div>
+      </div>
+
+      <!-- EVENT 6: IMPACT LOGGED -->
+      <div class="tl-event" style="animation-delay:.75s">
+        <div class="tl-icon-wrap green">🌱</div>
+        <div class="tl-card">
+          <div class="tl-card-top">
+            <div>
+              <div class="tl-step-label">Step 6 · Impact Logged</div>
+              <div class="tl-heading">Platform analytics updated & reports sent</div>
+            </div>
+            <div class="tl-time">11:55:50 AM</div>
+          </div>
+          <div class="tl-body">
+            <div class="tl-desc">
+              Volunteer Alex earned +65 impact points and his Carbon Passport was updated. 
+              Donor's monthly impact counter updated. NGO's weekly report will include this donation. 
+              This food story was published for transparency.
+            </div>
+            <div class="tl-tags">
+              <span class="badge badge-green">+65 pts to Alex J.</span>
+              <span class="badge badge-amber">+2.1kg CO2 passport</span>
+              <span class="badge badge-blue">📊 Analytics updated</span>
+              <span class="badge badge-green">📖 Story published</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- RIGHT SIDEBAR -->
+  <div>
+
+    <!-- Share card -->
+    <div class="share-card">
+      <h3>📤 Share This Story</h3>
+      <p>Every share inspires more donors. Show your community what one donation can do.</p>
+      <div class="share-btns">
+        <button class="share-btn share-btn-whatsapp" onclick="shareStory('whatsapp')">
+          💬 Share on WhatsApp
+        </button>
+        <button class="share-btn share-btn-linkedin" onclick="shareStory('linkedin')">
+          💼 Post on LinkedIn
+        </button>
+        <button class="share-btn share-btn-copy" onclick="shareStory('copy')">
+          🔗 Copy Story Link
+        </button>
+      </div>
+    </div>
+
+    <!-- CO2 Impact -->
+    <div class="story-sidebar-card">
+      <div class="story-sidebar-head">🌱 Environmental Impact</div>
+      <div class="story-sidebar-body">
+        <div class="co2-card">
+          <div class="co2-big">2.1 kg</div>
+          <div class="co2-label">CO₂ Prevented</div>
+        </div>
+        <div class="equiv-row">
+          <span>🌳 Tree equivalents</span>
+          <strong>0.1 trees</strong>
+        </div>
+        <div class="equiv-row">
+          <span>🚗 Car km avoided</span>
+          <strong>~12 km</strong>
+        </div>
+        <div class="equiv-row">
+          <span>💡 Hours of energy</span>
+          <strong>~3.5 hrs</strong>
+        </div>
+        <div class="equiv-row">
+          <span>🍽️ Meals from waste</span>
+          <strong>40 meals</strong>
+        </div>
+      </div>
+    </div>
+
+    <!-- Quick stats -->
+    <div class="story-sidebar-card">
+      <div class="story-sidebar-head">⚡ Journey Stats</div>
+      <div class="story-sidebar-body">
+        <div class="co2-card" style="background:var(--green-50)">
+          <div class="co2-big" style="color:var(--green-700)">43 min</div>
+          <div class="co2-label">Total Time</div>
+        </div>
+        <div class="equiv-row">
+          <span>📢 Posted → Matched</span>
+          <strong style="color:var(--green-700)">43 sec</strong>
+        </div>
+        <div class="equiv-row">
+          <span>🚴 Matched → Pickup</span>
+          <strong style="color:var(--amber-600)">10 min</strong>
+        </div>
+        <div class="equiv-row">
+          <span>🏥 Pickup → Delivery</span>
+          <strong style="color:var(--blue-600)">12 min</strong>
+        </div>
+        <div class="equiv-row">
+          <span>📏 Route distance</span>
+          <strong>1.4 km</strong>
+        </div>
+        <div class="verification-badge">
+          🔗 <span>This story is <strong>cryptographically verified</strong> — each step is hash-chained and tamper-evident. No data can be altered without detection.</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Volunteer credit -->
+    <div class="story-sidebar-card">
+      <div class="story-sidebar-head">🚴 Delivered By</div>
+      <div class="story-sidebar-body" style="text-align:center">
+        <div style="width:60px;height:60px;border-radius:50%;background:linear-gradient(135deg,var(--green-600),var(--green-400));margin:0 auto 1rem;display:flex;align-items:center;justify-content:center;font-size:1.5rem;color:#fff;font-weight:700">A</div>
+        <div style="font-weight:700;font-size:1.1rem">Alex Johnson</div>
+        <div style="font-size:.85rem;color:var(--text-muted);margin:.25rem 0 1rem">⭐ 4.9 · 34 Deliveries · Hyderabad</div>
+        <div style="display:flex;gap:.5rem;justify-content:center;flex-wrap:wrap">
+          <span class="badge badge-green">🥉 Rank #3</span>
+          <span class="badge badge-amber">420 pts</span>
+          <span class="badge badge-blue">2.1t CO2 saved</span>
+        </div>
+        <a href="volunteer.html" class="btn btn-outline btn-sm" style="margin-top:1rem;width:100%">View Carbon Passport</a>
+      </div>
+    </div>
+
+    <!-- CTA -->
+    <div style="background:linear-gradient(135deg,var(--amber-600),var(--amber-500));border-radius:var(--radius-xl);padding:1.75rem;color:#fff;text-align:center">
+      <div style="font-size:2rem;margin-bottom:.75rem">🍛</div>
+      <div style="font-family:var(--font-display);font-size:1.2rem;font-weight:700;margin-bottom:.5rem">You Could Do This Too</div>
+      <div style="font-size:.875rem;opacity:.85;margin-bottom:1.25rem;line-height:1.6">Post your surplus food in under 60 seconds. AI does the rest.</div>
+      <a href="donor.html" class="btn" style="background:rgba(255,255,255,.2);border:1.5px solid rgba(255,255,255,.4);color:#fff;width:100%;justify-content:center">Donate Food Now →</a>
+    </div>
+
+  </div>
+</div>
+
+<!-- Related stories -->
+<div style="max-width:900px;margin:0 auto 4rem;padding:0 2rem">
+  <h2 style="font-size:1.2rem;font-weight:700;margin-bottom:1.5rem">📖 More Food Stories</h2>
+  <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:1rem">
+    <div class="card" style="overflow:hidden;cursor:pointer" onclick="showToast('📖 Story','Loading food story...','info')">
+      <div style="background:var(--cream-dark);height:100px;display:flex;align-items:center;justify-content:center;font-size:2.5rem">🥖</div>
+      <div style="padding:1rem">
+        <div style="font-weight:700;font-size:.9rem;margin-bottom:.25rem">25 Bread Loaves</div>
+        <div style="font-size:.78rem;color:var(--text-muted)">Golden Bakery → Sunrise Food Bank</div>
+        <div style="display:flex;gap:.5rem;margin-top:.65rem">
+          <span class="badge badge-green">✅ Delivered</span>
+          <span class="badge badge-green">50 fed</span>
+        </div>
+      </div>
+    </div>
+    <div class="card" style="overflow:hidden;cursor:pointer" onclick="showToast('📖 Story','Loading food story...','info')">
+      <div style="background:var(--green-100);height:100px;display:flex;align-items:center;justify-content:center;font-size:2.5rem">🥗</div>
+      <div style="padding:1rem">
+        <div style="font-weight:700;font-size:.9rem;margin-bottom:.25rem">30kg Vegetable Curry</div>
+        <div style="font-size:.78rem;color:var(--text-muted)">Anna Catering → Community Care</div>
+        <div style="display:flex;gap:.5rem;margin-top:.65rem">
+          <span class="badge badge-blue">🚴 In Transit</span>
+          <span class="badge badge-amber">60 meals</span>
+        </div>
+      </div>
+    </div>
+    <div class="card" style="overflow:hidden;cursor:pointer" onclick="showToast('📖 Story','Loading food story...','info')">
+      <div style="background:var(--amber-100);height:100px;display:flex;align-items:center;justify-content:center;font-size:2.5rem">🍎</div>
+      <div style="padding:1rem">
+        <div style="font-weight:700;font-size:.9rem;margin-bottom:.25rem">20 Fruit Boxes</div>
+        <div style="font-size:.78rem;color:var(--text-muted)">Fresh & Clean → Hope Kitchen</div>
+        <div style="display:flex;gap:.5rem;margin-top:.65rem">
+          <span class="badge badge-green">● Available</span>
+          <span class="badge badge-green">Vegan ✓</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<footer style="background:var(--dark);color:rgba(249,250,251,.5);padding:2rem;text-align:center;font-size:.875rem">
+  🍱 FoodBridge Ultra · <a href="../index.html" style="color:var(--green-400)">Back to Home</a>
+  <span style="margin:0 1rem">·</span>
+  <span style="font-size:.75rem">Feature #6: Blockchain-style food journey audit trail</span>
+</footer>
+
+<div id="toast-container"></div>
+<script src="../js/firebase-config.js"></script>
+<script src="../js/main.js"></script>
+<script>
+function shareStory(platform) {
+  const url = window.location.href;
+  const text = '🍛 40 biryani packets → 40 people fed in 43 minutes! AI-powered food rescue in action. See the complete journey: ' + url;
+  if (platform === 'whatsapp') {
+    window.open('https://wa.me/?text=' + encodeURIComponent(text), '_blank');
+  } else if (platform === 'linkedin') {
+    window.open('https://www.linkedin.com/sharing/share-offsite/?url=' + encodeURIComponent(url), '_blank');
+  } else {
+    navigator.clipboard.writeText(url).then(() => {
+      showToast('🔗 Copied!', 'Food story link copied to clipboard!', 'success');
+    });
+  }
+}
+
+// Animate timeline on load
+document.addEventListener('DOMContentLoaded', () => {
+  const events = document.querySelectorAll('.tl-event');
+  events.forEach((ev, i) => {
+    ev.style.opacity = '0';
+    ev.style.transform = 'translateX(-20px)';
+    setTimeout(() => {
+      ev.style.transition = 'opacity .6s ease, transform .6s ease';
+      ev.style.opacity = '1';
+      ev.style.transform = 'translateX(0)';
+    }, i * 200 + 300);
+  });
+
+  // Score bar animations
+  setTimeout(() => {
+    document.querySelectorAll('.tl-score-fill').forEach(bar => {
+      const width = bar.style.width;
+      bar.style.width = '0';
+      setTimeout(() => {
+        bar.style.transition = 'width 1s ease';
+        bar.style.width = width;
+      }, 100);
+    });
+  }, 1000);
+});
+</script>
+</body>
+</html>

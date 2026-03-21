@@ -1,0 +1,31 @@
+# ── Secrets — NEVER upload these ──
+backend/.env
+*.env
+*.pem
+*.key
+serviceAccountKey.json
+firebase-adminsdk*.json
+
+# ── Node ──
+node_modules/
+backend/node_modules/
+npm-debug.log*
+
+# ── Python ──
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+Food_Inside/food_detection_and_calories_estimator/.venv/
+Food_Inside/food_detection_and_calories_estimator/yolov8n.pt
+Food_Inside/food_detection_and_calories_estimator/food_log.xlsx
+
+# ── OS ──
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ── Editor ──
+.vscode/
+.idea/
+*.swp
