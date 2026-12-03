@@ -32,8 +32,8 @@ echo  [STEP 2] Checking Python...
 python --version >nul 2>&1
 if %errorlevel% neq 0 (
     color 0E
-    echo  WARNING: Python not found. AI Scanner will run in demo mode.
-    echo  For full YOLOv8 detection, install Python 3.12 from python.org
+    echo  WARNING: Python not found. Local YOLO detection will be unavailable.
+    echo  The scanner will report unavailable unless Groq is configured.
 ) else (
     for /f "tokens=*" %%v in ('python --version') do echo  Python %%v - OK
 )
@@ -41,7 +41,7 @@ if %errorlevel% neq 0 (
 REM ── Install Node.js backend deps ──
 echo.
 echo  [STEP 3] Installing Node.js dependencies...
-cd /d "C:\Users\HP\OneDrive\Desktop\Food_Production\backend"
+cd /d "%~dp0backend"
 npm install
 if %errorlevel% neq 0 (
     color 0C
@@ -65,8 +65,8 @@ if %errorlevel% equ 0 (
 REM ── Create .env if not exists ──
 echo.
 echo  [STEP 5] Setting up environment files...
-if not exist "C:\Users\HP\OneDrive\Desktop\Food_Production\backend\.env" (
-    copy "C:\Users\HP\OneDrive\Desktop\Food_Production\backend\.env.example" "C:\Users\HP\OneDrive\Desktop\Food_Production\backend\.env"
+if not exist "%~dp0backend\.env" (
+    copy "%~dp0backend\.env.example" "%~dp0backend\.env"
     echo  Created backend\.env - add your API keys to this file
 ) else (
     echo  backend\.env already exists
@@ -79,27 +79,26 @@ echo  ====================================================
 echo.
 echo  HOW TO RUN:
 echo.
-echo    OPTION 1 (Website only - works without any API keys):
+echo    OPTION 1 (Website pages and API):
 echo    Double-click: START_WEBSITE.bat
 echo    Then open:    http://localhost:5000
 echo.
-echo    OPTION 2 (Website + Real YOLO AI detection):
+echo    OPTION 2 (Website + optional local YOLO detection):
 echo    Step 1: Double-click START_WEBSITE.bat
 echo    Step 2: Double-click START_AI_BRIDGE.bat (separate window)
 echo    Then open: http://localhost:5000/pages/ai-scanner.html
 echo.
-echo    OPTION 3 (Full stack - all features):
-echo    Step 1: Double-click START_WEBSITE.bat
-echo    Step 2: Double-click START_AI_BRIDGE.bat
-echo    Step 3: Add API keys to backend\.env (see HOW_TO_RUN.txt)
+echo    Core database actions require a valid Firebase Admin configuration.
+echo    Nutrition lookups require USDA_API_KEY. Vision and recipe suggestions
+echo    require Groq or a functioning local detector.
 echo.
 echo  FILES TO EDIT (for real data):
-echo    backend\.env       - Add Firebase, Twilio, SendGrid keys
-echo    js\firebase-config.js line 10-17 - Add Firebase web config
+echo    backend\.env       - Configure only the services you plan to use
+echo    Firebase Web Authentication and role checks still need implementation.
 echo.
 echo  Opening HOW_TO_RUN.txt for full instructions...
 timeout /t 3 /nobreak >nul
-start notepad "C:\Users\HP\OneDrive\Desktop\Food_Production\HOW_TO_RUN.txt"
+start notepad "%~dp0HOW_TO_RUN.txt"
 
 echo.
 pause

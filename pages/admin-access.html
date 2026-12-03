@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="Separate administrator sign-in for reviewing FoodBridge partner accounts.">
+  <title>Admin sign in | FoodBridge</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <script src="../js/api-guard.js?v=4"></script>
+  <style>
+    body{background:#f5f7f5}.admin-access-main{width:min(calc(100% - 2rem),1040px);min-height:calc(100vh - 68px);display:grid;place-items:center;margin:68px auto 0;padding:2rem 0}.admin-access-layout{display:grid;grid-template-columns:.9fr 1.1fr;width:100%;overflow:hidden;border:1px solid #e2e9e3;border-radius:26px;background:#fff;box-shadow:0 24px 70px rgba(20,55,32,.12)}.admin-access-aside{position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:space-between;min-height:570px;padding:clamp(1.6rem,4vw,3rem);background:radial-gradient(circle at 85% 10%,rgba(96,196,130,.35),transparent 32%),linear-gradient(145deg,#0d472b,#176b42 70%,#20834e);color:#fff}.admin-access-aside:after{content:"";position:absolute;width:290px;height:290px;right:-145px;bottom:-145px;border:1px solid rgba(255,255,255,.17);border-radius:50%;box-shadow:0 0 0 30px rgba(255,255,255,.035),0 0 0 70px rgba(255,255,255,.025)}.admin-access-brand{position:relative;z-index:1;display:flex;align-items:center;gap:.7rem;color:#fff;font:700 1.2rem var(--font-display)}.admin-access-brand-icon{display:grid;place-items:center;width:42px;height:42px;border-radius:14px;background:rgba(255,255,255,.14);font-size:1.25rem}.admin-aside-copy{position:relative;z-index:1;margin:2rem 0}.admin-aside-kicker{color:#bde7ca;font-size:.72rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase}.admin-aside-copy h2{max-width:400px;margin:.75rem 0 1rem;font:700 clamp(1.8rem,3vw,2.55rem)/1.08 var(--font-display);letter-spacing:-.035em}.admin-aside-copy p{max-width:390px;color:rgba(255,255,255,.76);line-height:1.65}.admin-access-points{position:relative;z-index:1;display:grid;gap:.8rem;margin:0;padding:0;list-style:none}.admin-access-points li{display:flex;align-items:center;gap:.65rem;color:rgba(255,255,255,.88);font-size:.88rem}.admin-access-points li:before{content:"✓";display:grid;place-items:center;flex:0 0 22px;width:22px;height:22px;border-radius:50%;background:rgba(205,244,215,.15);color:#c9f0d4;font-size:.75rem;font-weight:800}.admin-login{width:100%;padding:clamp(1.6rem,4vw,3rem);border:0;border-radius:0;box-shadow:none}.admin-login .page-header-eyebrow{color:#318151;font-weight:800}.admin-login h1{margin:.45rem 0 .65rem;color:#1c2f22;font:700 clamp(1.8rem,3vw,2.35rem)/1.1 var(--font-display);letter-spacing:-.03em}.admin-login>p.muted{color:#728077;line-height:1.6}.admin-login form{display:grid;gap:.9rem;margin-top:1.5rem}.admin-login .form-group{margin:0}.admin-login .form-label{color:#33483a;font-size:.83rem;font-weight:700}.admin-login .form-input{min-height:50px;border-radius:12px;background:#fbfcfb}.admin-login .btn{justify-content:center;width:100%;margin-top:.25rem}.admin-status{min-height:1.5rem;margin:1rem 0 0;padding:.75rem .85rem;border-radius:10px;background:#f0f8f2;color:#26633c;font-size:.86rem;line-height:1.45}.admin-status.error{border:1px solid #f1d6d3;background:#fff5f4;color:#9b3933}.admin-note{margin-top:1rem;padding-top:1rem;border-top:1px solid #edf0ed;color:#849087;font-size:.79rem;line-height:1.55}.admin-access-home{display:inline-flex;margin-top:.8rem;color:#256b40;font-size:.84rem;font-weight:700;text-decoration:none}.admin-access-home:hover{text-decoration:underline}@media(max-width:760px){.admin-access-main{width:calc(100% - 1rem);min-height:auto;margin:76px auto 1.5rem;padding:.5rem 0}.admin-access-layout{grid-template-columns:1fr;border-radius:20px}.admin-access-aside{min-height:0;padding:1.4rem}.admin-aside-copy{margin:1.4rem 0}.admin-aside-copy h2{font-size:1.8rem}.admin-access-points{grid-template-columns:1fr 1fr;gap:.55rem}.admin-access-points li{font-size:.75rem}.admin-login{padding:1.4rem}.admin-note{font-size:.75rem}}
+  </style>
+  <style>
+    .admin-reset{display:inline-flex;align-items:center;min-height:40px;margin:.15rem 0 .25rem;padding:0;border:0;background:transparent;color:#256b40;font:700 .84rem var(--font-body);text-align:left;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+    .admin-reset:hover{color:#174d2d}
+    .admin-reset:focus-visible{outline:3px solid rgba(37,107,64,.28);outline-offset:3px;border-radius:4px}
+    .admin-reset:disabled{color:#849087;cursor:wait;text-decoration:none}
+  </style>
+</head>
+<body>
+  <nav class="navbar"><a href="../index.html" class="nav-brand"><span class="brand-icon" aria-hidden="true">🍱</span><span class="brand-wordmark">FoodBridge</span></a><div class="nav-cta"><a class="btn-nav btn-nav-outline" href="../index.html">Home</a></div></nav>
+  <main class="admin-access-main">
+    <div class="admin-access-layout">
+      <aside class="admin-access-aside">
+        <a class="admin-access-brand" href="../index.html"><span class="admin-access-brand-icon" aria-hidden="true">🍱</span>FoodBridge</a>
+        <div class="admin-aside-copy"><span class="admin-aside-kicker">Partner operations</span><h2>A trusted network starts with careful review.</h2><p>Use the administrator workspace to review partner requests and keep service access tied to verified accounts.</p></div>
+        <ul class="admin-access-points"><li>Review volunteer applications</li><li>Review organization details</li><li>Access is restricted to allowlisted admins</li></ul>
+      </aside>
+      <section class="card admin-login" aria-labelledby="adminLoginTitle">
+        <div class="page-header-eyebrow">Restricted access</div>
+        <h1 id="adminLoginTitle">Administrator sign in</h1>
+        <p class="muted">Sign in with the administrator account configured for this FoodBridge server.</p>
+        <form id="adminLoginForm">
+          <div class="form-group"><label class="form-label" for="adminEmail">Administrator email</label><input class="form-input" id="adminEmail" name="email" type="email" autocomplete="username" placeholder="name@example.com" required></div>
+          <div class="form-group"><label class="form-label" for="adminPassword">Password</label><input class="form-input" id="adminPassword" name="password" type="password" autocomplete="current-password" placeholder="Enter your password" required></div>
+          <button class="admin-reset" id="adminPasswordReset" type="button">Forgot administrator password? Send a reset email</button>
+          <button class="btn btn-primary btn-lg" id="adminSubmit" type="submit">Sign in</button>
+        </form>
+        <p id="adminStatus" class="admin-status" role="status" aria-live="polite"></p>
+        <p class="admin-note">Admin access must be configured by the project owner. This screen cannot create or approve its own administrator account.</p>
+        <a class="admin-access-home" href="../index.html">← Return to FoodBridge home</a>
+      </section>
+    </div>
+  </main>
+  <script type="module">
+    let firebaseConfig = {};
+    const status = document.getElementById('adminStatus');
+    const form = document.getElementById('adminLoginForm');
+    const submit = document.getElementById('adminSubmit');
+    const reset = document.getElementById('adminPasswordReset');
+    const emailInput = document.getElementById('adminEmail');
+    const showStatus = (text, error = false) => {
+      status.textContent = text;
+      status.classList.toggle('error', error);
+    };
+    try {
+      const response = await fetch('/api/auth/config', { cache: 'no-store' });
+      const data = await response.json().catch(() => ({}));
+      if (response.ok && data.configured) firebaseConfig = data.firebase || {};
+    } catch (_) {}
+    if (!firebaseConfig.apiKey) showStatus('Firebase sign-in is not configured on this server.', true);
+
+    reset.addEventListener('click', async () => {
+      emailInput.value = emailInput.value.trim();
+      if (!emailInput.value) {
+        emailInput.setCustomValidity('Enter your administrator email to request a reset link.');
+        emailInput.reportValidity();
+        emailInput.addEventListener('input', () => emailInput.setCustomValidity(''), { once: true });
+        return;
+      }
+      if (!emailInput.checkValidity()) { emailInput.reportValidity(); return; }
+      if (!firebaseConfig.apiKey) {
+        showStatus('Firebase password reset is not configured on this server. Ask the project owner to check the Firebase web settings.', true);
+        return;
+      }
+      reset.disabled = true;
+      reset.textContent = 'Sending reset email…';
+      showStatus('Requesting a password-reset email…');
+      try {
+        const response = await fetch('https://identitytoolkit.googleapis.com/v1/accounts:sendOobCode?key=' + encodeURIComponent(firebaseConfig.apiKey), {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ requestType: 'PASSWORD_RESET', email: emailInput.value }),
+        });
+        const result = await response.json().catch(() => ({}));
+        const errorCode = String(result.error?.message || '').toUpperCase();
+        if (errorCode.includes('INVALID_API_KEY') || errorCode.includes('API_KEY_INVALID')) {
+          throw new Error('Firebase rejected this server’s web API key. The project owner must check the Firebase web configuration.');
+        }
+        if (!response.ok && !errorCode.includes('EMAIL_NOT_FOUND') && !errorCode.includes('USER_NOT_FOUND')) {
+          throw new Error('Firebase could not process the reset request. Check the server configuration and try again.');
+        }
+        showStatus('If a Firebase account exists for that email, a password-reset link has been sent. Check your inbox and spam folder.');
+      } catch (error) {
+        showStatus(error.message || 'Could not reach Firebase. Check your connection and try again.', true);
+      } finally {
+        reset.disabled = false;
+        reset.textContent = 'Forgot administrator password? Send a reset email';
+      }
+    });
+
+    form.addEventListener('submit', async event => {
+      event.preventDefault();
+      submit.disabled = true;
+      showStatus('Checking administrator sign-in…');
+      try {
+        if (!firebaseConfig.apiKey) throw new Error('Firebase sign-in is not configured on this server.');
+        const response = await fetch('https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=' + encodeURIComponent(firebaseConfig.apiKey), {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            email: document.getElementById('adminEmail').value.trim(),
+            password: document.getElementById('adminPassword').value,
+            returnSecureToken: true,
+          }),
+        });
+        const credential = await response.json().catch(() => ({}));
+        if (!response.ok || !credential.idToken) throw new Error('Firebase could not sign in this account. Check the email and password.');
+        const authorization = await fetch('/api/admin/session', {
+          headers: { Authorization: 'Bearer ' + credential.idToken },
+          cache: 'no-store',
+        });
+        const result = await authorization.json().catch(() => ({}));
+        if (!authorization.ok || !result.success) throw new Error(result.error || 'This Firebase account is not authorized for FoodBridge administration.');
+        try { sessionStorage.setItem('fbAdminIdToken', credential.idToken); }
+        catch (_) { throw new Error('This browser could not save a temporary admin session. Enable session storage and try again.'); }
+        location.href = 'admin.html';
+      } catch (error) {
+        showStatus(error.message || 'Administrator sign-in failed.', true);
+      } finally {
+        submit.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>

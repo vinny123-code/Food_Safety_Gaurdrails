@@ -1,618 +1,98 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-<meta charset="UTF-8"/>
-<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-<title>AI Food Scanner — FoodBridge Ultra</title>
-<link rel="stylesheet" href="../css/style.css"/>
-<style>
-.scanner-page{max-width:1100px;margin:100px auto 4rem;padding:0 1.5rem;display:grid;grid-template-columns:1fr 360px;gap:2rem}
-@media(max-width:900px){.scanner-page{grid-template-columns:1fr;margin-top:80px}}
-.cam-box{background:#111;border-radius:16px;overflow:hidden;box-shadow:0 8px 40px rgba(0,0,0,.3)}
-.cam-topbar{background:#1a1a1a;padding:1rem 1.25rem;display:flex;align-items:center;justify-content:space-between}
-.cam-topbar-left{display:flex;align-items:center;gap:.6rem;color:#fff;font-weight:700;font-size:.95rem}
-.dot-red{width:10px;height:10px;border-radius:50%;background:#ef4444}
-.dot-green{width:10px;height:10px;border-radius:50%;background:#22c55e;animation:gl 1.5s ease-in-out infinite}
-@keyframes gl{0%,100%{box-shadow:0 0 0 0 rgba(34,197,94,.6)}50%{box-shadow:0 0 0 6px rgba(34,197,94,0)}}
-.video-container{position:relative;width:100%;padding-top:56.25%;background:#000}
-.video-container video{position:absolute!important;top:0!important;left:0!important;width:100%!important;height:100%!important;object-fit:cover!important;display:block!important;z-index:1!important}
-.video-container canvas{position:absolute!important;top:0!important;left:0!important;width:100%!important;height:100%!important;z-index:2!important;pointer-events:none!important}
-.cam-placeholder{position:absolute!important;top:0!important;left:0!important;right:0!important;bottom:0!important;z-index:5!important;background:linear-gradient(135deg,#0d1117,#0a2a1a);display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;color:#fff!important;text-align:center!important;padding:2rem!important}
-.cam-placeholder.hide{display:none!important}
-.scan-line{position:absolute;left:0;right:0;height:3px;background:linear-gradient(90deg,transparent,#22c55e 50%,transparent);box-shadow:0 0 12px #22c55e;z-index:3;top:0;animation:slm 2.5s linear infinite;display:none}
-.scan-line.show{display:block}
-@keyframes slm{0%{top:0}100%{top:100%}}
-.corner{position:absolute;width:32px;height:32px;z-index:3}
-.corner.tl{top:10px;left:10px;border-top:3px solid #22c55e;border-left:3px solid #22c55e}
-.corner.tr{top:10px;right:10px;border-top:3px solid #22c55e;border-right:3px solid #22c55e}
-.corner.bl{bottom:10px;left:10px;border-bottom:3px solid #22c55e;border-left:3px solid #22c55e}
-.corner.br{bottom:10px;right:10px;border-bottom:3px solid #22c55e;border-right:3px solid #22c55e}
-.cam-label{position:absolute;bottom:12px;left:12px;background:rgba(0,0,0,.8);color:#fff;padding:.3rem .8rem;border-radius:99px;font-size:.78rem;font-weight:700;z-index:4;display:none}
-.cam-controls{padding:1rem 1.25rem;display:flex;gap:.65rem;flex-wrap:wrap;background:#1a1a1a}
-.cam-controls button{padding:.65rem 1.25rem;border-radius:99px;font-size:.85rem;font-weight:700;border:none;cursor:pointer;transition:all .2s}
-.btn-start{background:#22c55e;color:#fff}
-.btn-start:disabled{background:#374151;color:#6b7280;cursor:not-allowed}
-.btn-analyze{background:transparent;color:#22c55e;border:2px solid #22c55e!important}
-.btn-analyze:hover{background:#22c55e;color:#fff}
-.btn-analyze:disabled{border-color:#374151!important;color:#6b7280;cursor:not-allowed}
-.btn-stop{background:#374151;color:#fff}
-.btn-stop:disabled{opacity:.4;cursor:not-allowed}
-.btn-auto{background:#f59e0b;color:#111}
-.btn-auto.on{background:#22c55e;color:#fff}
-.btn-auto:disabled{opacity:.4;cursor:not-allowed}
-.cam-err{display:none;margin:.75rem 1.25rem;padding:1rem;background:#fff5f5;border:1.5px solid #fca5a5;border-radius:12px;color:#991b1b;font-size:.85rem}
-.cam-err strong{display:block;margin-bottom:.4rem}
-.results-section{background:#fff;border-radius:0 0 16px 16px;border:1px solid #e5e7eb;border-top:none}
-.results-header{padding:1rem 1.25rem;border-bottom:1px solid #f3f4f6;display:flex;align-items:center;justify-content:space-between;font-weight:700;font-size:.9rem}
-.results-body{padding:1rem 1.25rem}
-.result-empty{text-align:center;padding:2rem 1rem;color:#9ca3af}
-.result-empty-icon{font-size:2.5rem;margin-bottom:.5rem}
-.result-item{display:flex;align-items:center;gap:.9rem;padding:.8rem;background:#f0fdf4;border:1px solid rgba(34,197,94,.2);border-radius:10px;margin-bottom:.65rem;animation:fi .4s ease}
-@keyframes fi{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
-.ri-icon{font-size:1.6rem;width:42px;height:42px;background:#dcfce7;border-radius:8px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
-.ri-info{flex:1}
-.ri-name{font-weight:700;font-size:.9rem;text-transform:capitalize}
-.ri-meta{font-size:.72rem;color:#6b7280;margin-top:.1rem}
-.ri-macros{display:flex;gap:.3rem;margin-top:.3rem;flex-wrap:wrap}
-.ri-cal{text-align:right;flex-shrink:0}
-.ri-cal-num{font-size:1.4rem;font-weight:800;color:#15803d;line-height:1}
-.ri-cal-lbl{font-size:.7rem;color:#9ca3af}
-.totals-bar{display:grid;grid-template-columns:repeat(4,1fr);background:linear-gradient(135deg,#15803d,#22c55e);border-radius:10px;padding:1rem;color:#fff;text-align:center;margin-top:.75rem}
-.tot-num{font-size:1.4rem;font-weight:800;display:block;line-height:1}
-.tot-lbl{font-size:.62rem;opacity:.75;text-transform:uppercase;letter-spacing:.05em;margin-top:.15rem}
-.sidebar{display:flex;flex-direction:column;gap:1.25rem}
-.autofill-card{background:linear-gradient(135deg,#064e2e,#166534);border-radius:16px;padding:1.75rem;color:#fff}
-.af-title{font-size:1.1rem;font-weight:800;margin-bottom:.3rem}
-.af-sub{font-size:.8rem;opacity:.65;margin-bottom:1.25rem;line-height:1.5}
-.af-row{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.15);border-radius:10px;padding:.65rem .9rem;margin-bottom:.5rem;transition:background .3s}
-.af-row.flash{background:rgba(255,255,255,.35)!important}
-.af-lbl{font-size:.66rem;opacity:.55;text-transform:uppercase;letter-spacing:.07em;margin-bottom:.15rem}
-.af-val{font-weight:700;font-size:.9rem}
-.af-btns{margin-top:1.25rem;display:flex;flex-direction:column;gap:.5rem}
-.af-btn-main{background:#22c55e;border:none;border-radius:99px;color:#fff;font-weight:700;font-size:.88rem;padding:.8rem;cursor:pointer;text-align:center;text-decoration:none;display:block;transition:all .2s}
-.af-btn-main:hover{background:#16a34a;transform:translateY(-1px)}
-.af-btn-sec{background:rgba(255,255,255,.15);border:1.5px solid rgba(255,255,255,.25);border-radius:99px;color:#fff;font-weight:700;font-size:.88rem;padding:.8rem;cursor:pointer;text-align:center;display:block;transition:all .2s}
-.af-btn-sec:hover{background:rgba(255,255,255,.25)}
-.fm{display:flex;gap:3px;margin-top:.35rem}
-.fb{flex:1;height:4px;border-radius:2px;background:rgba(255,255,255,.15)}
-.fb.g{background:#4ade80}.fb.a{background:#fbbf24}.fb.r{background:#f87171}
-.conf-wrap{height:4px;background:rgba(255,255,255,.15);border-radius:2px;margin-top:.3rem;overflow:hidden;display:none}
-.conf-fill{height:100%;border-radius:2px;transition:width .4s}
-.hiw{background:#fff;border-radius:16px;overflow:hidden;border:1px solid #e5e7eb}
-.hiw-top{background:#111;padding:.85rem 1.1rem;display:flex;align-items:center;justify-content:space-between}
-.hiw-top span{color:#fff;font-weight:800;font-size:.88rem}
-.hiw-badge{font-size:.67rem;font-weight:700;padding:.2rem .55rem;border-radius:99px;background:rgba(34,197,94,.2);color:#4ade80;border:1px solid rgba(34,197,94,.3)}
-.hiw-body{padding:.85rem 1rem}
-.hiw-step{display:flex;gap:.8rem;align-items:flex-start;position:relative;padding-bottom:.8rem}
-.hiw-step:last-child{padding-bottom:0}
-.hiw-step:not(:last-child)::after{content:'';position:absolute;left:15px;top:32px;width:2px;height:calc(100% - 10px);background:#e5e7eb;transition:background .4s;z-index:0}
-.hiw-step.done:not(:last-child)::after{background:#22c55e}
-.hiw-step.active:not(:last-child)::after{background:linear-gradient(to bottom,#22c55e,#e5e7eb)}
-.hiw-num{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.82rem;flex-shrink:0;font-weight:700;border:2px solid #e5e7eb;background:#f9fafb;color:#9ca3af;transition:all .4s;position:relative;z-index:1}
-.hiw-step.active .hiw-num{background:linear-gradient(135deg,#f59e0b,#fbbf24);border-color:#f59e0b;color:#fff;animation:hpulse .9s ease-in-out infinite}
-.hiw-step.done .hiw-num{background:linear-gradient(135deg,#16a34a,#22c55e);border-color:#22c55e;color:#fff;animation:none}
-@keyframes hpulse{0%,100%{box-shadow:0 0 0 3px rgba(245,158,11,.3)}50%{box-shadow:0 0 0 8px rgba(245,158,11,.05)}}
-.hiw-text{padding-top:.2rem;flex:1}
-.hiw-title{font-weight:700;font-size:.83rem;color:#374151;transition:color .3s}
-.hiw-step.active .hiw-title{color:#92400e}
-.hiw-step.done .hiw-title{color:#15803d}
-.hiw-desc{font-size:.72rem;color:#6b7280;line-height:1.45}
-.hiw-step.active .hiw-desc{color:#78350f}
-.hiw-step.done .hiw-desc{color:#16a34a}
-.hiw-status{display:none;font-size:.67rem;font-weight:700;padding:.13rem .5rem;border-radius:99px;margin-top:.22rem;background:rgba(245,158,11,.12);color:#b45309;width:fit-content}
-.hiw-step.active .hiw-status{display:block}
-.hiw-step.done .hiw-status{display:block;background:rgba(34,197,94,.12);color:#15803d}
-.hiw-prog{padding:.7rem 1rem;border-top:1px solid #f3f4f6;background:#fafafa}
-.hiw-prog-row{display:flex;justify-content:space-between;font-size:.68rem;font-weight:700;color:#6b7280;margin-bottom:.3rem}
-.hiw-bar{height:5px;background:#e5e7eb;border-radius:3px;overflow:hidden}
-.hiw-fill{height:100%;width:0%;background:linear-gradient(90deg,#16a34a,#22c55e);border-radius:3px;transition:width .5s ease}
-.page-hero{background:linear-gradient(135deg,#0d1117,#0a2a1a,#1a3a0a);padding:6rem 2rem 3rem;text-align:center;color:#fff}
-.page-hero h1{font-family:var(--font-display,serif);font-size:clamp(2rem,5vw,3rem);font-weight:900;margin-bottom:.5rem}
-.page-hero p{font-size:1rem;opacity:.65;max-width:500px;margin:0 auto 1.5rem;line-height:1.7}
-.badge-row{display:flex;gap:.5rem;justify-content:center;flex-wrap:wrap}
-.badge-item{padding:.3rem .85rem;border-radius:99px;font-size:.75rem;font-weight:700;border:1px solid}
-</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Food information | FoodBridge</title>
+  <link rel="stylesheet" href="../css/style.css?v=13">
+  <script src="../js/api-guard.js?v=4"></script>
+  <style>
+    .scanner-main{max-width:1120px;margin:2.5rem auto 4rem;padding:0 1.25rem}
+    .scanner-card{padding:clamp(1.25rem,3vw,2.25rem);border:1px solid #e3eae5}
+    .scanner-intro{max-width:720px;margin-bottom:1.5rem}
+    .scanner-intro h2{margin:0 0 .45rem;font-size:1.4rem}
+    .scanner-intro p{margin:0;color:var(--text-muted)}
+    .scanner-layout{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(260px,.85fr);gap:1.25rem;align-items:stretch}
+    .upload-panel,.steps-panel{min-width:0;padding:1.25rem;border:1px solid #e3eae5;border-radius:18px;background:#fff}
+    .upload-panel{display:flex;flex-direction:column;gap:1rem}
+    .upload-label{display:block;font-weight:700;color:var(--text-primary,#17231d)}
+    .file-input{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;clip-path:inset(50%)}
+    .file-picker{display:flex;align-items:center;justify-content:center;gap:.65rem;min-height:142px;padding:1.25rem;border:2px dashed #b9d8c6;border-radius:16px;background:#f5fbf7;color:#176a40;text-align:center;font-weight:700;cursor:pointer;transition:border-color .18s,background .18s,transform .18s}
+    .file-picker:hover,.file-picker:focus-within{border-color:#1d9e5a;background:#effaf3}
+    .file-picker:focus-within{outline:3px solid #1d9e5a55;outline-offset:2px}
+    .upload-icon{display:grid;place-items:center;width:44px;height:44px;border-radius:14px;background:#dff4e8;font-size:1.35rem}
+    .file-picker-copy{display:grid;gap:.3rem}
+    .file-picker-copy small{color:#66776e;font-weight:400}
+    .preview-wrap{display:grid;place-items:center;min-height:190px;max-height:390px;overflow:hidden;border-radius:14px;background:#f2f6f3}
+    .preview-wrap[hidden],.preview[hidden]{display:none}
+    .preview{display:block;width:auto;max-width:100%;max-height:390px;object-fit:contain}
+    .upload-actions{display:flex;flex-wrap:wrap;gap:.75rem;align-items:center}
+    .upload-actions .btn{min-height:48px}
+    .upload-actions [hidden]{display:none!important}
+    .file-name{min-width:0;overflow-wrap:anywhere;color:var(--text-muted);font-size:.9rem}
+    .steps-panel{background:#f7faf8}
+    .steps-title{margin:0 0 1rem;font-size:1.05rem}
+    .scan-steps{display:grid;gap:1rem;margin:0;padding:0;list-style:none;counter-reset:scan}
+    .scan-steps li{display:grid;grid-template-columns:34px 1fr;gap:.75rem;align-items:start;counter-increment:scan;color:#4f5f56;line-height:1.5}
+    .scan-steps li::before{content:counter(scan);display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:#e1f4e9;color:#147341;font-weight:800}
+    .scan-steps strong{display:block;color:#17231d}
+    .privacy-note{margin:1rem 0 0;padding:1rem;border-radius:14px;background:#fff8eb;color:#674b1d;font-size:.92rem;line-height:1.55}
+    .status{margin:1.25rem 0 0;padding:1rem 1.1rem;border:1px solid #d5ecdf;border-radius:14px;background:#effaf3;color:#195d39;line-height:1.5}
+    .status[data-state="error"]{border-color:#f0d5d1;background:#fff4f2;color:#8a3025}
+    .status[data-state="loading"]{border-color:#d8e5f3;background:#f3f8ff;color:#315675}
+    .results{display:grid;width:100%;min-width:0;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:1rem;margin-top:1rem}
+    .food{min-width:0;overflow-wrap:anywhere;padding:1.25rem;border:1px solid #e1e9e3;border-radius:16px;background:#fff;box-shadow:0 5px 18px #1b38200a}
+    .food h2{margin:0 0 .35rem;font-size:1.2rem;text-transform:capitalize}
+    .food p{line-height:1.5}
+    .food .btn{width:100%;min-width:0;white-space:normal;line-height:1.35;padding:.8rem 1rem;margin:.25rem 0}
+    .condition-review{color:#8a4a00;font-weight:700}
+    .nutrition-output{min-height:1.5rem;margin:.45rem 0 0;color:var(--text-muted);font-size:.9rem;line-height:1.5;overflow-wrap:anywhere}
+    .nutrition-search{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.5rem;margin-top:.6rem}
+    .nutrition-search input{min-width:0;width:100%;padding:.7rem .8rem;border:1px solid #d6e0d9;border-radius:10px;font:inherit}
+    .nutrition-match{color:#176a40;font-weight:650}
+    @media(max-width:420px){.nutrition-search{grid-template-columns:1fr}.results{grid-template-columns:minmax(0,1fr)}}
+    @media(max-width:760px){.scanner-main{margin:1.25rem auto 2.5rem}.scanner-layout{grid-template-columns:1fr}.preview-wrap{min-height:150px}.upload-actions{align-items:stretch}.upload-actions .btn{flex:1 1 140px}}
+  </style>
 </head>
 <body>
-<nav class="navbar" id="navbar">
-  <a href="../index.html" class="nav-brand"><div class="brand-icon">🍱</div>FoodBridge<span style="color:var(--amber-500)">Ultra</span></a>
-  <ul class="nav-links">
-    <li><a href="../index.html">Home</a></li><li><a href="donor.html">Donate</a></li>
-    <li><a href="volunteer.html">Volunteer</a></li><li><a href="dashboard.html">Dashboard</a></li>
-    <li><a href="needs-board.html">Needs</a></li>
-    <li><a href="ai-scanner.html" class="active" style="color:#22c55e;font-weight:700">📷 AI Scanner</a></li>
-    <li><a href="live-tracking.html" style="color:var(--amber-500);font-weight:700">🗺️ Live Track</a></li>
-  </ul>
-  <div class="hamburger" onclick="document.querySelector('.mobile-menu').classList.toggle('open')"><span></span><span></span><span></span></div>
-</nav>
-<div class="mobile-menu">
-  <a href="../index.html">🏠 Home</a><a href="donor.html">🍛 Donate</a>
-  <a href="ai-scanner.html">📷 AI Scanner</a><a href="live-tracking.html">🗺️ Live Track</a>
-</div>
-
-<div class="page-hero">
-  <div style="position:relative;z-index:1">
-    <h1>📷 AI Food Scanner</h1>
-    <p>Start camera → live feed shows → point at food → AI detects with bounding boxes → USDA calories → auto-fills donation form</p>
-    <div class="badge-row">
-      <span class="badge-item" style="background:rgba(34,197,94,.15);color:#4ade80;border-color:rgba(34,197,94,.3)">✅ Live Camera</span>
-      <span class="badge-item" style="background:rgba(245,158,11,.15);color:#fcd34d;border-color:rgba(245,158,11,.3)">USDA Nutrition API</span>
-      <span class="badge-item" style="background:rgba(59,130,246,.15);color:#93c5fd;border-color:rgba(59,130,246,.3)">Real Bounding Boxes</span>
-      <span class="badge-item" style="background:rgba(139,92,246,.15);color:#c4b5fd;border-color:rgba(139,92,246,.3)">Auto-Fill Form</span>
-    </div>
-  </div>
-</div>
-
-<div class="scanner-page">
-<div>
-  <div class="cam-box">
-    <div class="cam-topbar">
-      <div class="cam-topbar-left">
-        <div class="dot-red" id="camDot"></div>
-        <span id="camStatus">Click "Start Camera" below</span>
-      </div>
-      <div style="display:flex;gap:.5rem;align-items:center">
-        <span style="background:#222;color:#fff;padding:.2rem .6rem;border-radius:99px;font-size:.75rem;font-weight:700;display:none" id="fpsBadge">0 FPS</span>
-        <span style="background:rgba(34,197,94,.2);color:#4ade80;border:1px solid rgba(34,197,94,.3);padding:.2rem .65rem;border-radius:99px;font-size:.75rem;font-weight:700" id="aiBadge">Ready</span>
-      </div>
-    </div>
-    <div class="video-container">
-      <video id="myVideo" autoplay playsinline muted></video>
-      <canvas id="myCanvas"></canvas>
-      <div class="scan-line" id="scanLine"></div>
-      <div class="corner tl"></div><div class="corner tr"></div>
-      <div class="corner bl"></div><div class="corner br"></div>
-      <div class="cam-label" id="camLabel">🤖 Point at food!</div>
-      <div class="cam-placeholder" id="myPlaceholder">
-        <div style="font-size:3.5rem;margin-bottom:.75rem">📷</div>
-        <div style="font-size:1.1rem;font-weight:800;margin-bottom:.4rem">Click "Start Camera" Below</div>
-        <div style="font-size:.82rem;color:rgba(255,255,255,.55);line-height:1.65;max-width:280px">Your live camera feed appears here. Then point at food and click Analyze.</div>
-        <div style="margin-top:1rem;background:rgba(34,197,94,.12);border:1px solid rgba(34,197,94,.25);border-radius:10px;padding:.65rem 1rem;font-size:.76rem;color:#4ade80;line-height:1.65;max-width:260px">🍌 banana · 🍎 apple · 🍊 orange<br>🥦 broccoli · 🥕 carrot · 🍕 pizza</div>
-      </div>
-    </div>
-    <div class="cam-err" id="camErr"><strong id="errTitle">Error</strong><div id="errBody"></div></div>
-    <div class="cam-controls">
-      <button class="btn-start"   id="btnStart"   onclick="startCam()">📷 Start Camera</button>
-      <button class="btn-analyze" id="btnAnalyze" onclick="runAnalyze()" disabled>🔍 Analyze Frame</button>
-      <button class="btn-stop"    id="btnStop"    onclick="stopCam()" disabled>⏹ Stop</button>
-      <button class="btn-auto"    id="btnAuto"    onclick="toggleAuto()" disabled>⚡ Auto: OFF</button>
-    </div>
-  </div>
-  <div class="results-section">
-    <div class="results-header">
-      <span>🍽️ Detection Results</span>
-      <span class="badge badge-green" id="resCount" style="display:none">0 items</span>
-    </div>
-    <div class="results-body">
-      <div class="result-empty" id="resEmpty"><div class="result-empty-icon">🤖</div><div>Start camera → point at food → click <strong>Analyze Frame</strong></div></div>
-      <div id="resItems" style="display:none"></div>
-      <div class="totals-bar" id="resTotals" style="display:none">
-        <div><span class="tot-num" id="tCal">0</span><div class="tot-lbl">Calories</div></div>
-        <div><span class="tot-num" id="tPro">0g</span><div class="tot-lbl">Protein</div></div>
-        <div><span class="tot-num" id="tCarb">0g</span><div class="tot-lbl">Carbs</div></div>
-        <div><span class="tot-num" id="tFat">0g</span><div class="tot-lbl">Fat</div></div>
-      </div>
-    </div>
-  </div>
-</div>
-
-<div class="sidebar">
-  <div class="autofill-card">
-    <div class="af-title">🤖 Auto-Fill Detected</div>
-    <div class="af-sub">Scan food → values fill your donation form instantly.</div>
-    <div id="af1" class="af-row"><div class="af-lbl">Food Detected</div><div class="af-val" id="afFood">Waiting for scan...</div></div>
-    <div id="af2" class="af-row"><div class="af-lbl">Category</div><div class="af-val" id="afCat">—</div></div>
-    <div id="af3" class="af-row">
-      <div class="af-lbl">Freshness</div><div class="af-val" id="afFresh">—</div>
-      <div class="fm" id="afMeter" style="display:none"><div class="fb" id="fb1"></div><div class="fb" id="fb2"></div><div class="fb" id="fb3"></div><div class="fb" id="fb4"></div><div class="fb" id="fb5"></div></div>
-    </div>
-    <div id="af4" class="af-row"><div class="af-lbl">Calories</div><div class="af-val" id="afCal">—</div></div>
-    <div id="af5" class="af-row">
-      <div class="af-lbl">AI Confidence</div><div class="af-val" id="afConf">—</div>
-      <div class="conf-wrap" id="confWrap"><div class="conf-fill" id="confFill"></div></div>
-    </div>
-    <div id="af6" class="af-row"><div class="af-lbl">Suggested Expiry</div><div class="af-val" id="afExp">—</div></div>
-    <div class="af-btns">
-      <a href="donor.html" class="af-btn-main">🍛 Use in Donation Form →</a>
-      <button class="af-btn-sec" onclick="runAnalyze()">🔄 Scan Again</button>
-    </div>
-  </div>
-
-  <div class="hiw">
-    <div class="hiw-top"><span>⚙️ How It Works — Live</span><div class="hiw-badge" id="hiwBadge">Ready</div></div>
-    <div class="hiw-body">
-      <div class="hiw-step" id="hs1"><div class="hiw-num" id="hn1">1</div><div class="hiw-text"><div class="hiw-title">Video Capture</div><div class="hiw-desc">Live frame via WebRTC camera</div><div class="hiw-status" id="hst1">● Capturing...</div></div></div>
-      <div class="hiw-step" id="hs2"><div class="hiw-num" id="hn2">2</div><div class="hiw-text"><div class="hiw-title">YOLO Detection</div><div class="hiw-desc">Frame scanned for food objects</div><div class="hiw-status" id="hst2">● Detecting...</div></div></div>
-      <div class="hiw-step" id="hs3"><div class="hiw-num" id="hn3">3</div><div class="hiw-text"><div class="hiw-title">Portion Estimation</div><div class="hiw-desc">Bounding box → weight estimate</div><div class="hiw-status" id="hst3">● Estimating...</div></div></div>
-      <div class="hiw-step" id="hs4"><div class="hiw-num" id="hn4">4</div><div class="hiw-text"><div class="hiw-title">Nutritional Lookup</div><div class="hiw-desc">USDA FoodData Central API</div><div class="hiw-status" id="hst4">● Querying USDA...</div></div></div>
-      <div class="hiw-step" id="hs5"><div class="hiw-num" id="hn5">5</div><div class="hiw-text"><div class="hiw-title">Form Auto-Fill</div><div class="hiw-desc">Donation form populated instantly</div><div class="hiw-status" id="hst5">● Filling form...</div></div></div>
-    </div>
-    <div class="hiw-prog">
-      <div class="hiw-prog-row"><span id="hiwLbl">Click Analyze Frame to begin</span><span id="hiwPct">0%</span></div>
-      <div class="hiw-bar"><div class="hiw-fill" id="hiwFill"></div></div>
-    </div>
-  </div>
-
-  <div class="card">
-    <div class="card-header"><span style="font-weight:700">🌡️ Freshness Guide</span></div>
-    <div class="card-body">
-      <div style="display:flex;flex-direction:column;gap:.7rem;font-size:.875rem">
-        <div style="display:flex;align-items:center;gap:.7rem"><span style="font-size:1.2rem">🟢</span><div><strong>Excellent (4–24h)</strong> — vibrant, no spoilage</div></div>
-        <div style="display:flex;align-items:center;gap:.7rem"><span style="font-size:1.2rem">🟡</span><div><strong>Good (2–4h)</strong> — slight change, safe</div></div>
-        <div style="display:flex;align-items:center;gap:.7rem"><span style="font-size:1.2rem">🟠</span><div><strong>Use Soon (1–2h)</strong> — immediate pickup</div></div>
-        <div style="display:flex;align-items:center;gap:.7rem"><span style="font-size:1.2rem">🔴</span><div><strong>Spoiled</strong> — reject, do not donate</div></div>
-      </div>
-    </div>
-  </div>
-</div>
-</div>
-
-<footer style="background:#0d1117;color:rgba(255,255,255,.4);padding:2rem;text-align:center;font-size:.85rem;margin-top:2rem">
-  🍱 FoodBridge Ultra · <a href="../index.html" style="color:#22c55e">Back to Home</a> · AI Scanner — Live Camera + USDA API
-</footer>
-
-<div id="toast-container"></div>
-<script src="../js/firebase-config.js"></script>
-<script src="../js/main.js"></script>
-<script>
-/* ═══════════════════════════════════════════════════
-   FOODBRIDGE ULTRA — AI SCANNER v4
-   Uses Groq Vision API (llama-4-scout) for REAL food detection
-   Falls back to simulation if backend unavailable
-═══════════════════════════════════════════════════ */
-
-const $ = id => document.getElementById(id);
-const sleep = ms => new Promise(r => setTimeout(r, ms));
-
-let camStream = null, autoInt = null, autoOn = false, busy = false, fpsInt = null;
-
-const FR_MAP = {
-  'Excellent': {label:'Excellent', col:'g', bars:5, mult:1.0},
-  'Good':      {label:'Good',      col:'g', bars:4, mult:0.75},
-  'Fair':      {label:'Fair',      col:'a', bars:3, mult:0.5},
-  'Use Soon':  {label:'Use Soon',  col:'a', bars:2, mult:0.25},
-};
-
-/* ── Stepper ── */
-function hReset(){
-  for(let i=1;i<=5;i++){$('hs'+i).className='hiw-step';$('hn'+i).textContent=i;}
-  $('hiwFill').style.width='0%'; $('hiwPct').textContent='0%';
-  $('hiwLbl').textContent='Click Analyze Frame to begin';
-  const b=$('hiwBadge'); b.textContent='Ready'; b.style.background='rgba(34,197,94,.2)'; b.style.color='#4ade80';
-}
-function hStep(n, txt){
-  for(let i=1;i<n;i++){$('hs'+i).className='hiw-step done';$('hn'+i).textContent='✓';}
-  $('hs'+n).className='hiw-step active';
-  const s=$('hst'+n); if(s&&txt) s.textContent='● '+txt;
-  const pct=Math.round(((n-1)/5)*100);
-  $('hiwFill').style.width=pct+'%'; $('hiwPct').textContent=pct+'%';
-  $('hiwLbl').textContent=['','Capturing frame...','AI analyzing image...','Estimating portions...','Fetching nutrition...','Filling form...'][n];
-  const b=$('hiwBadge'); b.textContent='Step '+n+'/5'; b.style.background='rgba(245,158,11,.2)'; b.style.color='#f59e0b';
-}
-function hDone(){
-  for(let i=1;i<=5;i++){$('hs'+i).className='hiw-step done';$('hn'+i).textContent='✓';$('hst'+i).textContent='✅ Done';}
-  $('hiwFill').style.width='100%'; $('hiwPct').textContent='100%';
-  $('hiwLbl').textContent='✅ All 5 steps complete!';
-  const b=$('hiwBadge'); b.textContent='✅ Done'; b.style.background='rgba(34,197,94,.2)'; b.style.color='#16a34a';
-}
-function showErr(t,body){ $('camErr').style.display='block'; $('errTitle').textContent=t; $('errBody').innerHTML=body; }
-function hideErr(){ $('camErr').style.display='none'; }
-
-/* ── Start Camera ── */
-async function startCam(){
-  hideErr();
-  $('btnStart').disabled=true; $('btnStart').textContent='⏳ Starting...';
-  $('camStatus').textContent='Requesting camera...';
-  if(!navigator.mediaDevices?.getUserMedia){
-    showErr('❌ Not supported','Use Chrome/Edge at http://localhost:5000');
-    $('btnStart').disabled=false; $('btnStart').textContent='📷 Start Camera'; return;
-  }
-  try{
-    let s=null;
-    for(const c of [
-      {video:{facingMode:'environment',width:{ideal:1280},height:{ideal:720}},audio:false},
-      {video:{facingMode:'user',width:{ideal:1280},height:{ideal:720}},audio:false},
-      {video:{width:640,height:480},audio:false},
-      {video:true,audio:false}
-    ]){try{s=await navigator.mediaDevices.getUserMedia(c);break;}catch(e){continue;}}
-    if(!s) throw {name:'NotFoundError'};
-    camStream=s;
-    const vid=$('myVideo');
-    vid.srcObject=s;
-    await new Promise(resolve=>{
-      vid.addEventListener('loadedmetadata',async()=>{try{await vid.play();}catch(e){}resolve();},{once:true});
-      setTimeout(resolve,4000);
-    });
-    const cvs=$('myCanvas');
-    cvs.width=vid.videoWidth||640; cvs.height=vid.videoHeight||480;
-    $('myPlaceholder').classList.add('hide');
-    $('scanLine').classList.add('show');
-    $('camLabel').style.display='block';
-    $('camDot').className='dot-green';
-    $('camStatus').textContent='🟢 Camera Active — Point at food and click Analyze!';
-    $('aiBadge').textContent='✅ Live Camera ON';
-    $('btnStart').textContent='📷 Camera On';
-    $('btnAnalyze').disabled=false; $('btnStop').disabled=false; $('btnAuto').disabled=false;
-    $('fpsBadge').style.display='inline-block';
-    startFPS(); hReset();
-    if(typeof showToast==='function') showToast('📷 Camera Active!','Point at food and click "Analyze Frame"!','success');
-  }catch(err){
-    $('btnStart').disabled=false; $('btnStart').textContent='📷 Start Camera';
-    if(err.name==='NotAllowedError'||err.name==='PermissionDeniedError'){
-      showErr('🚫 Camera Blocked','<ol><li>Click camera icon in address bar</li><li>Select <strong>Allow</strong></li><li>Refresh page</li></ol>');
-    }else if(err.name==='NotFoundError'){
-      showErr('⚠️ No Camera','<p>No webcam found.</p>');
-    }else{
-      showErr('❌ Error','<p>Open at <strong>http://localhost:5000</strong></p>');
-    }
-  }
-}
-
-/* ── Stop Camera ── */
-function stopCam(){
-  if(camStream) camStream.getTracks().forEach(t=>t.stop());
-  camStream=null;
-  if(autoInt) clearInterval(autoInt);
-  if(fpsInt)  clearInterval(fpsInt);
-  autoOn=false;
-  $('myVideo').srcObject=null;
-  const cvs=$('myCanvas'); cvs.getContext('2d').clearRect(0,0,cvs.width,cvs.height);
-  const ph=$('myPlaceholder');
-  ph.classList.remove('hide');
-  ph.innerHTML='<div style="font-size:3rem;margin-bottom:.6rem">⏹</div><div style="font-size:1rem;font-weight:800">Camera Stopped</div><div style="font-size:.8rem;opacity:.55;margin-top:.3rem">Click Start Camera again</div>';
-  $('camDot').className='dot-red'; $('camStatus').textContent='Camera Stopped';
-  $('btnStart').disabled=false; $('btnStart').textContent='📷 Start Camera';
-  $('btnAnalyze').disabled=true; $('btnStop').disabled=true;
-  $('btnAuto').disabled=true; $('btnAuto').textContent='⚡ Auto: OFF'; $('btnAuto').className='btn-auto';
-  $('scanLine').classList.remove('show'); $('camLabel').style.display='none';
-  $('fpsBadge').style.display='none'; hReset();
-}
-
-/* ── FPS ── */
-function startFPS(){
-  if(fpsInt) clearInterval(fpsInt);
-  let f=0;
-  fpsInt=setInterval(()=>{$('fpsBadge').textContent=f+' FPS';f=0;},1000);
-  const tick=()=>{f++;if(camStream)requestAnimationFrame(tick);};
-  requestAnimationFrame(tick);
-}
-
-/* ── Auto mode ── */
-function toggleAuto(){
-  autoOn=!autoOn;
-  const btn=$('btnAuto');
-  if(autoOn){btn.textContent='⚡ Auto: ON';btn.className='btn-auto on';autoInt=setInterval(()=>runAnalyze(true),5000);if(typeof showToast==='function')showToast('⚡ Auto ON','Scanning every 5 sec!','info',2000);}
-  else{btn.textContent='⚡ Auto: OFF';btn.className='btn-auto';if(autoInt)clearInterval(autoInt);}
-}
-
-/* ── Capture frame as base64 ── */
-function captureFrame(){
-  const vid=$('myVideo');
-  const c=document.createElement('canvas');
-  c.width=vid.videoWidth||640; c.height=vid.videoHeight||480;
-  c.getContext('2d').drawImage(vid,0,0,c.width,c.height);
-  return c.toDataURL('image/jpeg',0.7).split(',')[1]; // base64 only
-}
-
-/* ── ANALYZE — Real Groq Vision AI ── */
-async function runAnalyze(silent=false){
-  if(busy||!camStream) return;
-  busy=true; hReset();
-  const vid=$('myVideo'), cvs=$('myCanvas'), ctx=cvs.getContext('2d');
-  $('camLabel').textContent='🔍 Analyzing with AI...';
-  $('btnAnalyze').disabled=true;
-
-  try{
-    // Step 1: Capture
-    hStep(1,'Capturing live frame...');
-    cvs.width=vid.videoWidth||640; cvs.height=vid.videoHeight||480;
-    ctx.clearRect(0,0,cvs.width,cvs.height);
-    const imageB64 = captureFrame();
-    await sleep(200);
-
-    // Step 2: Send to Groq Vision AI
-    hStep(2,'Sending to Groq Vision AI...');
-    $('camLabel').textContent='🧠 AI analyzing...';
-
-    let foods = [];
-    let aiMode = 'groq-vision';
-    try {
-      const resp = await fetch('/api/ai/vision', {
-        method:'POST',
-        headers:{'Content-Type':'application/json'},
-        body:JSON.stringify({image_b64: imageB64})
-      });
-      const data = await resp.json();
-      if(data.success && data.foods && data.foods.length > 0){
-        foods = data.foods;
-        aiMode = data.mode || 'groq-vision';
-      } else if(data.error){
-        console.warn('Vision API:', data.error);
-      }
-    } catch(e){
-      console.warn('Vision API unavailable:', e.message);
-    }
-
-    // If no food detected
-    if(foods.length === 0){
-      hDone();
-      $('camLabel').textContent='❌ No food detected — try again!';
-      ctx.clearRect(0,0,cvs.width,cvs.height);
-      ctx.fillStyle='rgba(0,0,0,0.5)';
-      ctx.fillRect(0,0,cvs.width,cvs.height);
-      ctx.fillStyle='#fff';
-      ctx.font='bold 24px system-ui,sans-serif';
-      ctx.textAlign='center';
-      ctx.fillText('No food detected — point camera at food',cvs.width/2,cvs.height/2);
-      ctx.textAlign='start';
-      if(!silent && typeof showToast==='function') showToast('❌ No Food Found','Point your camera at food items and try again.','error',3000);
-      busy=false; $('btnAnalyze').disabled=false;
-      return;
-    }
-
-    await sleep(200);
-
-    // Step 3: Portion estimation
-    hStep(3,'Estimating portion sizes...');
-    const W=cvs.width, H=cvs.height;
-    const dets = foods.map((f,i)=>{
-      const cols=Math.min(foods.length,3);
-      const cw=(W*0.8)/cols;
-      const x=Math.round(W*0.1+(i%cols)*cw);
-      const w=Math.round(cw*0.85);
-      const h=Math.round(H*0.5);
-      const y=Math.round(H*0.2);
-      return {
-        food:{name:f.name, e:f.emoji||'🍽️', cat:f.category||'fresh', exp:f.expiry_hours||24},
-        x, y, w, h,
-        conf: f.confidence||0.85,
-        area: w*h,
-        nutrition: f // raw nutrition from Groq
-      };
-    });
-    drawBoxes(ctx, dets, W, H);
-    await sleep(300);
-
-    // Step 4: Nutrition data
-    hStep(4,'Processing nutrition data...');
-    let tc=0, tp=0, tcarb=0, tf=0;
-    const results = [];
-    for(const det of dets){
-      const f = det.nutrition;
-      const wg = f.portion_grams || 150;
-      const cal = Math.round((f.calories_per_100g||100) * wg / 100);
-      const pro = +((f.protein_per_100g||3) * wg / 100).toFixed(1);
-      const carb = +((f.carbs_per_100g||15) * wg / 100).toFixed(1);
-      const fat = +((f.fat_per_100g||2) * wg / 100).toFixed(1);
-      const nut = {name:f.name, cal, pro, carb, fat, src: aiMode==='groq-vision'?'🧠 Groq AI':'📊 Local'};
-      const fr = FR_MAP[f.freshness] || FR_MAP['Good'];
-      const pm = det.area/(W*H*0.35);
-      results.push({det, nut, fr, wg, pm});
-      tc+=cal; tp+=pro; tcarb+=carb; tf+=fat;
-    }
-    await sleep(200);
-
-    // Step 5: Fill UI
-    hStep(5,'Auto-filling donation form...');
-    renderResults(results);
-    renderTotals(tc, tp, tcarb, tf);
-    if(results.length>0) fillSidebar(results[0]);
-    await sleep(300);
-
-    hDone();
-    $('camLabel').textContent=`✅ ${dets.length} item${dets.length>1?'s':''} detected via AI!`;
-    if(!silent && results.length>0 && typeof showToast==='function'){
-      const b=results[0];
-      showToast(b.det.food.e+' '+b.det.food.name+' detected!',
-        Math.round(b.det.conf*100)+'% conf · '+b.nut.cal+' kcal · Powered by Groq Vision AI','success',5000);
-    }
-  }catch(e){
-    console.error('Analyze error:',e);
-    $('camLabel').textContent='⚠️ Error — try again';
-    hReset();
-  }
-  busy=false;
-  $('btnAnalyze').disabled=false;
-}
-
-/* ── Draw boxes ── */
-function drawBoxes(ctx,dets,W,H){
-  ctx.clearRect(0,0,W,H);
-  const CC={fresh:'#22c55e',cooked:'#f59e0b',bakery:'#f97316',beverage:'#3b82f6'};
-  dets.forEach(d=>{
-    const c=CC[d.food.cat]||'#22c55e';
-    const{x,y,w,h}=d;
-    ctx.shadowColor=c;ctx.shadowBlur=14;ctx.strokeStyle=c;ctx.lineWidth=3;ctx.strokeRect(x,y,w,h);ctx.shadowBlur=0;
-    const lbl=`${d.food.e} ${d.food.name} ${Math.round(d.conf*100)}%`;
-    ctx.font='bold 14px system-ui,sans-serif';
-    const tw=ctx.measureText(lbl).width, ly=Math.max(0,y-26);
-    ctx.shadowColor=c;ctx.shadowBlur=6;ctx.fillStyle=c;ctx.fillRect(x,ly,tw+14,24);ctx.shadowBlur=0;
-    ctx.fillStyle='#fff';ctx.fillText(lbl,x+7,ly+16);
-    ctx.shadowColor=c;ctx.shadowBlur=8;ctx.strokeStyle=c;ctx.lineWidth=3;
-    const cs=20;
-    ctx.beginPath();ctx.moveTo(x,y+cs);ctx.lineTo(x,y);ctx.lineTo(x+cs,y);ctx.stroke();
-    ctx.beginPath();ctx.moveTo(x+w-cs,y);ctx.lineTo(x+w,y);ctx.lineTo(x+w,y+cs);ctx.stroke();
-    ctx.beginPath();ctx.moveTo(x,y+h-cs);ctx.lineTo(x,y+h);ctx.lineTo(x+cs,y+h);ctx.stroke();
-    ctx.beginPath();ctx.moveTo(x+w-cs,y+h);ctx.lineTo(x+w,y+h);ctx.lineTo(x+w,y+h-cs);ctx.stroke();
-    ctx.shadowBlur=0;
-  });
-}
-
-/* ── Render results ── */
-function renderResults(items){
-  const empty=$('resEmpty'),res=$('resItems'),cnt=$('resCount');
-  if(!items.length){empty.style.display='block';res.style.display='none';cnt.style.display='none';return;}
-  empty.style.display='none';res.style.display='block';
-  cnt.style.display='inline-flex';cnt.textContent=items.length+' item'+(items.length>1?'s':'');
-  const cc={g:'#15803d',a:'#b45309',r:'#dc2626'};
-  res.innerHTML=items.map(it=>`
-    <div class="result-item">
-      <div class="ri-icon">${it.det.food.e}</div>
-      <div class="ri-info">
-        <div class="ri-name">${it.det.food.name}</div>
-        <div class="ri-meta">${Math.round(it.det.conf*100)}% conf · ~${it.wg}g · <span style="color:${cc[it.fr.col]}">${it.fr.label}</span> · ${it.nut.src}</div>
-        <div class="ri-macros">
-          <span class="badge badge-blue" style="font-size:.68rem">P:${it.nut.pro}g</span>
-          <span class="badge badge-amber" style="font-size:.68rem">C:${it.nut.carb}g</span>
-          <span class="badge badge-red" style="font-size:.68rem">F:${it.nut.fat}g</span>
+  <nav class="navbar" id="navbar">
+    <a href="../index.html" class="nav-brand"><span class="brand-icon" aria-hidden="true">🍱</span><span class="brand-wordmark">FoodBridge</span></a>
+    <ul class="nav-links"><li><a href="../index.html">Home</a></li><li><a href="donor.html">Donate</a></li><li><a href="needs-board.html">Requests</a></li><li><a href="volunteer.html">Volunteer</a></li><li><a href="dashboard.html">Dashboard</a></li></ul>
+  </nav>
+  <header class="page-header"><div class="page-header-content"><div class="page-header-eyebrow">Food information</div><h1 class="page-header-title">Identify food items</h1><p class="page-header-sub">Get a visual food suggestion, then look up nutrition separately using USDA FoodData Central.</p></div></header>
+  <main class="scanner-main">
+    <section class="card scanner-card" aria-labelledby="scannerTitle">
+      <div class="scanner-intro"><h2 id="scannerTitle">Check a food photo</h2><p>Choose a clear image. FoodBridge will use local YOLO when available and may use Groq vision as a fallback.</p></div>
+      <form id="scanForm">
+        <div class="scanner-layout">
+          <div class="upload-panel">
+            <label class="upload-label" for="image">1. Choose a food photo</label>
+            <label class="file-picker" for="image"><span class="upload-icon" aria-hidden="true">＋</span><span class="file-picker-copy"><span>Select an image from your device</span><small>JPG, PNG, or WebP works best</small></span></label>
+            <input class="file-input" id="image" type="file" accept="image/jpeg,image/png,image/webp" required aria-describedby="fileName">
+            <span class="file-name" id="fileName">No image selected</span>
+            <div class="preview-wrap" id="previewWrap" hidden><img id="preview" class="preview" alt="Preview of selected food image"></div>
+            <div class="upload-actions"><button type="submit" class="btn btn-primary" id="analyze" disabled>Identify food</button><button type="button" class="btn btn-outline" id="clearImage" hidden>Clear photo</button></div>
+          </div>
+          <aside class="steps-panel" aria-label="How food identification works"><h3 class="steps-title">What happens next</h3><ol class="scan-steps"><li><span><strong>Choose a photo</strong>Use a well-lit image where the food is visible.</span></li><li><span><strong>Review suggestions</strong>Check each food label against the actual photo.</span></li><li><span><strong>Look up nutrition</strong>USDA nutrition results are a separate per-100-gram lookup.</span></li></ol><p class="privacy-note"><strong>Photo and safety:</strong> If local YOLO cannot identify supported food, the selected photo may be sent to Groq for food-name and visible-appearance suggestions. AI cannot confirm freshness or safety. Inspect the actual food in person.</p></aside>
         </div>
-      </div>
-      <div class="ri-cal"><div class="ri-cal-num">${it.nut.cal}</div><div class="ri-cal-lbl">kcal</div></div>
-    </div>`).join('');
-}
-
-function renderTotals(cal,pro,carb,fat){
-  $('resTotals').style.display='grid';
-  $('tCal').textContent=Math.round(cal);
-  $('tPro').textContent=pro.toFixed(1)+'g';
-  $('tCarb').textContent=carb.toFixed(1)+'g';
-  $('tFat').textContent=fat.toFixed(1)+'g';
-}
-
-/* ── Fill sidebar ── */
-function fillSidebar(it){
-  const food=it.det.food;
-  const exH=food.exp*(it.fr.mult||0.75);
-  const exDate=new Date(Date.now()+exH*3600000);
-  const conf=Math.round(it.det.conf*100);
-
-  ['af1','af2','af3','af4','af5','af6'].forEach(id=>{
-    const el=$(id); if(!el) return;
-    el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash');
-    setTimeout(()=>el.classList.remove('flash'),700);
-  });
-
-  $('afFood').textContent = food.e+' '+food.name.charAt(0).toUpperCase()+food.name.slice(1);
-  $('afCat').textContent  = food.cat.charAt(0).toUpperCase()+food.cat.slice(1);
-  $('afFresh').textContent= it.fr.label;
-  $('afCal').textContent  = it.nut.cal+' kcal (~'+it.wg+'g)';
-  $('afConf').textContent = conf+'% AI Confidence';
-  $('afExp').textContent  = exH>0 ? exDate.toLocaleString('en-IN') : 'Spoiled — Do Not Donate';
-
-  $('confWrap').style.display='block';
-  $('confFill').style.width=conf+'%';
-  $('confFill').style.background=conf>80?'#22c55e':conf>60?'#f59e0b':'#ef4444';
-
-  $('afMeter').style.display='flex';
-  for(let i=1;i<=5;i++){
-    const bar=$('fb'+i); bar.className='fb';
-    if(i<=it.fr.bars) bar.classList.add(it.fr.col);
-  }
-
-  try{
-    sessionStorage.setItem('aiScanResult',JSON.stringify({
-      title:food.name.charAt(0).toUpperCase()+food.name.slice(1),
-      category:food.cat, expiry:exDate.toISOString().slice(0,16),
-      notes:`AI: ${food.name} at ${conf}% confidence. ${it.nut.cal}kcal/${it.wg}g. Powered by Groq Vision.`,
-      calories:it.nut.cal, freshness:it.fr.label
-    }));
-  }catch(e){}
-}
-
-window.startCam=startCam;
-window.stopCam=stopCam;
-window.runAnalyze=runAnalyze;
-window.toggleAuto=toggleAuto;
-</script>
+      </form>
+      <p id="status" class="status" role="status" aria-live="polite">Select an image to begin.</p>
+      <div id="results" class="results" aria-live="polite"></div>
+    </section>
+  </main>
+  <script>
+    const fileInput=document.getElementById('image'),preview=document.getElementById('preview'),previewWrap=document.getElementById('previewWrap'),fileName=document.getElementById('fileName'),clearButton=document.getElementById('clearImage'),statusEl=document.getElementById('status'),results=document.getElementById('results'),submitButton=document.getElementById('analyze');
+    let file=null,previewUrl=null;
+    function setStatus(message,state='info'){statusEl.textContent=message;statusEl.dataset.state=state}
+    function clearSelectedImage(){if(previewUrl)URL.revokeObjectURL(previewUrl);previewUrl=null;file=null;fileInput.value='';preview.removeAttribute('src');previewWrap.hidden=true;clearButton.hidden=true;fileName.textContent='No image selected';submitButton.disabled=true;results.replaceChildren();setStatus('Select an image to begin.')}
+    fileInput.addEventListener('change',()=>{results.replaceChildren();file=fileInput.files?.[0]||null;if(previewUrl)URL.revokeObjectURL(previewUrl);previewUrl=null;previewWrap.hidden=true;clearButton.hidden=true;submitButton.disabled=true;if(!file){fileName.textContent='No image selected';setStatus('Select an image to begin.');return}if(!['image/jpeg','image/png','image/webp'].includes(file.type)){file=null;fileInput.value='';fileName.textContent='No image selected';setStatus('Choose a JPG, PNG, or WebP image.','error');return}if(file.size>12*1024*1024){file=null;fileInput.value='';fileName.textContent='No image selected';setStatus('This image is larger than 12 MB. Choose a smaller photo.','error');return}previewUrl=URL.createObjectURL(file);preview.src=previewUrl;previewWrap.hidden=false;clearButton.hidden=false;submitButton.disabled=false;fileName.textContent=`${file.name} · ${Math.max(1,Math.round(file.size/1024))} KB`;setStatus('Photo ready. Select “Identify food” to continue.')});
+    clearButton.addEventListener('click',clearSelectedImage);
+    function compressImage(image){const max=1600,scale=Math.min(1,max/Math.max(image.naturalWidth,image.naturalHeight)),canvas=document.createElement('canvas');canvas.width=Math.round(image.naturalWidth*scale);canvas.height=Math.round(image.naturalHeight*scale);canvas.getContext('2d').drawImage(image,0,0,canvas.width,canvas.height);return canvas.toDataURL('image/jpeg',.82).split(',')[1]}
+    function nutritionTerms(name){const normalized=String(name||'').toLowerCase().replace(/[^a-z0-9\s-]/g,' ').replace(/\s+/g,' ').trim();const generic=new Set(['fresh','cooked','fried','roasted','boiled','steamed','grilled','baked','raw','dish','meal','food','item','salad']);const core=normalized.split(' ').filter(word=>word&&!generic.has(word));const terms=[normalized];if(core.length){terms.push(core.join(' '));for(const word of core){terms.push(word);if(word.endsWith('s')&&word.length>4)terms.push(word.slice(0,-1))}}return [...new Set(terms)].filter(Boolean).slice(0,4)}
+    function matchIsRelevant(query,foodName){const queryWords=String(query).toLowerCase().replace(/[^a-z0-9\s-]/g,' ').split(/\s+/).filter(Boolean);const resultWords=new Set(String(foodName||'').toLowerCase().replace(/[^a-z0-9\s-]/g,' ').split(/\s+/).filter(Boolean));const important=queryWords.filter(word=>!['fresh','cooked','fried','roasted','boiled','steamed','grilled','baked','raw','dish','meal','food','item','salad'].includes(word));if(!important.length)return true;return important.some(word=>resultWords.has(word)||(word.endsWith('s')&&resultWords.has(word.slice(0,-1))))}
+    function addManualNutritionSearch(output,name){if(output.nextElementSibling?.classList.contains('nutrition-search'))return;const wrap=document.createElement('div');wrap.className='nutrition-search';const input=document.createElement('input');input.type='search';input.setAttribute('aria-label',`Search USDA nutrition for ${name}`);input.placeholder='Try a simpler food name';input.value=nutritionTerms(name)[1]||name;const button=document.createElement('button');button.type='button';button.className='btn btn-outline btn-sm';button.textContent='Search';button.addEventListener('click',()=>lookupNutrition(button,input.value.trim()||name,output,{manual:true,container:wrap,originalName:name}));wrap.append(input,button);output.after(wrap)}
+    async function lookupNutrition(button,name,output,options={}){button.disabled=true;output.textContent='Searching USDA FoodData Central…';output.className='nutrition-output';try{const terms=options.manual?[name]:nutritionTerms(name);let found=null;for(const term of terms){const r=await fetch('/api/usda?food='+encodeURIComponent(term)+'&portion=100');const d=await r.json();if(r.ok&&d.success&&d.nutrition&&matchIsRelevant(term,d.nutrition.food_name||term)){found={nutrition:d.nutrition,term};break}}if(!found)throw new Error('USDA could not return a close match for these terms. Try again later or search a simpler ingredient; prepared recipes may not have an exact record.');const n=found.nutrition,matched=n.food_name||found.term;const fallback=found.term.toLowerCase()!==String(name).toLowerCase()||!matchIsRelevant(name,matched);output.textContent=`${fallback?'Closest USDA match: '+matched+'. Values may differ from the prepared dish. ':'USDA match: '+matched+'. '}Per 100 g · ${n.calories} kcal · Protein ${n.protein_g} g · Carbohydrate ${n.carbs_g} g · Fat ${n.fat_g} g.`;output.className='nutrition-output nutrition-match';options.container?.remove()}catch(e){output.textContent=e.message||'USDA nutrition lookup is unavailable. You can retry with a simpler food name.';if(!options.container)addManualNutritionSearch(output,name)}finally{button.disabled=false}}
+    document.getElementById('scanForm').addEventListener('submit',async e=>{e.preventDefault();if(!file)return;submitButton.disabled=true;clearButton.disabled=true;results.replaceChildren();setStatus('Preparing your photo…','loading');try{const image=new Image();image.src=preview.src;await image.decode();const image_b64=compressImage(image);setStatus('Identifying visible food…','loading');const r=await fetch('/api/ai/vision',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({image_b64})}),d=await r.json();if(!r.ok||!d.success)throw new Error(d.error||'Food identification is unavailable.');if(!d.foods.length){setStatus('No food was identified. Try a clearer photo or enter food details manually.','error');return}setStatus(d.mode==='yolo-local'?`${d.foods.length} visible food detection${d.foods.length===1?'':'s'} from local YOLO. Check the labels against the photo.`:`${d.foods.length} food suggestion${d.foods.length===1?'':'s'} from Groq vision. Check the labels against the photo.`);for(const item of d.foods){const card=document.createElement('article');card.className='food';const heading=document.createElement('h2');heading.textContent=item.name||'Food item';const category=document.createElement('p');category.className='muted';category.textContent=`Food category: ${item.category==='fresh'?'produce':item.category||'unknown'}`;const review=document.createElement('p');review.className=item.visualReview==='review'?'condition-review':'muted';review.textContent=item.visualReview==='review'?`Human inspection needed: ${item.visualNote||'possible visible concern.'}`:(item.visualNote||'AI cannot confirm freshness or safety. Inspect in person.');const button=document.createElement('button');button.type='button';button.className='btn btn-outline';button.textContent='Look up USDA nutrition · per 100 g';const output=document.createElement('p');output.className='nutrition-output';button.addEventListener('click',()=>lookupNutrition(button,item.name,output));card.append(heading,category,review,button,output);results.append(card)}}catch(error){setStatus(error.message||'Identification failed. Check your connection and try again.','error')}finally{submitButton.disabled=!file;clearButton.disabled=false}});
+  </script>
 </body>
 </html>

@@ -1,0 +1,25 @@
+# First training stage: coarse labels for small datasets. Relabel to full
+# taxonomy only after each fine class has enough approved, event-distinct data.
+path: ../../datasets/foodbridge-v1
+train: images/train
+val: images/val
+test: images/test
+names:
+  0: cooked_food
+  1: bread_bakery
+  2: roti_flatbread
+  3: sandwich_wrap
+  4: pizza
+  5: whole_fruit
+  6: cut_fruit
+  7: raw_vegetables
+  8: cooked_vegetables_salad
+  9: dairy
+  10: beverage_container
+  11: packaged_food
+  12: food_container
+  13: packaging_open_or_damaged
+  14: mold_like_visual_cue
+  15: deterioration_visual_cue
+  16: mixed_food_waste
+  17: non_food_item

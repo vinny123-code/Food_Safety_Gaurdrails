@@ -18,7 +18,7 @@ set /p GITHUB_USERNAME=Enter your GitHub username:
 echo.
 echo  Setting up Git...
 
-cd /d "C:\Users\HP\OneDrive\Desktop\Food_Production"
+cd /d "%~dp0"
 
 git init
 git add .

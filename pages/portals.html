@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="Choose the FoodBridge portal for your role. Track food rescue from pickup to delivery.">
+  <title>Choose your portal | FoodBridge</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <script src="../js/api-guard.js?v=4"></script>
+  <style>
+    .portal-page{max-width:1120px;margin:0 auto;padding:calc(68px + 3rem) 1.25rem 5rem}.portal-intro{max-width:720px;margin:0 auto 2.5rem;text-align:center}.portal-kicker{display:inline-flex;align-items:center;gap:.55rem;padding:.45rem .8rem;border:1px solid #dce9df;border-radius:99px;background:#fff;color:#286b45;font-size:.8rem;font-weight:700;letter-spacing:.04em}.portal-intro h1{font:700 clamp(2.5rem,6vw,4.5rem)/1.05 var(--font-display);letter-spacing:-.04em;margin:1rem 0}.portal-intro p{font-size:1.08rem;color:var(--text-secondary)}.portal-grid{display:grid;grid-template-columns:1fr 1fr;gap:1.25rem}.portal-card{position:relative;overflow:hidden;border:1px solid #e2e8e2;border-radius:24px;background:#fff;padding:clamp(1.4rem,4vw,2.4rem);box-shadow:0 18px 50px rgba(20,51,32,.07);transition:transform .2s,box-shadow .2s}.portal-card:hover{transform:translateY(-4px);box-shadow:0 24px 65px rgba(20,51,32,.12)}.portal-card:before{content:"";position:absolute;width:220px;height:220px;border-radius:50%;right:-110px;top:-115px;background:#e7f7ed}.portal-card.ngo:before{background:#fff2d7}.portal-icon{position:relative;width:52px;height:52px;border-radius:16px;display:grid;place-items:center;background:#e8f7ed;color:#187344;font-size:1.4rem;font-weight:800}.ngo .portal-icon{background:#fff2d7;color:#a15d04}.portal-card h2{font:700 2rem var(--font-display);margin:1.25rem 0 .5rem}.portal-card>p{color:var(--text-secondary);min-height:3.5em}.portal-list{list-style:none;margin:1.4rem 0 1.7rem;display:grid;gap:.65rem;color:#33443a}.portal-list li:before{content:"✓";color:#16804a;font-weight:800;margin-right:.65rem}.portal-actions{display:flex;gap:.7rem;flex-wrap:wrap}.portal-actions .btn{justify-content:center}.portal-footnote{margin:1.5rem auto 0;max-width:790px;padding:1rem 1.2rem;border:1px solid #e8e8df;border-radius:14px;background:#faf9f5;color:#62685f;font-size:.88rem}.portal-footnote strong{color:#333b34}.portal-bottom{text-align:center;margin-top:2.2rem;color:var(--text-secondary)}.portal-bottom a{color:#187344;font-weight:700}@media(max-width:720px){.portal-grid{grid-template-columns:1fr}.portal-intro{margin-bottom:1.5rem}.portal-card>p{min-height:0}}
+  </style>
+  <style>
+    /* The decorative hover wash must not sit above the portal's links. */
+    .portal-card::after { pointer-events: none; }
+  </style>
+</head>
+<body>
+  <nav class="navbar" id="navbar"><a href="../index.html" class="nav-brand"><span class="brand-icon" aria-hidden="true">🍱</span><span class="brand-wordmark">FoodBridge</span></a><ul class="nav-links"><li><a href="../index.html">Home</a></li><li><a href="donor.html">Donate food</a></li><li><a href="live-tracking.html">Live tracking</a></li></ul><div class="nav-cta"><a href="../index.html" class="btn-nav btn-nav-outline">Back home</a></div></nav>
+  <main class="portal-page">
+    <header class="portal-intro"><span class="portal-kicker"><span aria-hidden="true">●</span> ONE NETWORK · TWO WORKSPACES</span><h1>Welcome to your<br><span style="color:#238553">FoodBridge portal.</span></h1><p>Choose the workspace that fits your role. Follow every rescue from the first match to the final handoff.</p></header>
+    <section class="portal-grid" aria-label="Choose your FoodBridge portal">
+      <article class="portal-card" id="volunteer"><div class="portal-icon" aria-hidden="true">↗</div><h2>Volunteer</h2><p>Pick up matched food and keep the receiving organization in the loop while you’re on the move.</p><ul class="portal-list"><li>Browse available pickup assignments</li><li>Update pickup and delivery status</li><li>Share live GPS while a task is active</li></ul><div class="portal-actions"><a class="btn btn-primary" data-portal-login-role="volunteer" href="access.html?role=volunteer">Volunteer sign in <span aria-hidden="true">→</span></a><a class="btn btn-outline" href="volunteer.html">View pickup workspace</a></div></article>
+      <article class="portal-card ngo" id="ngo"><div class="portal-icon" aria-hidden="true">✳</div><h2>Community organization</h2><p>Share current community needs, receive matched donations, and follow deliveries to your door.</p><ul class="portal-list"><li>Publish and manage food requests</li><li>Review matched food donations</li><li>Follow active delivery locations</li></ul><div class="portal-actions"><a class="btn btn-primary" data-portal-login-role="ngo" href="access.html?role=ngo">Organization sign in <span aria-hidden="true">→</span></a><a class="btn btn-outline" href="needs-board.html">View request workspace</a></div></article>
+    </section>
+    <aside class="portal-footnote"><strong>Account access:</strong> Sign-in and account registration are available when Firebase Authentication and Firestore are configured for this deployment. New partners remain pending until verified.</aside>
+    <p class="portal-bottom">Have surplus food to share? <a href="donor.html">Post a donation →</a></p>
+    <p class="portal-bottom">Administrator? <a href="admin-access.html">Admin sign in →</a></p>
+  </main>
+  <footer style="padding:1.5rem;text-align:center;color:var(--text-secondary)">FoodBridge · Good food goes further.</footer>
+  <script>
+    (() => {
+      const requested = new URLSearchParams(location.search).get('next');
+      if (!requested) return;
+      try {
+        const target = new URL(requested, location.origin);
+        if (target.origin !== location.origin || target.pathname !== '/pages/live-tracking.html') return;
+        document.querySelectorAll('[data-portal-login-role]').forEach(link => {
+          const signIn = new URL(link.getAttribute('href'), location.href);
+          signIn.searchParams.set('next', `${target.pathname}${target.search}${target.hash}`);
+          link.href = `${signIn.pathname}${signIn.search}`;
+        });
+      } catch (_) {}
+    })();
+  </script>
+</body>
+</html>

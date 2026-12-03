@@ -1,425 +1,155 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-<meta charset="UTF-8"/>
-<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-<title>FoodBridge Ultra — AI-Powered Food Rescue Platform</title>
-<meta name="description" content="FoodBridge connects food donors to NGOs via AI matching, live tracking, voice commands, and demand forecasting. Zero waste. Maximum impact."/>
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🍱</text></svg>"/>
-<link rel="stylesheet" href="css/style.css"/>
-<style>
-/* Compact navbar so ALL links fit on one line */
-.nav-links a { padding:.38rem .55rem; font-size:.76rem; }
-.nav-brand   { font-size:1.15rem; gap:.45rem; }
-.nav-brand .brand-icon { width:30px; height:30px; font-size:1rem; }
-.btn-nav { padding:.45rem 1rem; font-size:.8rem; }
-.nav-cta span { font-size:.72rem !important; }
-</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="FoodBridge helps donors, community organizations, and volunteers coordinate food rescue using saved donation records.">
+  <title>FoodBridge | Food Rescue Network</title>
+  <link rel="stylesheet" href="css/style.css">
+  <script src="js/api-guard.js?v=4"></script>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin="" defer></script>
 </head>
 <body>
-
-<!-- ═══════ NAVBAR ═══════ -->
-<nav class="navbar" id="navbar">
-  <a href="index.html" class="nav-brand">
-    <div class="brand-icon">🍱</div>
-    FoodBridge<span style="color:var(--amber-500)">Ultra</span>
-  </a>
-  <ul class="nav-links">
-    <li><a href="index.html" class="active">Home</a></li>
-    <li><a href="pages/donor.html">Donate</a></li>
-    <li><a href="pages/volunteer.html">Volunteer</a></li>
-    <li><a href="pages/dashboard.html">Dashboard</a></li>
-    <li><a href="pages/needs-board.html">Needs</a></li>
-    <li><a href="pages/ai-scanner.html" style="color:var(--green-600);font-weight:700">📷 AI Scanner</a></li>
-    <li><a href="pages/live-tracking.html" style="color:var(--amber-500);font-weight:700">🗺️ Live Track</a></li>
-    <li><a href="pages/safety-guard.html" style="color:var(--red-600);font-weight:700">🛡️ Safety</a></li>
-    <li><a href="pages/admin.html">Admin</a></li>
-  </ul>
-  <div class="nav-cta">
-    <span style="font-size:.72rem;color:var(--text-muted);font-family:var(--font-mono)">
-      🟢 <span id="globalMealCount" data-count="1280">0</span> meals
-    </span>
-    <a href="pages/donor.html" class="btn-nav btn-nav-solid">Donate Now</a>
-  </div>
-  <div class="hamburger" onclick="document.querySelector('.mobile-menu').classList.toggle('open')">
-    <span></span><span></span><span></span>
-  </div>
-</nav>
-<div class="mobile-menu">
-  <a href="index.html">🏠 Home</a>
-  <a href="pages/donor.html">🍛 Donate Food</a>
-  <a href="pages/volunteer.html">🚴 Volunteer</a>
-  <a href="pages/dashboard.html">📊 NGO Dashboard</a>
-  <a href="pages/needs-board.html">📋 Needs Board</a>
-  <a href="pages/ai-scanner.html" style="color:var(--green-600);font-weight:700">📷 AI Food Scanner</a>
-  <a href="pages/ai-chatbot.html" style="color:var(--amber-500);font-weight:700">🤖 AI Chatbot (Multilingual)</a>
-  <a href="pages/recipe-rescue.html" style="color:var(--orange-500);font-weight:700">🧑‍🍳 AI Recipe Rescue</a>
-  <a href="pages/impact-report.html" style="color:var(--red-500);font-weight:700">📊 AI Impact Report</a>
-  <a href="pages/live-tracking.html" style="color:var(--amber-500);font-weight:700">🗺️ Live Tracking</a>
-  <a href="pages/safety-guard.html" style="color:var(--red-600);font-weight:700">🛡️ Food Safety Guard</a>
-  <a href="pages/admin.html">⚙️ Admin</a>
-</div>
-
-<!-- ═══════ HERO ═══════ -->
-<section class="hero" id="hero">
-  <div class="hero-grid"></div>
-  <div class="hero-glow"></div>
-  <div class="hero-content">
-    <div class="hero-eyebrow">
-      <span class="dot"></span>
-      World's First AI-Powered Food Rescue Platform
+  <nav class="navbar" id="navbar">
+    <a href="index.html" class="nav-brand"><span class="brand-icon" aria-hidden="true">🍱</span><span class="brand-wordmark">FoodBridge</span></a>
+    <ul class="nav-links">
+      <li><a href="pages/donor.html">Donate Food</a></li>
+      <li><a href="pages/access.html?role=ngo">Organization sign in</a></li>
+      <li><a href="pages/access.html?role=volunteer">Volunteer sign in</a></li>
+      <li><a href="pages/dashboard.html">Dashboard</a></li>
+      <li><a href="pages/safety-guard.html">Food Safety</a></li>
+      <li><a href="pages/ai-chatbot.html">AI Assistant</a></li>
+      <li><a href="pages/handoff-demo.html">Handoff demo</a></li>
+    </ul>
+    <div class="nav-cta">
+      <a href="pages/admin-access.html" class="btn-nav btn-nav-outline">Admin sign in</a>
     </div>
-    <h1 class="hero-title">
-      Every Meal<br>
-      <span class="highlight">Matters. Every</span><br>
-      Second Counts.
-    </h1>
-    <p class="hero-subtitle">
-      FoodBridge Ultra uses AI matching, live tracking, and predictive demand forecasting
-      to connect surplus food with people who need it — in under 8 minutes.
-    </p>
-    <div class="hero-actions">
-      <a href="pages/donor.html" class="btn btn-primary btn-lg">🍛 Donate Food</a>
-      <a href="pages/ai-scanner.html" class="btn btn-secondary btn-lg">📷 AI Scanner</a>
-      <a href="pages/live-tracking.html" class="btn btn-secondary btn-lg">🗺️ Live Track</a>
-    </div>
-    <div class="hero-stats">
-      <div class="hero-stat reveal">
-        <span class="stat-number" data-count="1280">0</span>
-        <span class="stat-label">Meals Saved</span>
-      </div>
-      <div class="hero-stat reveal reveal-delay-1">
-        <span class="stat-number" data-count="47">0</span>
-        <span class="stat-label">Volunteers</span>
-      </div>
-      <div class="hero-stat reveal reveal-delay-2">
-        <span class="stat-number" data-count="23">0</span>
-        <span class="stat-label">NGO Partners</span>
-      </div>
-      <div class="hero-stat reveal reveal-delay-3">
-        <span class="stat-number" data-count="8" data-suffix="min">0</span>
-        <span class="stat-label">Avg Match Time</span>
-      </div>
-    </div>
+    <button class="hamburger" type="button" aria-label="Toggle navigation" onclick="document.querySelector('.mobile-menu').classList.toggle('open')"><span></span><span></span><span></span></button>
+  </nav>
+  <div class="mobile-menu">
+    <a href="pages/portals.html">Choose account</a>
+    <a href="pages/donor.html">Donate food</a>
+    <a href="pages/access.html?role=ngo">Organization sign in</a>
+    <a href="pages/access.html?role=volunteer">Volunteer sign in</a>
+    <a href="pages/dashboard.html">Dashboard</a>
+    <a href="pages/safety-guard.html">Food safety</a>
+    <a href="pages/ai-chatbot.html">FoodBridge AI Assistant</a>
+          <a href="pages/handoff-demo.html">End-to-end handoff demo</a>
+    <a href="pages/admin-access.html">Admin sign in</a>
   </div>
 
-  <!-- Floating demo cards -->
-  <div style="position:absolute;bottom:2rem;left:2rem;display:flex;flex-direction:column;gap:.75rem;z-index:3" class="hero-demo-cards">
-    <div style="background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);border-radius:12px;padding:.75rem 1rem;backdrop-filter:blur(10px);display:flex;align-items:center;gap:.75rem;font-size:.8rem;color:#fff;animation:float 3s ease-in-out infinite">
-      <span style="font-size:1.2rem">🤖</span>
-      <div><div style="font-weight:700">AI Match Found</div><div style="opacity:.6">Hope Kitchen — 87/100 score</div></div>
-    </div>
-    <div style="background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);border-radius:12px;padding:.75rem 1rem;backdrop-filter:blur(10px);display:flex;align-items:center;gap:.75rem;font-size:.8rem;color:#fff;animation:float 3s ease-in-out infinite .5s">
-      <span style="font-size:1.2rem">🚴</span>
-      <div><div style="font-weight:700">Volunteer En Route</div><div style="opacity:.6">Alex J. — 6 min away</div></div>
-    </div>
-    <div style="background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);border-radius:12px;padding:.75rem 1rem;backdrop-filter:blur(10px);display:flex;align-items:center;gap:.75rem;font-size:.8rem;color:#fff;animation:float 3s ease-in-out infinite 1s">
-      <span style="font-size:1.2rem">✅</span>
-      <div><div style="font-weight:700">40 meals delivered!</div><div style="opacity:.6">CO2 saved: 2.1kg 🌱</div></div>
-    </div>
-  </div>
-</section>
-
-<style>
-@keyframes float {
-  0%,100%{transform:translateY(0)}
-  50%{transform:translateY(-6px)}
-}
-@media(max-width:768px){.hero-demo-cards{display:none!important}}
-</style>
-
-<!-- ═══════ LIVE HEATMAP ═══════ -->
-<section class="section section-dark">
-  <div class="container">
-    <div class="section-header reveal">
-      <div class="section-tag">Feature #2 — World First</div>
-      <h2 class="section-title">Live Hunger Heatmap</h2>
-      <p class="section-subtitle">Real-time view of food surplus vs demand across your city. See exactly where your donation is needed most — before you post.</p>
-    </div>
-    <div class="heatmap-container reveal" id="heatmapContainer">
-      <div class="heatmap-grid"></div>
-      <div class="heatmap-zone zone-red"   style="width:220px;height:220px;top:10%;left:15%"></div>
-      <div class="heatmap-zone zone-amber" style="width:180px;height:180px;top:40%;right:20%;animation-delay:.8s"></div>
-      <div class="heatmap-zone zone-green" style="width:160px;height:160px;bottom:10%;left:40%;animation-delay:1.5s"></div>
-      <span class="map-city-label" style="top:8%;left:18%">Banjara Hills</span>
-      <span class="map-city-label" style="top:45%;right:18%">Madhapur</span>
-      <span class="map-city-label" style="bottom:25%;left:38%">Gachibowli</span>
-      <span class="map-city-label" style="top:25%;left:55%">Jubilee Hills</span>
-      <span class="map-city-label" style="bottom:10%;right:15%">Kondapur</span>
-      <div class="map-pin pin-green"  style="top:22%;left:20%"><div class="pin-dot"></div><div class="pin-label">🍛 Spice Garden</div></div>
-      <div class="map-pin pin-green"  style="top:35%;left:35%"><div class="pin-dot"></div><div class="pin-label">🥖 Golden Bakery</div></div>
-      <div class="map-pin pin-green"  style="top:60%;left:58%"><div class="pin-dot"></div><div class="pin-label">🥗 Fresh Farms</div></div>
-      <div class="map-pin pin-green"  style="top:18%;left:62%"><div class="pin-dot"></div><div class="pin-label">🍲 Anna Catering</div></div>
-      <div class="map-pin pin-red"    style="top:30%;left:12%"><div class="pin-dot"></div><div class="pin-label">🏥 Hope Kitchen</div></div>
-      <div class="map-pin pin-red"    style="top:52%;right:25%"><div class="pin-dot"></div><div class="pin-label">🏥 Community Care</div></div>
-      <div class="map-pin pin-red"    style="bottom:20%;right:10%"><div class="pin-dot"></div><div class="pin-label">🏥 Sunrise Food Bank</div></div>
-      <div class="map-pin pin-amber"  style="top:26%;left:27%"><div class="pin-dot"></div><div class="pin-label">🚴 Priya</div></div>
-      <div class="map-pin pin-amber"  style="top:45%;left:47%"><div class="pin-dot"></div><div class="pin-label">🚴 Alex</div></div>
-      <div class="map-route-line" style="top:29%;left:21%;width:80px;transform:rotate(20deg)"></div>
-      <div class="map-route-line" style="top:48%;left:49%;width:100px;transform:rotate(-15deg)"></div>
-      <div class="heatmap-stats">
-        <div class="heatmap-stat-pill"><span class="badge-pulse" style="width:6px;height:6px;background:var(--green-400);border-radius:50%;display:inline-block"></span> <span id="activeCount">24</span> active donations</div>
-        <div class="heatmap-stat-pill">🔴 3 high-demand zones</div>
-        <div class="heatmap-stat-pill">🚴 7 volunteers active</div>
-      </div>
-      <div class="heatmap-legend">
-        <div class="legend-item"><div class="legend-dot" style="background:var(--green-500)"></div> Food Supply</div>
-        <div class="legend-item"><div class="legend-dot" style="background:var(--red-500)"></div> High Demand</div>
-        <div class="legend-item"><div class="legend-dot" style="background:var(--amber-400)"></div> Volunteer</div>
-      </div>
-    </div>
-    <div style="text-align:center;margin-top:2rem;display:flex;gap:1rem;justify-content:center;flex-wrap:wrap">
-      <a href="pages/live-tracking.html" style="display:inline-flex;align-items:center;gap:.6rem;background:linear-gradient(135deg,#f59e0b,#fbbf24);color:#111;font-weight:800;padding:.9rem 2rem;border-radius:99px;text-decoration:none;font-size:.95rem;box-shadow:0 4px 20px rgba(245,158,11,.4)">
-        🗺️ Open Live Tracking Map →
-      </a>
-      <a href="pages/ai-scanner.html" style="display:inline-flex;align-items:center;gap:.6rem;background:linear-gradient(135deg,#22a55e,#26a865);color:#fff;font-weight:800;padding:.9rem 2rem;border-radius:99px;text-decoration:none;font-size:.95rem;box-shadow:0 4px 20px rgba(38,168,101,.4)">
-        📷 Open AI Food Scanner →
-      </a>
-    </div>
-  </div>
-</section>
-
-<!-- ═══════ 10 WORLD-FIRST FEATURES ═══════ -->
-<section class="section">
-  <div class="container">
-    <div class="section-header reveal">
-      <div class="section-tag">10 World-First Features</div>
-      <h2 class="section-title">Innovation No Other Platform Has</h2>
-      <p class="section-subtitle">Each feature is engineered to solve a real gap in food redistribution.</p>
-    </div>
-    <div class="features-grid">
-      <div class="feature-card reveal reveal-delay-1" style="cursor:pointer" onclick="window.location='pages/ai-scanner.html'">
-        <div class="feature-icon green">📷</div>
-        <div class="feature-num">Feature 01</div>
-        <div class="feature-title">AI Food Vision Scanner ↗</div>
-        <div class="feature-desc">Point your camera at food — YOLOv8 detects it, USDA calculates calories, AI auto-fills your donation form. Zero typing required.</div>
-        <div class="feature-badge">YOLOv8 · USDA API · WebRTC</div>
-      </div>
-      <div class="feature-card reveal reveal-delay-2">
-        <div class="feature-icon red">🗺️</div>
-        <div class="feature-num">Feature 02</div>
-        <div class="feature-title">Live Hunger Heatmap</div>
-        <div class="feature-desc">Real-time geospatial map showing demand vs supply zones, animated volunteer routes, and pulsing donation pins — updating every 10 seconds.</div>
-        <div class="feature-badge blue">Firestore Realtime · Google Maps</div>
-      </div>
-      <div class="feature-card reveal reveal-delay-3">
-        <div class="feature-icon amber">📈</div>
-        <div class="feature-num">Feature 03</div>
-        <div class="feature-title">Predictive Surge Alerts</div>
-        <div class="feature-desc">AI forecasts demand 7 days ahead using 90 days of history. Pre-notifies volunteers BEFORE donations are posted.</div>
-        <div class="feature-badge amber">ARIMA · Prophet · Cron Jobs</div>
-      </div>
-      <div class="feature-card reveal reveal-delay-1">
-        <div class="feature-icon green">🌱</div>
-        <div class="feature-num">Feature 04</div>
-        <div class="feature-title">Volunteer Carbon Passport</div>
-        <div class="feature-desc">Dynamic personal certificate showing CO2 prevented, tree equivalents, shareable card and QR code profile.</div>
-        <div class="feature-badge">Canvas PDF · QR Code · Share API</div>
-      </div>
-      <div class="feature-card reveal reveal-delay-2">
-        <div class="feature-icon amber">🔗</div>
-        <div class="feature-num">Feature 05</div>
-        <div class="feature-title">Smart Bundle Matching</div>
-        <div class="feature-desc">Groups nearby donations into one optimized route. One volunteer picks up from 3 restaurants, delivers to one NGO.</div>
-        <div class="feature-badge amber">OR-Tools VRP · Route Optimization</div>
-      </div>
-      <div class="feature-card reveal reveal-delay-3">
-        <div class="feature-icon blue">📖</div>
-        <div class="feature-num">Feature 06</div>
-        <div class="feature-title">Food Story Timeline</div>
-        <div class="feature-desc">Every donation gets a public page showing its complete journey: posted → matched → pickup → delivery → impact.</div>
-        <div class="feature-badge blue">Firestore Audit Trail · Social Share</div>
-      </div>
-      <div class="feature-card reveal reveal-delay-1">
-        <div class="feature-icon green">🎤</div>
-        <div class="feature-num">Feature 07</div>
-        <div class="feature-title">Voice-Command Donation</div>
-        <div class="feature-desc">Speak naturally: "I have 30 biryani packets expires at 3pm" — Web Speech API auto-fills the entire form.</div>
-        <div class="feature-badge">Web Speech API · NLP Parsing</div>
-      </div>
-      <div class="feature-card reveal reveal-delay-2">
-        <div class="feature-icon red">📋</div>
-        <div class="feature-num">Feature 08</div>
-        <div class="feature-title">NGO Reverse Need Matching</div>
-        <div class="feature-desc">NGOs post "need requests" — donors browse and pledge to fulfill specific needs. System sends reminders 2 hours before deadline.</div>
-        <div class="feature-badge red">Push Notifications · Pledge System</div>
-      </div>
-      <div class="feature-card reveal reveal-delay-3" style="cursor:pointer" onclick="window.location='pages/live-tracking.html'">
-        <div class="feature-icon amber">📡</div>
-        <div class="feature-num">Feature 09</div>
-        <div class="feature-title">Uber-Style Live Tracking ↗</div>
-        <div class="feature-desc">Donor and NGO see volunteer's live GPS dot moving on the real map, with real-time ETA countdown. Powered by Leaflet + OpenStreetMap.</div>
-        <div class="feature-badge amber">Leaflet.js · OpenStreetMap · WebSockets</div>
-      </div>
-      <div class="feature-card reveal reveal-delay-1">
-        <div class="feature-icon blue">📊</div>
-        <div class="feature-num">Feature 10</div>
-        <div class="feature-title">AI Auto-Generated Reports</div>
-        <div class="feature-desc">Every Monday, NGOs receive a beautiful PDF impact report auto-generated and emailed. Helps with grant applications.</div>
-        <div class="feature-badge blue">Puppeteer · Nodemailer · PDF Gen</div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- ═══════ HOW IT WORKS ═══════ -->
-<section class="section section-cream">
-  <div class="container">
-    <div class="section-header reveal">
-      <div class="section-tag">Process</div>
-      <h2 class="section-title">From Donor to Delivery<br>in Under 8 Minutes</h2>
-    </div>
-    <div class="steps-container">
-      <div class="step-card reveal reveal-delay-1">
-        <div class="step-circle">1</div>
-        <h3 class="step-title">Post Your Food</h3>
-        <p class="step-desc">Use voice command, AI scanner, or the form to post a donation in under 60 seconds.</p>
-      </div>
-      <div class="step-card reveal reveal-delay-2">
-        <div class="step-circle">2</div>
-        <h3 class="step-title">AI Matches</h3>
-        <p class="step-desc">Algorithm scores every NGO by urgency, distance, capacity, and preference in milliseconds.</p>
-      </div>
-      <div class="step-card reveal reveal-delay-3">
-        <div class="step-circle">3</div>
-        <h3 class="step-title">Volunteer Routes</h3>
-        <p class="step-desc">OR-Tools optimizes pickup routes. Volunteer gets live navigation and accepts instantly.</p>
-      </div>
-      <div class="step-card reveal reveal-delay-4">
-        <div class="step-circle">4</div>
-        <h3 class="step-title">Delivered & Tracked</h3>
-        <p class="step-desc">Donor and NGO watch live GPS tracking. Proof photo captured. Impact metrics updated instantly.</p>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- ═══════ LIVE ACTIVITY FEED ═══════ -->
-<section class="section section-dark">
-  <div class="container">
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:3rem;align-items:start">
-      <div class="reveal">
-        <div class="section-tag">Real-Time Platform</div>
-        <h2 class="section-title">Live Feed</h2>
-        <p style="color:rgba(249,250,251,.6);margin-bottom:2rem;line-height:1.7">Every donation, match, pickup, and delivery happening on FoodBridge right now.</p>
-        <div class="impact-grid" style="grid-template-columns:repeat(2,1fr)">
-          <div class="impact-card"><span class="impact-icon">🍽️</span><span class="impact-number" data-count="1280">0</span><div class="impact-label">Meals Saved</div><div class="impact-change">↑ +40 today</div></div>
-          <div class="impact-card"><span class="impact-icon">🌱</span><span class="impact-number" data-count="3200" data-suffix="kg">0</span><div class="impact-label">CO2 Prevented</div><div class="impact-change">↑ +82kg today</div></div>
-          <div class="impact-card"><span class="impact-icon">🚴</span><span class="impact-number" data-count="47">0</span><div class="impact-label">Active Volunteers</div><div class="impact-change">↑ +3 this week</div></div>
-          <div class="impact-card"><span class="impact-icon">🤝</span><span class="impact-number" data-count="23">0</span><div class="impact-label">NGO Partners</div><div class="impact-change">↑ +2 this month</div></div>
+  <main>
+    <section class="hero" id="hero">
+      <div class="hero-grid"></div><div class="hero-glow"></div>
+      <div class="hero-content">
+        <div class="hero-eyebrow"><span class="dot"></span>Food rescue and food safety platform</div>
+        <h1 class="hero-title">Good food<br><span class="highlight">goes further.</span></h1>
+        <p class="hero-subtitle">FoodBridge helps food donors connect with verified community organizations and volunteers. Each dashboard number comes from saved platform records.</p>
+        <div class="hero-actions">
+          <a href="pages/donor.html" class="btn btn-primary btn-lg">Donate surplus food</a>
+          <a href="pages/access.html?role=volunteer" class="btn btn-secondary btn-lg">Volunteer sign in</a>
+          <a href="pages/access.html?role=ngo" class="btn btn-outline btn-lg">Organization sign in</a>
+          <a href="pages/ai-chatbot.html" class="btn btn-outline btn-lg">Ask the AI assistant</a>
+        </div>
+        <div class="hero-stats" aria-label="Live platform totals">
+          <div class="hero-stat reveal"><span class="stat-number" data-live-metric="totalMealsSaved">0</span><span class="stat-label">Recorded portions delivered</span></div>
+          <div class="hero-stat reveal reveal-delay-1"><span class="stat-number" data-live-metric="totalVolunteers">0</span><span class="stat-label">Verified volunteers</span></div>
+          <div class="hero-stat reveal reveal-delay-2"><span class="stat-number" data-live-metric="ngoPartners">0</span><span class="stat-label">Verified organizations</span></div>
+          <div class="hero-stat reveal reveal-delay-3"><span class="stat-number" data-live-metric="totalDonations">0</span><span class="stat-label">Saved donations</span></div>
         </div>
       </div>
-      <div class="reveal reveal-delay-2">
-        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem">
-          <h3 style="font-size:1rem;font-weight:700;color:#fff">Platform Activity</h3>
-          <span class="badge badge-green badge-pulse">● LIVE</span>
+    </section>
+
+    <section class="section section-dark">
+      <div class="container">
+        <div class="section-header reveal">
+          <div class="section-tag">Saved platform records</div>
+          <h2 class="section-title">Donation and request locations</h2>
+          <p class="section-subtitle">Map markers appear when a saved donation or food request includes coordinates.</p>
         </div>
-        <div class="activity-feed" id="activityFeed"></div>
+        <div class="heatmap-container reveal" id="heatmapContainer" role="region" aria-label="Map of saved donation and request locations">
+          <p class="heatmap-empty">Loading saved locations…</p>
+        </div>
       </div>
-    </div>
-  </div>
-</section>
+    </section>
 
-<!-- ═══════ PORTAL CARDS ═══════ -->
-<section class="section">
-  <div class="container">
-    <div class="section-header reveal">
-      <div class="section-tag">Get Started</div>
-      <h2 class="section-title">Choose Your Role</h2>
-    </div>
-    <div class="portals-grid">
-      <div class="portal-card donor-card reveal reveal-delay-1" onclick="window.location='pages/donor.html'">
-        <span class="portal-emoji">🍛</span>
-        <h3 class="portal-title">Food Donor</h3>
-        <p class="portal-desc">Post donations in under 60 seconds. Use AI Scanner or voice.</p>
-        <ul class="portal-features">
-          <li>📷 AI food scanner (camera → auto-fill)</li>
-          <li>🎤 Voice command donation</li>
-          <li>🤖 Real-time AI matching</li>
-          <li>🗺️ Live volunteer tracking</li>
-        </ul>
-        <a href="pages/donor.html" class="portal-link">Start Donating →</a>
+    <section class="section">
+      <div class="container">
+        <div class="section-header reveal">
+          <div class="section-tag">Ways to take part</div>
+          <h2 class="section-title">One network, three roles</h2>
+          <p class="section-subtitle">Post a real donation, request food for an organization, or accept a saved pickup assignment.</p>
+        </div>
+        <div class="features-grid">
+          <a class="feature-card reveal" href="pages/donor.html">
+            <div class="feature-icon green">01</div><div class="feature-num">For donors</div>
+            <div class="feature-title">Post surplus food</div>
+            <div class="feature-desc">Save food details, quantity, pickup window, expiry, and address to the connected database.</div>
+            <span class="feature-badge">Firebase records</span>
+          </a>
+          <a class="feature-card reveal reveal-delay-1" href="pages/portals.html#ngo">
+            <div class="feature-icon amber">02</div><div class="feature-num">For organizations</div>
+            <div class="feature-title">Post a food request</div>
+            <div class="feature-desc">Publish current needs and record pledges against each request.</div>
+            <span class="feature-badge amber">Saved requests</span>
+          </a>
+          <a class="feature-card reveal reveal-delay-2" href="pages/portals.html#volunteer">
+            <div class="feature-icon blue">03</div><div class="feature-num">For volunteers</div>
+            <div class="feature-title">Accept a matched pickup</div>
+            <div class="feature-desc">See donations assigned to verified organizations and save task updates.</div>
+            <span class="feature-badge blue">Task status</span>
+          </a>
+          <a class="feature-card reveal" href="pages/ai-scanner.html">
+            <div class="feature-icon green">04</div><div class="feature-num">Food information</div>
+            <div class="feature-title">Scan and look up nutrition</div>
+            <div class="feature-desc">Nutrition lookups use USDA FoodData Central when a matching record is available. Image detection depends on the local model or configured vision service.</div>
+            <span class="feature-badge">USDA API</span>
+          </a>
+          <a class="feature-card reveal reveal-delay-1" href="pages/safety-guard.html">
+            <div class="feature-icon red">05</div><div class="feature-num">Food safety</div>
+            <div class="feature-title">Review handling checks</div>
+            <div class="feature-desc">Record donor-provided handling details, complete a person-led review, and print a clear handoff summary. AI cannot certify food safety.</div>
+            <span class="feature-badge">Person-led checklist</span>
+          </a>
+          <a class="feature-card reveal reveal-delay-2" href="pages/live-tracking.html">
+            <div class="feature-icon amber">06</div><div class="feature-num">Delivery updates</div>
+            <div class="feature-title">Share live task location</div>
+            <div class="feature-desc">A volunteer can share device location for a saved task after choosing to start location sharing.</div>
+            <span class="feature-badge amber">OpenStreetMap</span>
+          </a>
+          <a class="feature-card reveal" href="pages/recipe-rescue.html">
+            <div class="feature-icon green">07</div><div class="feature-num">Meal planning</div>
+            <div class="feature-title">Build a recipe from ingredients</div>
+            <div class="feature-desc">Recipe generation requires the configured AI text service.</div>
+            <span class="feature-badge">Service status shown</span>
+          </a>
+          <a class="feature-card reveal reveal-delay-1" href="pages/impact-report.html">
+            <div class="feature-icon blue">08</div><div class="feature-num">Impact reporting</div>
+            <div class="feature-title">Review saved outcomes</div>
+            <div class="feature-desc">Reports use recorded delivery data. Email delivery requires a configured email provider.</div>
+            <span class="feature-badge blue">Saved records</span>
+          </a>
+          <a class="feature-card reveal reveal-delay-2" href="pages/handoff-demo.html">
+            <div class="feature-icon blue">09</div><div class="feature-num">Guided demo</div>
+            <div class="feature-title">See a complete handoff</div>
+            <div class="feature-desc">Walk through donor, organization, volunteer, task ID, and delivery steps using clearly labeled sample data.</div>
+            <span class="feature-badge blue">Simulation only</span>
+          </a>
+        </div>
       </div>
-      <div class="portal-card volunteer-card reveal reveal-delay-2" onclick="window.location='pages/volunteer.html'">
-        <span class="portal-emoji">🚴</span>
-        <h3 class="portal-title">Volunteer</h3>
-        <p class="portal-desc">Pick up food, deliver to NGOs. Earn points and your Carbon Passport.</p>
-        <ul class="portal-features">
-          <li>🔗 Bundle route optimization</li>
-          <li>🗺️ Uber-style navigation</li>
-          <li>🌱 Carbon Passport & QR share</li>
-          <li>🏆 Leaderboard & impact points</li>
-        </ul>
-        <a href="pages/volunteer.html" class="portal-link">Join as Volunteer →</a>
-      </div>
-      <div class="portal-card ngo-card reveal reveal-delay-3" onclick="window.location='pages/dashboard.html'">
-        <span class="portal-emoji">🏥</span>
-        <h3 class="portal-title">NGO / Admin</h3>
-        <p class="portal-desc">Claim donations, track deliveries, receive weekly AI reports.</p>
-        <ul class="portal-features">
-          <li>📊 Live donations table</li>
-          <li>📋 Reverse need matching</li>
-          <li>📄 Weekly PDF impact reports</li>
-          <li>🤖 AI insights & forecasts</li>
-        </ul>
-        <a href="pages/dashboard.html" class="portal-link">Open Dashboard →</a>
-      </div>
-    </div>
-  </div>
-</section>
+    </section>
 
-<!-- ═══════ FOOTER ═══════ -->
-<footer>
-  <div class="footer-grid">
-    <div>
-      <div class="footer-brand">🍱 FoodBridge<span style="color:var(--amber-500)">Ultra</span></div>
-      <p class="footer-desc">The world's most advanced AI-powered food rescue platform.</p>
-      <div style="display:flex;gap:.75rem;margin-top:1.5rem">
-        <span style="padding:.4rem .9rem;background:rgba(38,168,101,.2);border:1px solid rgba(38,168,101,.3);border-radius:99px;font-size:.75rem;color:var(--green-300)">🟢 Live</span>
-        <span style="padding:.4rem .9rem;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:99px;font-size:.75rem;color:rgba(249,250,251,.5)">v3.0 Ultra</span>
+    <section class="section section-cream">
+      <div class="container">
+        <div class="section-header reveal"><div class="section-tag">Current platform activity</div><h2 class="section-title">Live event feed</h2><p class="section-subtitle">New entries appear when a real donation, match, or task event is saved.</p></div>
+        <div class="card reveal"><div class="card-body" id="activityFeed"><p class="activity-empty">No recent platform events.</p></div></div>
       </div>
-    </div>
-    <div>
-      <div class="footer-col-title">Platform</div>
-      <ul class="footer-links">
-        <li><a href="pages/donor.html">Donate Food</a></li>
-        <li><a href="pages/volunteer.html">Volunteer</a></li>
-        <li><a href="pages/dashboard.html">NGO Dashboard</a></li>
-        <li><a href="pages/needs-board.html">Needs Board</a></li>
-        <li><a href="pages/live-tracking.html">🗺️ Live Tracking</a></li>
-      </ul>
-    </div>
-    <div>
-      <div class="footer-col-title">Features</div>
-      <ul class="footer-links">
-        <li><a href="pages/ai-scanner.html">📷 AI Food Scanner</a></li>
-        <li><a href="pages/donor.html">🎤 Voice Donations</a></li>
-        <li><a href="#">🔥 Live Heatmap</a></li>
-        <li><a href="pages/carbon-passport.html">🌱 Carbon Passport</a></li>
-        <li><a href="#">🔗 Bundle Engine</a></li>
-      </ul>
-    </div>
-    <div>
-      <div class="footer-col-title">Impact</div>
-      <ul class="footer-links">
-        <li><a href="#">1,280+ Meals Saved</a></li>
-        <li><a href="#">3.2 Tonnes CO2 Prevented</a></li>
-        <li><a href="#">23 NGO Partners</a></li>
-        <li><a href="#">47 Active Volunteers</a></li>
-        <li><a href="#">8 min Avg Match Time</a></li>
-      </ul>
-    </div>
-  </div>
-  <div class="footer-bottom">
-    <span>© 2025 FoodBridge Ultra · Built to Win · Made with ❤️ for Zero Food Waste</span>
-    <div class="footer-bottom-links">
-      <a href="#">Privacy</a><a href="#">Terms</a><a href="#">Contact</a>
-    </div>
-  </div>
-</footer>
-
-<div id="toast-container"></div>
-<script src="js/firebase-config.js"></script>
-<script src="js/main.js"></script>
+    </section>
+  </main>
+  <footer style="padding:2rem;text-align:center"><a href="pages/ai-chatbot.html">FoodBridge AI Assistant</a> · <a href="pages/admin.html">Administration</a> · <a href="pages/dashboard.html">Dashboard</a></footer>
+  <div id="toast-container"></div>
+  <script src="js/firebase-config.js?v=4"></script>
+  <script src="js/main.js?v=6"></script>
 </body>
 </html>

@@ -1,934 +1,219 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-<meta charset="UTF-8"/>
-<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-<title>Admin Panel — FoodBridge Ultra</title>
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🛡️</text></svg>"/>
-<link rel="stylesheet" href="../css/style.css"/>
-<style>
-.admin-sidebar {
-  width: 240px;
-  background: var(--dark);
-  min-height: calc(100vh - 68px);
-  position: fixed;
-  top: 68px;
-  left: 0;
-  padding: 1.5rem 0;
-  border-right: 1px solid var(--dark-border);
-  z-index: 100;
-  overflow-y: auto;
-}
-.admin-nav-section {
-  padding: 0 1rem;
-  margin-bottom: 1.5rem;
-}
-.admin-nav-section-title {
-  font-size: .65rem;
-  font-weight: 700;
-  letter-spacing: .12em;
-  text-transform: uppercase;
-  color: rgba(249,250,251,.3);
-  padding: 0 .75rem;
-  margin-bottom: .5rem;
-}
-.admin-nav-link {
-  display: flex;
-  align-items: center;
-  gap: .75rem;
-  padding: .65rem .75rem;
-  border-radius: var(--radius-md);
-  font-size: .875rem;
-  font-weight: 500;
-  color: rgba(249,250,251,.55);
-  cursor: pointer;
-  transition: var(--transition);
-  text-decoration: none;
-  border: none;
-  background: none;
-  width: 100%;
-  text-align: left;
-}
-.admin-nav-link:hover { background: rgba(255,255,255,.06); color: rgba(249,250,251,.9); }
-.admin-nav-link.active { background: rgba(38,168,101,.15); color: var(--green-300); }
-.admin-nav-link .nav-icon { font-size: 1rem; width: 20px; text-align: center; }
-.admin-content {
-  margin-left: 240px;
-  padding: calc(68px + 2rem) 2rem 4rem;
-  min-height: 100vh;
-  background: var(--cream);
-}
-.admin-tab-panel { display: none; }
-.admin-tab-panel.active { display: block; }
-.admin-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 2rem;
-}
-.admin-header-title { font-family: var(--font-display); font-size: 1.75rem; font-weight: 700; }
-.admin-header-sub { font-size: .875rem; color: var(--text-muted); margin-top: .2rem; }
-.users-table-wrap { overflow-x: auto; }
-.user-row-avatar {
-  width: 36px; height: 36px;
-  border-radius: 50%;
-  display: flex; align-items: center; justify-content: center;
-  font-weight: 700; color: #fff; font-size: .85rem;
-  flex-shrink: 0;
-}
-.role-badge {
-  display: inline-flex; align-items: center; gap: .25rem;
-  padding: .25rem .65rem; border-radius: 99px;
-  font-size: .72rem; font-weight: 700;
-}
-.role-donor    { background: var(--green-100); color: var(--green-700); }
-.role-volunteer{ background: var(--blue-100); color: var(--blue-600); }
-.role-ngo      { background: var(--amber-100); color: var(--amber-600); }
-.role-admin    { background: rgba(124,58,237,.12); color: #7c3aed; }
-.live-ticker {
-  background: var(--dark-card);
-  border: 1px solid var(--dark-border);
-  border-radius: var(--radius-lg);
-  padding: 1.5rem;
-  margin-bottom: 2rem;
-}
-.ticker-row {
-  display: flex;
-  align-items: center;
-  gap: 1rem;
-  padding: .75rem 0;
-  border-bottom: 1px solid rgba(255,255,255,.05);
-  font-size: .85rem;
-  color: rgba(249,250,251,.75);
-}
-.ticker-row:last-child { border-bottom: none; padding-bottom: 0; }
-.ticker-dot {
-  width: 8px; height: 8px;
-  border-radius: 50%;
-  flex-shrink: 0;
-  animation: blink 1.4s ease-in-out infinite;
-}
-.broadcast-form {
-  background: linear-gradient(135deg, rgba(38,168,101,.07), rgba(37,99,235,.07));
-  border: 1px solid rgba(38,168,101,.2);
-  border-radius: var(--radius-xl);
-  padding: 2rem;
-}
-@media (max-width: 900px) {
-  .admin-sidebar { display: none; }
-  .admin-content { margin-left: 0; }
-}
-</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Administrator console | FoodBridge</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <script src="../js/api-guard.js?v=4"></script>
+  <style>
+    body{background:#f5f7f5}.admin-main{width:min(calc(100% - 2rem),1240px);margin:1.5rem auto 4rem;padding:0}.admin-header .page-header-content{max-width:1240px}.admin-header .page-header-title{font-size:clamp(2.25rem,4vw,3.25rem)}.admin-header .page-header-sub{max-width:680px}
+    .section-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:1rem;flex-wrap:wrap;margin:0 0 1rem}.section-heading h2{margin:0;color:#1b2b20;font:700 1.35rem var(--font-display);letter-spacing:-.02em}.section-heading p{margin:.3rem 0 0;color:#718077;font-size:.9rem}
+    .service-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.9rem}.service-card{min-width:0;display:flex;align-items:center;gap:.85rem;padding:1.05rem 1.1rem;border:1px solid #e4eae4;border-radius:16px;background:#fff;box-shadow:0 4px 14px rgba(24,52,32,.035)}.service-icon{display:grid;place-items:center;flex:0 0 42px;width:42px;height:42px;border-radius:13px;background:#edf7ef;color:#237646;font-size:1.1rem;font-weight:800}.service-copy{min-width:0;flex:1}.service-name{display:block;color:#34443a;font-size:.84rem;font-weight:700}
+    .service-state{display:inline-flex;align-items:center;gap:.4rem;margin:.3rem 0 0;padding:.24rem .5rem;border:1px solid #e4e9e4;border-radius:99px;background:#f7f9f7;color:#66746a;font-size:.72rem;font-weight:700}.service-state:before{content:"";width:7px;height:7px;border-radius:50%;background:#9aa59d}.service-state[data-state="good"]{border-color:#d5ecdc;background:#eff9f1;color:#24633a}.service-state[data-state="good"]:before{background:#24a15a}.service-state[data-state="bad"]{border-color:#f1d6d3;background:#fff5f4;color:#9b3933}.service-state[data-state="bad"]:before{background:#d54b42}.service-state[data-state="pending"]:before{background:#e4a22b}
+    .activity-section,.approval-section{margin-top:1.5rem;padding:clamp(1.1rem,2.5vw,1.6rem);border:1px solid #e4eae4;border-radius:20px;background:#fff;box-shadow:0 8px 25px rgba(24,52,32,.045)}.activity-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.85rem}.metric-card{min-width:0;padding:1.2rem;border:1px solid #e5eee6;border-radius:16px;background:linear-gradient(145deg,#f7fbf7,#eff8f1)}.metric-label{display:block;color:#66766b;font-size:.82rem;font-weight:650}.metric-value{display:block;margin-top:.55rem;color:#174a2b;font:700 clamp(1.8rem,3vw,2.4rem)/1 var(--font-display);letter-spacing:-.035em;overflow-wrap:anywhere}.activity-foot{display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap;margin-top:1rem}.activity-source{color:#7b877e;font-size:.78rem}.activity-source[data-state="error"]{color:#9b3933}.btn-sm-refresh{padding:.58rem .9rem;font-size:.82rem}
+    .approval-section{scroll-margin-top:90px}.approval-heading{align-items:center}.pending-count{display:inline-flex;align-items:center;justify-content:center;min-height:30px;padding:.3rem .7rem;border:1px solid #dce9df;border-radius:99px;background:#f1f8f2;color:#346146;font-size:.76rem;font-weight:750}.approval-intro{margin:.25rem 0 1rem;color:#718077;font-size:.9rem;line-height:1.55}.approval-status{margin:0 0 1rem;padding:.85rem 1rem;border:1px solid #e1ebe2;border-radius:12px;background:#f7faf7;color:#536a59;font-size:.88rem;line-height:1.5}.approval-status[data-state="error"]{border-color:#f1d6d3;background:#fff5f4;color:#9b3933}.approval-list{display:grid;gap:.75rem}.approval-card{display:flex;justify-content:space-between;align-items:center;gap:1rem;min-width:0;padding:1rem 1.1rem;border:1px solid #e5ebe5;border-radius:15px;background:#fff;transition:border-color .18s,box-shadow .18s}.approval-card:hover{border-color:#c9dfce;box-shadow:0 6px 18px rgba(22,72,39,.06)}.approval-details{min-width:0;flex:1}.approval-title-row{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap}.approval-card h3{margin:0;color:#203328;font-size:1rem}.role-badge{display:inline-flex;padding:.24rem .55rem;border-radius:99px;background:#eef5ff;color:#41638c;font-size:.68rem;font-weight:750;letter-spacing:.035em;text-transform:uppercase}.role-badge.organization{background:#fff5e8;color:#97601b}.approval-email{margin:.35rem 0 0;color:#67756b;font-size:.87rem;overflow-wrap:anywhere}.approval-meta{margin:.3rem 0 0;color:#8a948c;font-size:.77rem;overflow-wrap:anywhere}.approval-card .btn{min-width:174px;justify-content:center}.review-note{margin:1rem 0 0;padding-top:1rem;border-top:1px solid #edf0ed;color:#78847b;font-size:.8rem;line-height:1.55}.review-note strong{color:#526257}.setup-help{margin-top:1rem;border:1px solid #e8ece8;border-radius:12px;background:#fbfcfb}.setup-help summary{padding:.8rem 1rem;color:#58695d;font-size:.83rem;font-weight:700;cursor:pointer}.setup-help p{margin:0;padding:0 1rem 1rem;color:#77847a;font-size:.8rem;line-height:1.55}
+    @media(max-width:900px){.service-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:620px){.admin-main{width:calc(100% - 1.25rem);margin-top:1rem}.service-grid,.activity-grid{grid-template-columns:1fr}.service-card{padding:.9rem}.approval-card{align-items:flex-start;flex-direction:column}.approval-card .btn{width:100%}.approval-heading{align-items:flex-start}.activity-section,.approval-section{border-radius:16px}}
+  </style>
 </head>
 <body>
-
-<nav class="navbar" id="navbar">
-  <a href="../index.html" class="nav-brand"><div class="brand-icon">🍱</div>FoodBridge<span style="color:var(--amber-500)">Ultra</span></a>
-  <ul class="nav-links">
-    <li><a href="../index.html">Home</a></li>
-    <li><a href="donor.html">Donate</a></li>
-    <li><a href="volunteer.html">Volunteer</a></li>
-    <li><a href="dashboard.html">NGO</a></li>
-    <li><a href="admin.html" class="active">Admin</a></li>
-  </ul>
-  <div class="nav-cta">
-    <span class="badge" style="background:rgba(239,68,68,.15);color:var(--red-500);border:1px solid rgba(239,68,68,.2)">🛡️ Admin Mode</span>
-  </div>
-  <div class="hamburger" onclick="document.querySelector('.mobile-menu').classList.toggle('open')">
-    <span></span><span></span><span></span>
-  </div>
-</nav>
-<div class="mobile-menu">
-  <a href="../index.html">🏠 Home</a><a href="donor.html">🍛 Donate</a>
-  <a href="volunteer.html">🚴 Volunteer</a><a href="dashboard.html">📊 NGO</a><a href="admin.html">🛡️ Admin</a>
-</div>
-
-<!-- ═══ SIDEBAR ═══ -->
-<nav class="admin-sidebar">
-  <div class="admin-nav-section">
-    <div class="admin-nav-section-title">Overview</div>
-    <button class="admin-nav-link active" onclick="switchTab('overview',this)">
-      <span class="nav-icon">📊</span> Platform Overview
-    </button>
-    <button class="admin-nav-link" onclick="switchTab('live',this)">
-      <span class="nav-icon">🟢</span> Live Activity
-    </button>
-  </div>
-  <div class="admin-nav-section">
-    <div class="admin-nav-section-title">Management</div>
-    <button class="admin-nav-link" onclick="switchTab('users',this)">
-      <span class="nav-icon">👥</span> Users
-    </button>
-    <button class="admin-nav-link" onclick="switchTab('donations',this)">
-      <span class="nav-icon">🍛</span> Donations
-    </button>
-    <button class="admin-nav-link" onclick="switchTab('ngos',this)">
-      <span class="nav-icon">🏥</span> NGOs
-    </button>
-  </div>
-  <div class="admin-nav-section">
-    <div class="admin-nav-section-title">Tools</div>
-    <button class="admin-nav-link" onclick="switchTab('forecast',this)">
-      <span class="nav-icon">📈</span> Forecast Model
-    </button>
-    <button class="admin-nav-link" onclick="switchTab('broadcast',this)">
-      <span class="nav-icon">📢</span> Broadcaster
-    </button>
-    <button class="admin-nav-link" onclick="switchTab('reports',this)">
-      <span class="nav-icon">📄</span> Reports
-    </button>
-  </div>
-  <div class="admin-nav-section">
-    <div class="admin-nav-section-title">System</div>
-    <button class="admin-nav-link" onclick="switchTab('settings',this)">
-      <span class="nav-icon">⚙️</span> Settings
-    </button>
-    <a href="../index.html" class="admin-nav-link">
-      <span class="nav-icon">🔙</span> Back to Site
-    </a>
-  </div>
-</nav>
-
-<!-- ═══ MAIN CONTENT ═══ -->
-<main class="admin-content">
-
-  <!-- ── TAB: OVERVIEW ── -->
-  <div id="tab-overview" class="admin-tab-panel active">
-    <div class="admin-header">
-      <div>
-        <div class="admin-header-title">Platform Overview</div>
-        <div class="admin-header-sub">Live metrics across all FoodBridge Ultra operations</div>
+  <nav class="navbar" id="navbar">
+    <a href="../index.html" class="nav-brand"><span class="brand-icon" aria-hidden="true">🍱</span><span class="brand-wordmark">FoodBridge</span></a>
+    <ul class="nav-links"><li><a href="../index.html">Home</a></li><li><a class="active" href="admin.html">Admin console</a></li><li><a href="dashboard.html">Impact dashboard</a></li></ul>
+    <div class="nav-cta"><button class="btn-nav btn-nav-outline" type="button" id="adminSignOut">Sign out</button></div>
+  </nav>
+  <header class="page-header admin-header"><div class="page-header-content">
+    <div class="page-header-eyebrow">FoodBridge · Operations</div>
+    <h1 class="page-header-title">Administrator console</h1>
+    <p class="page-header-sub">Monitor platform services, review saved impact totals, and manage partner verification.</p>
+  </div></header>
+  <main class="admin-main">
+    <section aria-labelledby="servicesHeading">
+      <div class="section-heading"><div><h2 id="servicesHeading">Service health</h2><p>Configuration status from the running FoodBridge server.</p></div></div>
+      <div class="service-grid" aria-label="Connected service status">
+        <article class="service-card"><span class="service-icon" aria-hidden="true">⌘</span><div class="service-copy"><span class="service-name">Website API</span><p id="apiStatus" class="service-state" data-state="pending" role="status">Checking service…</p></div></article>
+        <article class="service-card"><span class="service-icon" aria-hidden="true">◈</span><div class="service-copy"><span class="service-name">Firebase</span><p id="firebaseStatus" class="service-state" data-state="pending">Checking…</p></div></article>
+        <article class="service-card"><span class="service-icon" aria-hidden="true">N</span><div class="service-copy"><span class="service-name">USDA nutrition</span><p id="usdaStatus" class="service-state" data-state="pending">Checking…</p></div></article>
+        <article class="service-card"><span class="service-icon" aria-hidden="true">↗</span><div class="service-copy"><span class="service-name">OpenRouteService</span><p id="orsStatus" class="service-state" data-state="pending">Checking…</p></div></article>
+        <article class="service-card"><span class="service-icon" aria-hidden="true">✦</span><div class="service-copy"><span class="service-name">AI service</span><p id="aiStatus" class="service-state" data-state="pending">Checking…</p></div></article>
+        <article class="service-card"><span class="service-icon" aria-hidden="true">✉</span><div class="service-copy"><span class="service-name">Notifications</span><p id="notifyStatus" class="service-state" data-state="pending">Checking…</p></div></article>
       </div>
-      <span class="badge badge-green badge-pulse">● All Systems Operational</span>
-    </div>
-
-    <!-- KPI Cards -->
-    <div class="stats-grid-4 reveal" style="margin-bottom:2rem">
-      <div class="stat-widget">
-        <div class="stat-widget-icon" style="background:var(--green-100)">🍽️</div>
-        <div class="stat-widget-value" data-count="1280">0</div>
-        <div class="stat-widget-label">Total Meals Saved</div>
-        <div class="stat-widget-change up">↑ +40 today</div>
+    </section>
+    <section class="activity-section" aria-labelledby="activityHeading">
+      <div class="section-heading"><div><h2 id="activityHeading">Recorded impact</h2><p>Totals from saved FoodBridge records.</p></div><a class="btn btn-outline btn-sm-refresh" href="dashboard.html">Open impact dashboard <span aria-hidden="true">→</span></a></div>
+      <div class="activity-grid">
+        <article class="metric-card"><span class="metric-label">Recorded meals delivered</span><strong class="metric-value" id="adminMeals">—</strong></article>
+        <article class="metric-card"><span class="metric-label">Saved donations</span><strong class="metric-value" id="adminDonations">—</strong></article>
+        <article class="metric-card"><span class="metric-label">Verified organizations</span><strong class="metric-value" id="adminOrganizations">—</strong></article>
       </div>
-      <div class="stat-widget">
-        <div class="stat-widget-icon" style="background:var(--blue-100)">👥</div>
-        <div class="stat-widget-value" data-count="47">0</div>
-        <div class="stat-widget-label">Active Volunteers</div>
-        <div class="stat-widget-change up">↑ +3 this week</div>
+      <div class="activity-foot"><span id="activitySource" class="activity-source" role="status">Loading saved activity…</span><button class="btn btn-outline btn-sm-refresh" type="button" id="refreshActivity">Refresh totals</button></div>
+    </section>
+    <section class="approval-section" aria-labelledby="approvalHeading">
+      <div class="section-heading approval-heading">
+        <div><h2 id="approvalHeading">Partner approvals</h2><p>Review pending volunteer and organization accounts.</p></div>
+        <div style="display:flex;align-items:center;gap:.65rem;flex-wrap:wrap"><span id="pendingCount" class="pending-count">Checking queue</span><button class="btn btn-outline btn-sm-refresh" type="button" id="refreshPendingAccounts">Refresh queue</button></div>
       </div>
-      <div class="stat-widget">
-        <div class="stat-widget-icon" style="background:var(--amber-100)">🏥</div>
-        <div class="stat-widget-value" data-count="23">0</div>
-        <div class="stat-widget-label">NGO Partners</div>
-        <div class="stat-widget-change up">↑ +2 this month</div>
-      </div>
-      <div class="stat-widget">
-        <div class="stat-widget-icon" style="background:var(--red-100)">🌱</div>
-        <div class="stat-widget-value">3.2t</div>
-        <div class="stat-widget-label">CO2 Prevented</div>
-        <div class="stat-widget-change up">↑ +82kg today</div>
-      </div>
-    </div>
-
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;margin-bottom:2rem">
-      <!-- Forecast chart -->
-      <div class="card reveal">
-        <div class="card-header">
-          <span style="font-weight:700">📈 7-Day Demand Forecast</span>
-          <span class="badge badge-amber">⚡ Sat Surge</span>
-        </div>
-        <div class="card-body" id="adminForecastWrap">
-          <div id="forecastChart"></div>
-        </div>
-      </div>
-
-      <!-- System health -->
-      <div class="card reveal">
-        <div class="card-header"><span style="font-weight:700">⚙️ System Health</span></div>
-        <div class="card-body">
-          <div style="display:flex;flex-direction:column;gap:1rem">
-            <div>
-              <div style="display:flex;justify-content:space-between;font-size:.875rem;margin-bottom:.4rem">
-                <span>🤖 AI Matching Engine</span><span class="badge badge-green">● Online</span>
-              </div>
-              <div class="progress-bar-container"><div class="progress-bar-fill" style="width:99%"></div></div>
-              <div style="font-size:.72rem;color:var(--text-muted)">99.3% uptime · Avg 43s match time</div>
-            </div>
-            <div>
-              <div style="display:flex;justify-content:space-between;font-size:.875rem;margin-bottom:.4rem">
-                <span>📡 Socket.io Realtime</span><span class="badge badge-green">● Active</span>
-              </div>
-              <div class="progress-bar-container"><div class="progress-bar-fill" style="width:100%;background:linear-gradient(90deg,var(--blue-500),var(--blue-400))"></div></div>
-              <div style="font-size:.72rem;color:var(--text-muted)">147 connections live · 0ms lag</div>
-            </div>
-            <div>
-              <div style="display:flex;justify-content:space-between;font-size:.875rem;margin-bottom:.4rem">
-                <span>🗄️ Firebase Firestore</span><span class="badge badge-green">● Healthy</span>
-              </div>
-              <div class="progress-bar-container"><div class="progress-bar-fill" style="width:98%;background:linear-gradient(90deg,var(--amber-400),var(--amber-600))"></div></div>
-              <div style="font-size:.72rem;color:var(--text-muted)">98% read speed · 2,340 docs</div>
-            </div>
-            <div>
-              <div style="display:flex;justify-content:space-between;font-size:.875rem;margin-bottom:.4rem">
-                <span>📬 Notification Service</span><span class="badge badge-green">● Active</span>
-              </div>
-              <div class="progress-bar-container"><div class="progress-bar-fill" style="width:97%;background:linear-gradient(90deg,#7c3aed,#6d28d9)"></div></div>
-              <div style="font-size:.72rem;color:var(--text-muted)">1,892 push sent today · 97% delivery</div>
-            </div>
-            <div>
-              <div style="display:flex;justify-content:space-between;font-size:.875rem;margin-bottom:.4rem">
-                <span>⏱️ Cron Jobs</span><span class="badge badge-green">● Running</span>
-              </div>
-              <div class="progress-bar-container"><div class="progress-bar-fill" style="width:100%"></div></div>
-              <div style="font-size:.72rem;color:var(--text-muted)">Expiry check · Forecast · Weekly report — all running</div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- Additional KPIs -->
-    <div class="impact-grid reveal" style="grid-template-columns:repeat(4,1fr)">
-      <div class="impact-card" style="background:rgba(26,122,74,.06);border:1px solid rgba(26,122,74,.12)">
-        <span class="impact-icon">🎯</span>
-        <span class="impact-number" style="color:var(--green-700)" data-count="94" data-suffix="%">0</span>
-        <div class="impact-label" style="color:var(--text-secondary)">Fulfillment Rate</div>
-      </div>
-      <div class="impact-card" style="background:rgba(245,158,11,.06);border:1px solid rgba(245,158,11,.12)">
-        <span class="impact-icon">⚡</span>
-        <span class="impact-number" style="color:var(--amber-600)" data-count="8" data-suffix="min">0</span>
-        <div class="impact-label" style="color:var(--text-secondary)">Avg Match Time</div>
-      </div>
-      <div class="impact-card" style="background:rgba(59,130,246,.06);border:1px solid rgba(59,130,246,.12)">
-        <span class="impact-icon">📦</span>
-        <span class="impact-number" style="color:var(--blue-600)" data-count="1198">0</span>
-        <div class="impact-label" style="color:var(--text-secondary)">Total Delivered</div>
-      </div>
-      <div class="impact-card" style="background:rgba(239,68,68,.06);border:1px solid rgba(239,68,68,.12)">
-        <span class="impact-icon">🚫</span>
-        <span class="impact-number" style="color:var(--red-500)" data-count="0">0</span>
-        <div class="impact-label" style="color:var(--text-secondary)">Expired This Month</div>
-      </div>
-    </div>
-  </div>
-
-  <!-- ── TAB: LIVE ACTIVITY ── -->
-  <div id="tab-live" class="admin-tab-panel">
-    <div class="admin-header">
-      <div>
-        <div class="admin-header-title">Live Activity Monitor</div>
-        <div class="admin-header-sub">Real-time platform events via Socket.io WebSockets</div>
-      </div>
-      <span class="badge badge-green badge-pulse">● 147 Live Connections</span>
-    </div>
-    <div class="live-ticker" id="adminLiveFeed">
-      <div style="color:rgba(249,250,251,.4);font-size:.8rem;text-align:center;padding:1rem">Loading live events…</div>
-    </div>
-    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:1.5rem;margin-top:2rem">
-      <div class="card">
-        <div class="card-body" style="text-align:center">
-          <div style="font-size:2rem;margin-bottom:.5rem">🚴</div>
-          <div style="font-family:var(--font-display);font-size:2rem;font-weight:700;color:var(--green-700)" id="liveVolCount">7</div>
-          <div style="font-size:.85rem;color:var(--text-muted)">Volunteers Active Now</div>
-        </div>
-      </div>
-      <div class="card">
-        <div class="card-body" style="text-align:center">
-          <div style="font-size:2rem;margin-bottom:.5rem">🍛</div>
-          <div style="font-family:var(--font-display);font-size:2rem;font-weight:700;color:var(--amber-600)" id="liveDonCount">4</div>
-          <div style="font-size:.85rem;color:var(--text-muted)">Open Donations Now</div>
-        </div>
-      </div>
-      <div class="card">
-        <div class="card-body" style="text-align:center">
-          <div style="font-size:2rem;margin-bottom:.5rem">🏥</div>
-          <div style="font-family:var(--font-display);font-size:2rem;font-weight:700;color:var(--blue-600)" id="liveNGOCount">5</div>
-          <div style="font-size:.85rem;color:var(--text-muted)">NGOs Accepting</div>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- ── TAB: USERS ── -->
-  <div id="tab-users" class="admin-tab-panel">
-    <div class="admin-header">
-      <div>
-        <div class="admin-header-title">User Management</div>
-        <div class="admin-header-sub">Verify NGOs, manage roles, ban users</div>
-      </div>
-      <div style="display:flex;gap:.75rem">
-        <input class="form-input" type="search" placeholder="Search users…" style="width:220px" oninput="filterUsers(this.value)"/>
-        <select class="form-select" style="width:140px" onchange="filterByRole(this.value)">
-          <option value="">All Roles</option>
-          <option value="donor">Donors</option>
-          <option value="volunteer">Volunteers</option>
-          <option value="ngo">NGOs</option>
-          <option value="admin">Admins</option>
-        </select>
-      </div>
-    </div>
-    <div class="card reveal">
-      <div class="table-wrapper">
-        <table id="usersTable">
-          <thead>
-            <tr>
-              <th>User</th>
-              <th>Role</th>
-              <th>Location</th>
-              <th>Impact</th>
-              <th>Joined</th>
-              <th>Status</th>
-              <th>Actions</th>
-            </tr>
-          </thead>
-          <tbody id="usersTableBody">
-            <!-- injected by JS -->
-          </tbody>
-        </table>
-      </div>
-    </div>
-  </div>
-
-  <!-- ── TAB: DONATIONS ── -->
-  <div id="tab-donations" class="admin-tab-panel">
-    <div class="admin-header">
-      <div>
-        <div class="admin-header-title">All Donations</div>
-        <div class="admin-header-sub">Complete platform donation history</div>
-      </div>
-      <div style="display:flex;gap:.5rem">
-        <select class="form-select" style="width:160px">
-          <option>All Statuses</option>
-          <option>Available</option>
-          <option>Matched</option>
-          <option>Assigned</option>
-          <option>Delivered</option>
-          <option>Expired</option>
-        </select>
-        <button class="btn btn-outline btn-sm" onclick="showToast('📤 Export','CSV export triggered — check your email.','success')">📤 Export CSV</button>
-      </div>
-    </div>
-    <div class="card reveal">
-      <div class="table-wrapper">
-        <table>
-          <thead>
-            <tr><th>Food</th><th>Donor</th><th>Qty</th><th>Status</th><th>Urgency</th><th>Matched NGO</th><th>CO2</th><th>Action</th></tr>
-          </thead>
-          <tbody id="donationsTableBody">
-            <!-- injected by JS -->
-          </tbody>
-        </table>
-      </div>
-    </div>
-  </div>
-
-  <!-- ── TAB: NGOs ── -->
-  <div id="tab-ngos" class="admin-tab-panel">
-    <div class="admin-header">
-      <div>
-        <div class="admin-header-title">NGO Management</div>
-        <div class="admin-header-sub">Verify, suspend, and manage NGO partner accounts</div>
-      </div>
-      <button class="btn btn-primary btn-sm" onclick="showToast('📧 Email Sent','Verification email sent to pending NGOs.','success')">📧 Notify Pending</button>
-    </div>
-    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:1.25rem" id="ngoCardsGrid">
-      <!-- injected by JS -->
-    </div>
-  </div>
-
-  <!-- ── TAB: FORECAST MODEL ── -->
-  <div id="tab-forecast" class="admin-tab-panel">
-    <div class="admin-header">
-      <div>
-        <div class="admin-header-title">AI Forecast Model</div>
-        <div class="admin-header-sub">ARIMA-style demand forecasting — Feature #3</div>
-      </div>
-      <button class="btn btn-primary btn-sm" id="runForecastBtn" onclick="runForecastModel()">▶️ Run Forecast Now</button>
-    </div>
-
-    <div class="ai-panel reveal" style="margin-bottom:2rem">
-      <div class="ai-panel-header">
-        <div class="ai-icon">📈</div>
-        <div><div class="ai-panel-title">Forecast Configuration</div><div class="ai-panel-sub">Runs every morning at 6am via cron job</div></div>
-        <span class="badge badge-green badge-pulse" style="margin-left:auto">● Active</span>
-      </div>
-      <div class="ai-insights">
-        <div class="ai-insight"><span class="ai-insight-icon">📅</span><div class="ai-insight-text"><strong>Training data:</strong> Last 90 days of donation + delivery history across 5 location clusters in Hyderabad.</div></div>
-        <div class="ai-insight"><span class="ai-insight-icon">⚡</span><div class="ai-insight-text"><strong>Saturday Surge:</strong> Model predicts <strong>37% above average</strong> demand. 12 volunteers pre-notified at 6am today.</div></div>
-        <div class="ai-insight"><span class="ai-insight-icon">🎯</span><div class="ai-insight-text"><strong>Accuracy:</strong> 94% forecast accuracy over the past 30-day validation period. MAPE: 6.2%</div></div>
-        <div class="ai-insight"><span class="ai-insight-icon">📊</span><div class="ai-insight-text">Model auto-retrains every Sunday midnight. Next retrain: <strong>Sunday 00:00</strong></div></div>
-      </div>
-    </div>
-
-    <div class="card reveal">
-      <div class="card-header"><span style="font-weight:700">📊 7-Day Forecast Output</span></div>
-      <div class="card-body">
-        <div id="forecastChartAdmin"></div>
-        <div style="margin-top:1.5rem;padding:1rem;background:var(--green-50);border-radius:var(--radius-md);font-size:.85rem;color:var(--green-700)">
-          <strong>🤖 Model Output:</strong> Saturday is predicted to receive 110 donation requests — 37% above the 7-day average of 80. Recommend pre-assigning at least 6 additional volunteers in Banjara Hills and Madhapur zones.
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- ── TAB: BROADCAST ── -->
-  <div id="tab-broadcast" class="admin-tab-panel">
-    <div class="admin-header">
-      <div>
-        <div class="admin-header-title">Notification Broadcaster</div>
-        <div class="admin-header-sub">Send push notifications, SMS, or email to all users or specific roles</div>
-      </div>
-    </div>
-
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:2rem">
-      <div class="broadcast-form reveal">
-        <h3 style="font-weight:700;margin-bottom:1.5rem">📢 Broadcast Message</h3>
-        <form onsubmit="broadcastMessage(event)">
-          <div class="form-group">
-            <label class="form-label">Target Audience</label>
-            <select class="form-select" id="broadcastTarget">
-              <option value="all">👥 All Users</option>
-              <option value="volunteer">🚴 Volunteers Only</option>
-              <option value="donor">🍛 Donors Only</option>
-              <option value="ngo">🏥 NGOs Only</option>
-            </select>
-          </div>
-          <div class="form-group">
-            <label class="form-label">Channels</label>
-            <div style="display:flex;gap:.75rem;flex-wrap:wrap">
-              <label class="form-check"><input type="checkbox" checked/> 📱 Push</label>
-              <label class="form-check"><input type="checkbox" checked/> 📧 Email</label>
-              <label class="form-check"><input type="checkbox"/> 💬 SMS</label>
-            </div>
-          </div>
-          <div class="form-group">
-            <label class="form-label">Message Title <span class="form-required">*</span></label>
-            <input class="form-input" type="text" id="broadcastTitle" placeholder="e.g. High Demand Alert — Saturday" required/>
-          </div>
-          <div class="form-group">
-            <label class="form-label">Message Body <span class="form-required">*</span></label>
-            <textarea class="form-textarea" id="broadcastBody" placeholder="e.g. AI predicts 37% surge in food demand Saturday. Please be available 11am–3pm if possible." required></textarea>
-          </div>
-          <div class="form-group">
-            <label class="form-label">Priority</label>
-            <select class="form-select">
-              <option>🟢 Normal</option>
-              <option>🟡 Important</option>
-              <option>🔴 Urgent</option>
-            </select>
-          </div>
-          <button type="submit" class="btn btn-primary w-full">📢 Send Broadcast →</button>
-        </form>
-      </div>
-
-      <div class="reveal">
-        <div class="sidebar-card">
-          <div class="sidebar-card-header">📋 Recent Broadcasts</div>
-          <div class="sidebar-card-body" style="padding:0">
-            <div style="display:flex;flex-direction:column">
-              <div style="padding:.9rem 1.25rem;border-bottom:1px solid rgba(0,0,0,.06)">
-                <div style="font-weight:600;font-size:.875rem">⚡ Saturday Surge Alert</div>
-                <div style="font-size:.78rem;color:var(--text-muted)">Volunteers · Push + Email · Today 6:02am</div>
-                <div style="font-size:.78rem;color:var(--green-700);margin-top:.2rem">✓ 47 delivered · 2 failed</div>
-              </div>
-              <div style="padding:.9rem 1.25rem;border-bottom:1px solid rgba(0,0,0,.06)">
-                <div style="font-weight:600;font-size:.875rem">📊 Weekly Impact Report</div>
-                <div style="font-size:.78rem;color:var(--text-muted)">NGOs · Email · Monday 8:00am</div>
-                <div style="font-size:.78rem;color:var(--green-700);margin-top:.2rem">✓ 23 delivered · 0 failed</div>
-              </div>
-              <div style="padding:.9rem 1.25rem">
-                <div style="font-weight:600;font-size:.875rem">🎉 Platform Milestone</div>
-                <div style="font-size:.78rem;color:var(--text-muted)">All Users · Push + Email · Mar 15</div>
-                <div style="font-size:.78rem;color:var(--green-700);margin-top:.2rem">✓ 201 delivered · 3 failed</div>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div class="sidebar-card" style="margin-top:1.5rem">
-          <div class="sidebar-card-header">📊 Notification Stats</div>
-          <div class="sidebar-card-body">
-            <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;text-align:center">
-              <div style="padding:.75rem;background:var(--green-50);border-radius:var(--radius-md)">
-                <div style="font-family:var(--font-display);font-size:1.5rem;font-weight:700;color:var(--green-700)" data-count="1892">0</div>
-                <div style="font-size:.72rem;color:var(--text-muted)">Sent Today</div>
-              </div>
-              <div style="padding:.75rem;background:var(--blue-100);border-radius:var(--radius-md)">
-                <div style="font-family:var(--font-display);font-size:1.5rem;font-weight:700;color:var(--blue-600)">97%</div>
-                <div style="font-size:.72rem;color:var(--text-muted)">Delivery Rate</div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- ── TAB: REPORTS ── -->
-  <div id="tab-reports" class="admin-tab-panel">
-    <div class="admin-header">
-      <div>
-        <div class="admin-header-title">Report Generator</div>
-        <div class="admin-header-sub">Auto-generate and email PDF impact reports — Feature #10</div>
-      </div>
-      <button class="btn btn-primary btn-sm" onclick="generateAllReports()">📄 Generate All NGO Reports</button>
-    </div>
-
-    <div class="ai-panel reveal" style="margin-bottom:2rem">
-      <div class="ai-panel-header">
-        <div class="ai-icon">📄</div>
-        <div><div class="ai-panel-title">Auto-Report Schedule</div><div class="ai-panel-sub">Weekly PDF emails — every Monday 8am</div></div>
-      </div>
-      <div class="ai-insights">
-        <div class="ai-insight"><span class="ai-insight-icon">📅</span><div class="ai-insight-text"><strong>Next run:</strong> Monday 8:00am — will generate reports for all 23 verified NGOs automatically.</div></div>
-        <div class="ai-insight"><span class="ai-insight-icon">📊</span><div class="ai-insight-text"><strong>Report includes:</strong> Meals received, donor breakdown, volunteer stats, CO2 saved, weekly chart, top donors thank-you, grant-ready formatting.</div></div>
-        <div class="ai-insight"><span class="ai-insight-icon">🤖</span><div class="ai-insight-text"><strong>AI personalisation:</strong> Thank-you messages are auto-personalised for each NGO's top 3 donors using their donation history.</div></div>
-      </div>
-    </div>
-
-    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:1.25rem" class="reveal">
-      <div class="card">
-        <div class="card-header"><span style="font-weight:700">🏥 Hope Kitchen</span><span class="badge badge-green">● Verified</span></div>
-        <div class="card-body">
-          <div style="font-size:.875rem;color:var(--text-secondary);margin-bottom:1rem">Last report: Monday Mar 17 · 1,280 meals this month</div>
-          <button class="btn btn-outline w-full" data-report onclick="showToast('📄 Generating','Hope Kitchen report PDF being generated...','info');setTimeout(()=>showToast('✅ Done','Report emailed to admin@hopekitchen.org','success'),2500)">📄 Generate Report</button>
-        </div>
-      </div>
-      <div class="card">
-        <div class="card-header"><span style="font-weight:700">🏥 Sunrise Food Bank</span><span class="badge badge-green">● Verified</span></div>
-        <div class="card-body">
-          <div style="font-size:.875rem;color:var(--text-secondary);margin-bottom:1rem">Last report: Monday Mar 17 · 980 meals this month</div>
-          <button class="btn btn-outline w-full" onclick="showToast('📄 Generating','Sunrise Food Bank report being generated...','info');setTimeout(()=>showToast('✅ Done','Report emailed to admin@sunrisefoodbank.org','success'),2500)">📄 Generate Report</button>
-        </div>
-      </div>
-      <div class="card">
-        <div class="card-header"><span style="font-weight:700">🏥 Community Care</span><span class="badge badge-amber">⏳ Pending Verify</span></div>
-        <div class="card-body">
-          <div style="font-size:.875rem;color:var(--text-secondary);margin-bottom:1rem">Registered Mar 19 · Awaiting admin verification</div>
-          <div style="display:flex;gap:.5rem">
-            <button class="btn btn-primary btn-sm" style="flex:1" onclick="showToast('✅ Verified','Community Care Foundation has been verified!','success')">✓ Verify</button>
-            <button class="btn btn-danger btn-sm" onclick="showToast('❌ Rejected','NGO verification rejected.','error')">✕ Reject</button>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- ── TAB: SETTINGS ── -->
-  <div id="tab-settings" class="admin-tab-panel">
-    <div class="admin-header">
-      <div>
-        <div class="admin-header-title">Platform Settings</div>
-        <div class="admin-header-sub">Configure matching parameters and cron jobs</div>
-      </div>
-    </div>
-
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:2rem">
-      <div class="card reveal">
-        <div class="card-header"><span style="font-weight:700">🤖 AI Matching Weights</span></div>
-        <div class="card-body">
-          <div style="display:flex;flex-direction:column;gap:1.25rem">
-            <div class="form-group" style="margin-bottom:0">
-              <label class="form-label">Distance Weight (max 30 pts)</label>
-              <input class="form-input" type="range" min="0" max="40" value="30" oninput="this.nextElementSibling.textContent=this.value+' pts'"/>
-              <div style="font-family:var(--font-mono);font-size:.8rem;color:var(--green-700);margin-top:.25rem">30 pts</div>
-            </div>
-            <div class="form-group" style="margin-bottom:0">
-              <label class="form-label">Urgency Weight (max 40 pts)</label>
-              <input class="form-input" type="range" min="0" max="50" value="40" oninput="this.nextElementSibling.textContent=this.value+' pts'"/>
-              <div style="font-family:var(--font-mono);font-size:.8rem;color:var(--amber-600);margin-top:.25rem">40 pts</div>
-            </div>
-            <div class="form-group" style="margin-bottom:0">
-              <label class="form-label">Capacity Weight (max 20 pts)</label>
-              <input class="form-input" type="range" min="0" max="30" value="20" oninput="this.nextElementSibling.textContent=this.value+' pts'"/>
-              <div style="font-family:var(--font-mono);font-size:.8rem;color:var(--blue-600);margin-top:.25rem">20 pts</div>
-            </div>
-            <div class="form-group" style="margin-bottom:0">
-              <label class="form-label">Preference Weight (max 10 pts)</label>
-              <input class="form-input" type="range" min="0" max="20" value="10" oninput="this.nextElementSibling.textContent=this.value+' pts'"/>
-              <div style="font-family:var(--font-mono);font-size:.8rem;color:var(--text-muted);margin-top:.25rem">10 pts</div>
-            </div>
-            <button class="btn btn-primary" onclick="showToast('✅ Saved','Matching weights updated successfully.','success')">Save Weights</button>
-          </div>
-        </div>
-      </div>
-
-      <div class="card reveal">
-        <div class="card-header"><span style="font-weight:700">⏰ Cron Job Schedule</span></div>
-        <div class="card-body">
-          <div style="display:flex;flex-direction:column;gap:1rem">
-            <div style="display:flex;align-items:center;justify-content:space-between;padding:.85rem 1rem;background:var(--green-50);border-radius:var(--radius-md);border:1px solid rgba(38,168,101,.2)">
-              <div>
-                <div style="font-weight:600;font-size:.875rem">Expiry Checker</div>
-                <div style="font-size:.75rem;color:var(--text-muted)">Every 5 minutes</div>
-              </div>
-              <span class="badge badge-green">● Running</span>
-            </div>
-            <div style="display:flex;align-items:center;justify-content:space-between;padding:.85rem 1rem;background:var(--amber-100);border-radius:var(--radius-md);border:1px solid rgba(245,158,11,.2)">
-              <div>
-                <div style="font-weight:600;font-size:.875rem">Morning Forecast</div>
-                <div style="font-size:.75rem;color:var(--text-muted)">Daily at 6:00am</div>
-              </div>
-              <span class="badge badge-amber">● Scheduled</span>
-            </div>
-            <div style="display:flex;align-items:center;justify-content:space-between;padding:.85rem 1rem;background:var(--blue-100);border-radius:var(--radius-md);border:1px solid rgba(59,130,246,.2)">
-              <div>
-                <div style="font-weight:600;font-size:.875rem">Weekly PDF Reports</div>
-                <div style="font-size:.75rem;color:var(--text-muted)">Monday at 8:00am</div>
-              </div>
-              <span class="badge badge-blue">● Scheduled</span>
-            </div>
-            <button class="btn btn-outline" onclick="showToast('⚙️ Cron','Cron schedules saved. Changes take effect on next restart.','info')">Save Schedule</button>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-
-</main>
-
-<div id="toast-container"></div>
-<script src="../js/firebase-config.js"></script>
-<script src="../js/main.js"></script>
-<script>
-// ── Tab switching ──
-function switchTab(tab, btn) {
-  document.querySelectorAll('.admin-tab-panel').forEach(p => p.classList.remove('active'));
-  document.querySelectorAll('.admin-nav-link').forEach(b => b.classList.remove('active'));
-  const panel = document.getElementById('tab-' + tab);
-  if (panel) panel.classList.add('active');
-  if (btn) btn.classList.add('active');
-
-  // Lazy init charts when tab becomes visible
-  if (tab === 'forecast') buildAdminForecastChart();
-  if (tab === 'live') startLiveFeed();
-}
-
-// ── User table data ──
-const usersData = [
-  { name:'Priya Sharma', role:'volunteer', location:'Banjara Hills', impact:'1,420 meals', joined:'Jan 2025', verified:true, email:'priya@email.com' },
-  { name:'Ravi Kumar', role:'volunteer', location:'Madhapur', impact:'980 meals', joined:'Feb 2025', verified:true, email:'ravi@email.com' },
-  { name:'Alex Johnson', role:'volunteer', location:'Jubilee Hills', impact:'847 meals', joined:'Jan 2025', verified:true, email:'alex@email.com' },
-  { name:'Spice Garden', role:'donor', location:'Banjara Hills', impact:'580 meals donated', joined:'Nov 2024', verified:true, email:'spice@garden.in' },
-  { name:'Golden Bakery', role:'donor', location:'Jubilee Hills', impact:'280 loaves donated', joined:'Dec 2024', verified:true, email:'golden@bakery.in' },
-  { name:'Hope Kitchen', role:'ngo', location:'Jubilee Hills', impact:'1,280 received', joined:'Sep 2024', verified:true, email:'admin@hopekitchen.org' },
-  { name:'Sunrise Food Bank', role:'ngo', location:'Kondapur', impact:'980 received', joined:'Oct 2024', verified:true, email:'admin@sunrisefoodbank.org' },
-  { name:'Community Care', role:'ngo', location:'Gachibowli', impact:'0 received', joined:'Mar 2025', verified:false, email:'admin@communitycare.org' },
-];
-
-const roleColors = {
-  donor:'role-donor', volunteer:'role-volunteer', ngo:'role-ngo', admin:'role-admin'
-};
-const bgColors = ['#1a7a4a','#2563eb','#d97706','#7c3aed','#dc2626','#0891b2'];
-
-function buildUsersTable(data) {
-  const tbody = document.getElementById('usersTableBody');
-  if (!tbody) return;
-  tbody.innerHTML = data.map((u, i) => `
-    <tr>
-      <td>
-        <div class="td-food">
-          <div class="user-row-avatar" style="background:${bgColors[i % bgColors.length]}">${u.name[0]}</div>
-          <div>
-            <div class="food-name">${u.name}</div>
-            <div class="food-qty">${u.email}</div>
-          </div>
-        </div>
-      </td>
-      <td><span class="role-badge ${roleColors[u.role] || 'role-donor'}">${u.role}</span></td>
-      <td style="font-size:.85rem">${u.location}</td>
-      <td style="font-size:.85rem">${u.impact}</td>
-      <td style="font-size:.85rem">${u.joined}</td>
-      <td>${u.verified ? '<span class="badge badge-green">✓ Verified</span>' : '<span class="badge badge-amber">⏳ Pending</span>'}</td>
-      <td>
-        <div style="display:flex;gap:.4rem">
-          ${!u.verified ? `<button class="btn btn-sm btn-primary" onclick="verifyUser('${u.name}')">Verify</button>` : ''}
-          <button class="btn btn-sm btn-danger" onclick="banUser('${u.name}')">Ban</button>
-        </div>
-      </td>
-    </tr>
-  `).join('');
-}
-
-function filterUsers(query) {
-  const filtered = usersData.filter(u => u.name.toLowerCase().includes(query.toLowerCase()) || u.email.toLowerCase().includes(query.toLowerCase()));
-  buildUsersTable(filtered);
-}
-function filterByRole(role) {
-  const filtered = role ? usersData.filter(u => u.role === role) : usersData;
-  buildUsersTable(filtered);
-}
-function verifyUser(name) { showToast('✅ Verified', name + ' has been verified.', 'success'); }
-function banUser(name) { showToast('⛔ Banned', name + ' account suspended.', 'warning'); }
-
-// ── Donations table ──
-function buildDonationsTable() {
-  const tbody = document.getElementById('donationsTableBody');
-  if (!tbody) return;
-  const statusMap = {
-    available: '<span class="badge badge-green badge-pulse">● Available</span>',
-    matched: '<span class="badge badge-amber">⚡ Matched</span>',
-    assigned: '<span class="badge badge-blue">🚴 Assigned</span>',
-    delivered: '<span class="badge badge-green">✓ Delivered</span>',
-    expired: '<span class="badge badge-red">✕ Expired</span>',
-  };
-  const donations = [
-    { title:'Biryani Packets', icon:'🍛', donor:'Spice Garden', qty:'40 pcs', status:'available', urgency:92, ngo:'Hope Kitchen', co2:'2.1kg' },
-    { title:'Bread Loaves', icon:'🥖', donor:'Golden Bakery', qty:'25 loaves', status:'matched', urgency:78, ngo:'Sunrise Bank', co2:'0.8kg' },
-    { title:'Vegetable Curry', icon:'🥗', donor:'Anna Catering', qty:'30 kg', status:'assigned', urgency:55, ngo:'Community Care', co2:'1.5kg' },
-    { title:'Fruit Boxes', icon:'🍎', donor:'Fresh & Clean', qty:'20 boxes', status:'available', urgency:40, ngo:'—', co2:'0.5kg' },
-    { title:'Dal & Rice', icon:'🍲', donor:'Community Kitchen', qty:'60 packs', status:'delivered', urgency:0, ngo:'Sunrise Bank', co2:'3.0kg' },
-  ];
-  tbody.innerHTML = donations.map(d => `
-    <tr>
-      <td><div class="td-food"><div class="food-avatar" style="background:var(--cream-dark)">${d.icon}</div><div><div class="food-name">${d.title}</div></div></div></td>
-      <td style="font-size:.85rem">${d.donor}</td>
-      <td><span class="badge badge-green">${d.qty}</span></td>
-      <td>${statusMap[d.status] || ''}</td>
-      <td><span style="font-weight:700;color:${d.urgency>70?'var(--red-500)':d.urgency>40?'var(--amber-600)':'var(--green-700)'}">${d.urgency}/100</span></td>
-      <td style="font-size:.85rem">${d.ngo}</td>
-      <td><span class="badge badge-green">🌱 ${d.co2}</span></td>
-      <td><button class="btn btn-sm btn-outline" onclick="showToast('📖 Story','Opening food story...','info')">Story</button></td>
-    </tr>
-  `).join('');
-}
-
-// ── NGO cards ──
-function buildNGOCards() {
-  const grid = document.getElementById('ngoCardsGrid');
-  if (!grid) return;
-  const ngos = [
-    { name:'Hope Kitchen', loc:'Jubilee Hills', capacity:60, load:18, status:'accepting', verified:true },
-    { name:'Sunrise Food Bank', loc:'Kondapur', capacity:120, load:80, status:'accepting', verified:true },
-    { name:'Community Care', loc:'Gachibowli', capacity:80, load:0, status:'pending', verified:false },
-    { name:'Helping Hands NGO', loc:'Madhapur', capacity:50, load:50, status:'full', verified:true },
-    { name:'Green Earth Kitchen', loc:'Banjara Hills', capacity:70, load:30, status:'accepting', verified:true },
-  ];
-  grid.innerHTML = ngos.map(n => `
-    <div class="card">
-      <div class="card-header">
-        <span style="font-weight:700">🏥 ${n.name}</span>
-        <span class="badge ${n.verified?'badge-green':'badge-amber'}">${n.verified?'● Verified':'⏳ Pending'}</span>
-      </div>
-      <div class="card-body">
-        <div style="font-size:.875rem;color:var(--text-muted);margin-bottom:.75rem">📍 ${n.loc} · Capacity: ${n.capacity}/day</div>
-        <div style="margin-bottom:.75rem">
-          <div style="display:flex;justify-content:space-between;font-size:.8rem;margin-bottom:.3rem">
-            <span>Current Load</span><span style="font-weight:700">${Math.round(n.load/n.capacity*100)}%</span>
-          </div>
-          <div class="progress-bar-container"><div class="progress-bar-fill" style="width:${Math.round(n.load/n.capacity*100)}%;${n.load>=n.capacity?'background:var(--red-500)':''}"></div></div>
-        </div>
-        <div style="display:flex;gap:.5rem;margin-top:.75rem">
-          ${!n.verified ? `<button class="btn btn-sm btn-primary" style="flex:1" onclick="showToast('✅ Verified','${n.name} verified!','success')">✓ Verify</button>` : ''}
-          <button class="btn btn-sm btn-outline ${n.verified?'':'btn-sm'}" style="${n.verified?'width:100%':''}" onclick="showToast('⚙️ Settings','${n.name} settings opened.','info')">⚙️ Settings</button>
-        </div>
-      </div>
-    </div>
-  `).join('');
-}
-
-// ── Admin forecast chart ──
-function buildAdminForecastChart() {
-  const el = document.getElementById('forecastChartAdmin');
-  if (!el || el.dataset.built) return;
-  el.dataset.built = 'true';
-  const data = [68,74,55,82,91,110,95];
-  const days = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
-  const max = Math.max(...data);
-  el.innerHTML = `
-    <div class="bar-chart">
-      ${data.map((v,i) => `
-        <div class="bar-item">
-          <div class="bar-fill" style="height:${(v/max*100)}%;${i===5?'background:linear-gradient(180deg,var(--amber-400),var(--amber-600))':''}">
-            <span class="bar-value">${v}</span>
-          </div>
-          <div class="bar-label">${days[i]}</div>
-        </div>
-      `).join('')}
-    </div>
-  `;
-}
-
-// ── Run forecast button ──
-function runForecastModel() {
-  const btn = document.getElementById('runForecastBtn');
-  if (!btn) return;
-  btn.innerHTML = '⏳ Running…';
-  btn.disabled = true;
-  showToast('📈 Forecast', 'Running ARIMA model on 90 days of data…', 'info', 3000);
-  setTimeout(() => {
-    btn.innerHTML = '✅ Done';
-    showToast('✅ Forecast Complete', 'Saturday: +37% surge predicted. 12 volunteers pre-notified via SMS.', 'success', 6000);
-    setTimeout(() => { btn.innerHTML = '▶️ Run Forecast Now'; btn.disabled = false; }, 2000);
-  }, 3000);
-}
-
-// ── Live feed ──
-const liveEvents = [
-  { dot:'#26a865', text:'🍛 Spice Garden donated 40 biryani packets → matched to Hope Kitchen in 43s' },
-  { dot:'#f59e0b', text:'🚴 Alex Johnson accepted pickup task #T-892 — ETA 8 min' },
-  { dot:'#3b82f6', text:'📡 Volunteer Priya Sharma updated GPS location (lat: 17.41, lng: 78.44)' },
-  { dot:'#26a865', text:'✅ Delivery confirmed — 40 people fed at Hope Kitchen' },
-  { dot:'#ef4444', text:'⚡ URGENT: 3 donations in Madhapur expiring in 35 min — volunteers alerted' },
-  { dot:'#7c3aed', text:'🔗 Bundle engine grouped 3 pickups → assigned to Ravi Kumar (saves 12km)' },
-  { dot:'#26a865', text:'🏥 Community Care Foundation registered — pending verification' },
-  { dot:'#f59e0b', text:'📈 Morning forecast run complete — Saturday surge: +37% above avg' },
-  { dot:'#3b82f6', text:'📄 Weekly PDF report generated for Sunrise Food Bank — emailed' },
-];
-let liveIdx = 0;
-let liveFeedStarted = false;
-
-function startLiveFeed() {
-  if (liveFeedStarted) return;
-  liveFeedStarted = true;
-  const feed = document.getElementById('adminLiveFeed');
-  if (!feed) return;
-  feed.innerHTML = '';
-
-  function addEvent() {
-    const ev = liveEvents[liveIdx % liveEvents.length];
-    const now = new Date();
-    const time = now.toLocaleTimeString('en-IN', { hour:'2-digit', minute:'2-digit', second:'2-digit' });
-    const row = document.createElement('div');
-    row.className = 'ticker-row';
-    row.innerHTML = `<div class="ticker-dot" style="background:${ev.dot}"></div><div style="flex:1">${ev.text}</div><div style="font-family:var(--font-mono);font-size:.72rem;color:rgba(249,250,251,.35)">${time}</div>`;
-    feed.insertBefore(row, feed.firstChild);
-    while (feed.children.length > 10) feed.removeChild(feed.lastChild);
-    liveIdx++;
-
-    // Update counters
-    const vc = document.getElementById('liveVolCount');
-    const dc = document.getElementById('liveDonCount');
-    if (vc) vc.textContent = Math.floor(Math.random() * 4) + 5;
-    if (dc) dc.textContent = Math.floor(Math.random() * 3) + 3;
-  }
-
-  for (let i = 0; i < 5; i++) addEvent();
-  setInterval(addEvent, 5000);
-}
-
-// ── Broadcast ──
-function broadcastMessage(e) {
-  e.preventDefault();
-  const target = document.getElementById('broadcastTarget').value;
-  const title  = document.getElementById('broadcastTitle').value;
-  showToast('📢 Sending…', `Broadcasting "${title}" to ${target}…`, 'info', 2000);
-  setTimeout(() => showToast('✅ Sent!', 'Message delivered to all ' + target + ' users.', 'success', 5000), 2000);
-  e.target.reset();
-}
-
-// ── Generate all reports ──
-function generateAllReports() {
-  showToast('📄 Generating…', 'Creating PDF reports for all 23 NGOs…', 'info', 3000);
-  setTimeout(() => showToast('✅ Done!', '23 PDF reports generated and emailed to NGO admins.', 'success', 6000), 3000);
-}
-
-// ── Init ──
-document.addEventListener('DOMContentLoaded', () => {
-  buildUsersTable(usersData);
-  buildDonationsTable();
-  buildNGOCards();
-});
-</script>
+      <p class="approval-intro">Approve only partners whose identity and registration you have checked. Approval unlocks role-specific FoodBridge actions.</p>
+      <p id="approvalStatus" class="approval-status" role="status" aria-live="polite">Checking administrator session…</p>
+      <div id="pendingAccountList" class="approval-list"></div>
+      <p class="review-note"><strong>Review reminder:</strong> Confirm the partner’s organization or volunteer identity before granting access.</p>
+      <details class="setup-help"><summary>Admin access setup</summary><p>Only an administrator UID configured by the project owner can review accounts. To enable access, add the administrator’s Firebase Authentication UID to <code>FOODBRIDGE_ADMIN_UIDS</code> in <code>backend/.env</code>, then restart FoodBridge. <a href="admin-access.html">Open admin sign-in</a>.</p></details>
+    </section>
+  </main>
+  <script>
+    const setService = (id, text, state = 'pending') => {
+      const element = document.getElementById(id);
+      element.textContent = text;
+      element.dataset.state = state;
+    };
+    fetch('/api/health').then(response => response.json()).then(health => {
+      const current = health.status === 'ok' && health.apiVersion === 4;
+      setService('apiStatus', current ? 'Available · current API' : 'Restart required · outdated API', current ? 'good' : 'bad');
+      for (const id of ['firebaseStatus', 'usdaStatus', 'orsStatus', 'aiStatus', 'notifyStatus']) {
+        setService(id, current ? 'Checking configuration…' : 'Recheck after service update', 'pending');
+      }
+      if (!current) return;
+      setService('firebaseStatus', health.firebase ? 'Connected' : 'Not connected', health.firebase ? 'good' : 'bad');
+      setService('usdaStatus', health.usda ? 'Configured' : 'Not configured', health.usda ? 'good' : 'pending');
+      setService('orsStatus', health.openRouteService ? 'Configured' : 'Not configured', health.openRouteService ? 'good' : 'pending');
+      setService('aiStatus', health.groq ? 'Configured' : 'Not configured', health.groq ? 'good' : 'pending');
+      const notificationsReady = health.twilio || health.email;
+      setService('notifyStatus', [health.twilio ? 'SMS ready' : 'SMS off', health.email ? 'Email ready' : 'Email off'].join(' · '), notificationsReady ? 'good' : 'pending');
+    }).catch(() => {
+      setService('apiStatus', 'Unavailable', 'bad');
+      for (const id of ['firebaseStatus', 'usdaStatus', 'orsStatus', 'aiStatus', 'notifyStatus']) setService(id, 'Status unavailable', 'bad');
+    });
+  </script>
+  <script>
+    async function loadActivity() {
+      const source = document.getElementById('activitySource');
+      source.textContent = 'Loading saved activity…';
+      source.dataset.state = '';
+      try {
+        const response = await fetch('/api/analytics/summary', { cache: 'no-store' });
+        const data = await response.json();
+        if (!response.ok || !data.success) throw new Error(data.error || 'Saved activity is unavailable.');
+        const metrics = data.analytics || {};
+        document.getElementById('adminMeals').textContent = Number(metrics.totalMealsSaved || 0).toLocaleString();
+        document.getElementById('adminDonations').textContent = Number(metrics.totalDonations || 0).toLocaleString();
+        document.getElementById('adminOrganizations').textContent = Number(metrics.ngoPartners || 0).toLocaleString();
+        source.textContent = data.source === 'firestore' ? 'Updated from saved Firestore records.' : 'Showing local in-memory records; these reset when the server restarts.';
+      } catch (error) {
+        source.textContent = error.message || 'Saved activity could not be loaded.';
+        source.dataset.state = 'error';
+      }
+    }
+    loadActivity();
+    document.getElementById('refreshActivity').addEventListener('click', loadActivity);
+  </script>
+  <script>
+    (() => {
+      const status = document.getElementById('approvalStatus');
+      const count = document.getElementById('pendingCount');
+      const list = document.getElementById('pendingAccountList');
+      const refresh = document.getElementById('refreshPendingAccounts');
+      const updateCount = () => {
+        const remaining = list.querySelectorAll('.approval-card').length;
+        count.textContent = remaining ? `${remaining} waiting` : 'Queue clear';
+      };
+      const loadAccounts = async () => {
+        const token = (() => { try { return sessionStorage.getItem('fbAdminIdToken') || ''; } catch (_) { return ''; } })();
+        list.replaceChildren();
+        if (!token) {
+          status.textContent = 'Sign in with the configured administrator account to review partner requests.';
+          status.dataset.state = 'error';
+          count.textContent = 'Sign-in required';
+          return;
+        }
+        status.textContent = 'Loading pending partner accounts…';
+        status.dataset.state = '';
+        count.textContent = 'Loading queue';
+        refresh.disabled = true;
+        try {
+          const response = await fetch('/api/admin/accounts/pending', {
+          headers: { Authorization: 'Bearer ' + token },
+            cache: 'no-store',
+          });
+          const result = await response.json().catch(() => ({}));
+          if (!response.ok || !result.success) throw new Error(result.error || 'Pending accounts could not be loaded.');
+          if (!result.accounts.length) {
+            status.textContent = 'There are no pending volunteer or organization accounts right now.';
+            count.textContent = 'Queue clear';
+            return;
+          }
+          status.textContent = 'Review each partner’s details before approving access.';
+          count.textContent = `${result.accounts.length} waiting`;
+          result.accounts.forEach(account => {
+            const card = document.createElement('article');
+            card.className = 'approval-card';
+            const details = document.createElement('div');
+            details.className = 'approval-details';
+            const titleRow = document.createElement('div');
+            titleRow.className = 'approval-title-row';
+            const name = document.createElement('h3');
+            name.textContent = account.name || 'New partner';
+            const role = document.createElement('span');
+            role.className = 'role-badge' + (account.role === 'ngo' ? ' organization' : '');
+            role.textContent = account.role === 'ngo' ? 'Organization' : 'Volunteer';
+            const email = document.createElement('p');
+            email.className = 'approval-email';
+            email.textContent = account.email || 'No email on profile';
+            titleRow.append(name, role);
+            details.append(titleRow, email);
+            if (account.registrationNumber) {
+              const registration = document.createElement('p');
+              registration.className = 'approval-meta';
+              registration.textContent = 'Registration number · ' + account.registrationNumber;
+              details.appendChild(registration);
+            }
+            const actions = document.createElement('div');
+            actions.className = 'approval-actions';
+            const approve = document.createElement('button');
+            approve.type = 'button';
+            approve.className = 'btn btn-primary';
+            approve.textContent = 'Approve ' + (account.role === 'ngo' ? 'organization' : 'volunteer');
+            approve.addEventListener('click', async () => {
+              approve.disabled = true;
+              approve.textContent = 'Approving…';
+              try {
+                const approval = await fetch('/api/admin/accounts/' + encodeURIComponent(account.uid) + '/approve', {
+                  method: 'POST',
+                  headers: { Authorization: 'Bearer ' + token },
+                });
+                const outcome = await approval.json().catch(() => ({}));
+                if (!approval.ok || !outcome.success) throw new Error(outcome.error || 'Account could not be approved.');
+                card.remove();
+                updateCount();
+                status.textContent = outcome.alreadyVerified
+                  ? 'This account was already approved.'
+                  : 'Account approved. The partner should sign out and back in to refresh access.';
+                status.dataset.state = '';
+              } catch (error) {
+                status.textContent = error.message || 'Account could not be approved.';
+                status.dataset.state = 'error';
+                approve.disabled = false;
+                approve.textContent = 'Approve ' + (account.role === 'ngo' ? 'organization' : 'volunteer');
+              }
+            });
+            actions.append(approve);
+            card.append(details, actions);
+            list.append(card);
+          });
+        } catch (error) {
+          status.textContent = error.message || 'Admin approvals are unavailable.';
+          status.dataset.state = 'error';
+          count.textContent = 'Could not load';
+        } finally {
+          refresh.disabled = false;
+        }
+      };
+      refresh.addEventListener('click', loadAccounts);
+      document.getElementById('adminSignOut').addEventListener('click', () => {
+        try { sessionStorage.removeItem('fbAdminIdToken'); } catch (_) {}
+        location.href = 'admin-access.html';
+      });
+      loadAccounts();
+    })();
+  </script>
 </body>
 </html>

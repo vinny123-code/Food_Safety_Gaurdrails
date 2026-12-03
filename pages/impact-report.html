@@ -1,219 +1,59 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8"/>
-<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-<title>Impact Report Generator — FoodBridge Ultra</title>
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📊</text></svg>"/>
-<link rel="stylesheet" href="../css/style.css"/>
-<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-<style>
-  .report-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-end;
-    margin-bottom: 2rem;
-    padding-bottom: 2rem;
-    border-bottom: 2px solid #e2e8f0;
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Impact report | FoodBridge</title><link rel="stylesheet" href="../css/style.css"><style>main{width:min(100% - 2rem,1050px);margin:2.5rem auto 4rem;padding:0}.panel{padding:clamp(1.25rem,3vw,2rem)}.report-form{display:grid;gap:.75rem}.report-form .form-input{width:100%;min-width:0}.report-form small{display:block;line-height:1.5;overflow-wrap:anywhere}.report-form .btn{justify-self:start;margin:0!important}.report-status{padding:.85rem 1rem;border-radius:12px;background:var(--green-50);line-height:1.55;overflow-wrap:anywhere}.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:1rem;margin-top:1rem}.metrics[hidden]{display:none!important}.metric{padding:1rem;background:var(--green-50);border-radius:12px;min-width:0}#topDonors{padding-left:1.25rem;overflow-wrap:anywhere}@media(max-width:600px){main{width:min(100% - 1.25rem,1050px);margin:1.25rem auto 3rem}.report-form .btn{width:100%}}</style>  <script src="../js/api-guard.js?v=4"></script>
+</head><body>
+<nav class="navbar" id="navbar"><a href="../index.html" class="nav-brand"><span class="brand-icon" aria-hidden="true">🍱</span><span class="brand-wordmark">FoodBridge</span></a><ul class="nav-links"><li><a href="../index.html">Home</a></li><li><a href="donor.html">Donate</a></li><li><a href="needs-board.html">Requests</a></li><li><a href="dashboard.html">Dashboard</a></li></ul></nav><header class="page-header"><div class="page-header-content"><div class="page-header-eyebrow">Saved outcomes</div><h1 class="page-header-title">Impact report</h1><p class="page-header-sub">Report values are calculated from recorded deliveries for one organization.</p></div></header><main><section class="card panel"><form class="report-form" id="reportForm"><label class="form-label" for="ngoId">Verified organization ID</label><input class="form-input" id="ngoId" autocomplete="off" aria-describedby="orgIdHelp" required><small id="orgIdHelp" class="muted">Enter the organization account ID (Firebase UID), not a task ID. Task IDs start with “t_”.</small><button class="btn btn-primary" style="margin-top:1rem">Load report</button></form><p id="reportStatus" role="status" class="report-status muted">Enter an organization ID to load its saved deliveries.</p><div class="metrics" id="reportMetrics" hidden><div class="metric">Recorded portions received<br><strong id="meals">-</strong></div><div class="metric">Deliveries<br><strong id="deliveries">-</strong></div><div class="metric">Estimated CO2 saved (kg)<br><strong id="co2">-</strong></div></div><h2>Top recorded donors</h2><ul id="topDonors"><li>No report loaded.</li></ul></section></main><script>
+const organizationIdInput = document.getElementById('ngoId');
+const reportStatus = document.getElementById('reportStatus');
+try {
+  if (sessionStorage.getItem('fbUserRole') === 'ngo' && sessionStorage.getItem('fbVolunteerId')) {
+    organizationIdInput.value = sessionStorage.getItem('fbVolunteerId');
+    reportStatus.textContent = 'Your signed-in organization ID was filled in automatically. Choose Load report.';
   }
-  .report-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(450px, 1fr));
-    gap: 2rem;
-    margin-bottom: 3rem;
+} catch (_) {}
+document.getElementById('reportForm').addEventListener('submit', async event => {
+  event.preventDefault();
+  const id = document.getElementById('ngoId').value.trim();
+  const status = document.getElementById('reportStatus');
+  const metrics = document.getElementById('reportMetrics');
+  const donorList = document.getElementById('topDonors');
+  metrics.hidden = true;
+  if (/^t_/i.test(id)) {
+    status.textContent = 'That is a delivery task ID. This report needs the receiving organization’s Firebase account ID. Open the task in Live tracking, or sign in with the organization account to find its account ID.';
+    donorList.replaceChildren();
+    const item = document.createElement('li');
+    const link = document.createElement('a');
+    link.href = `live-tracking.html?taskId=${encodeURIComponent(id)}`;
+    link.textContent = 'Open this delivery task in Live tracking';
+    item.append(link);
+    donorList.append(item);
+    return;
   }
-  .chart-card {
-    background: white;
-    padding: 1.5rem;
-    border-radius: var(--radius-xl);
-    box-shadow: var(--shadow-md);
-  }
-  .ai-summary-card {
-    background: linear-gradient(135deg, var(--green-700), var(--green-900));
-    color: white;
-    padding: 2.5rem;
-    border-radius: var(--radius-xl);
-    margin-bottom: 3rem;
-    position: relative;
-    overflow: hidden;
-  }
-  .ai-summary-card::before {
-    content: '🤖';
-    position: absolute;
-    top: -10px;
-    right: -10px;
-    font-size: 8rem;
-    opacity: 0.1;
-  }
-  .impact-badge {
-    background: rgba(255,255,255,0.2);
-    padding: 4px 12px;
-    border-radius: 99px;
-    font-size: 0.8rem;
-    display: inline-block;
-    margin-bottom: 1rem;
-  }
-  @media print {
-    .no-print { display: none !important; }
-    body { background: white !important; }
-    .container { max-width: 100% !important; margin: 0 !important; }
-  }
-</style>
-</head>
-<body style="background: #f8fafc;">
-
-<nav class="navbar no-print">
-  <a href="../index.html" class="nav-brand"><div class="brand-icon">🍱</div>FoodBridge<span style="color:var(--amber-500)">Ultra</span></a>
-  <div style="display:flex;gap:1.5rem;align-items:center">
-    <a href="ai-chatbot.html" style="color:var(--amber-500);font-weight:700;text-decoration:none">🤖 AI Chatbot</a>
-    <a href="recipe-rescue.html" style="color:var(--orange-500);font-weight:700;text-decoration:none">🧑‍🍳 AI Recipe</a>
-    <button class="btn btn-outline" style="border-color:white;color:white" onclick="window.print()">🖨️ Print to PDF</button>
-  </div>
-</nav>
-
-<div class="container" style="padding-top: 5rem;">
-  <div class="report-header">
-    <div>
-      <h1 style="font-size:2.5rem;font-weight:800;color:var(--dark)">Impact Report</h1>
-      <p style="color:var(--text-muted)">NGO: <span id="ngoName">Hope Kitchen</span> · Period: March 2024</p>
-    </div>
-    <div style="text-align:right">
-      <div style="font-size:1.5rem;font-weight:700;color:var(--green-600)">#ZeroFoodWaste</div>
-      <p style="font-size:0.8rem;color:var(--text-muted)">Generated by AI Agent at <span id="genTime"></span></p>
-    </div>
-  </div>
-
-  <div class="ai-summary-card reveal" id="aiSummarySection">
-    <div class="impact-badge">🤖 AI-Generated Executive Summary</div>
-    <h2 style="font-size:1.8rem;margin-bottom:1.5rem">Transformative results in food rescue...</h2>
-    <div id="aiSummaryText" style="line-height:1.7;opacity:0.95;font-size:1.1rem">
-      Generating summary using Groq LLM...
-    </div>
-  </div>
-
-  <div class="report-grid">
-    <div class="chart-card reveal">
-      <h3 style="margin-bottom:1.5rem">Meals Saved by Day</h3>
-      <canvas id="mealsChart"></canvas>
-    </div>
-    <div class="chart-card reveal">
-      <h3 style="margin-bottom:1.5rem">Environmental Impact (CO₂ Prevented)</h3>
-      <canvas id="co2Chart"></canvas>
-    </div>
-  </div>
-
-  <div style="display:grid;grid-template-columns:repeat(4, 1fr);gap:1.5rem;margin-bottom:4rem" class="reveal">
-    <div class="card" style="text-align:center">
-      <div style="font-size:2rem;margin-bottom:.5rem">🍱</div>
-      <div style="font-size:1.5rem;font-weight:800">1,280</div>
-      <div style="font-size:0.75rem;color:var(--text-muted)">Meals Rescued</div>
-    </div>
-    <div class="card" style="text-align:center">
-      <div style="font-size:2rem;margin-bottom:.5rem">🏙️</div>
-      <div style="font-size:1.5rem;font-weight:800">23</div>
-      <div style="font-size:0.75rem;color:var(--text-muted)">Donor Partners</div>
-    </div>
-    <div class="card" style="text-align:center">
-      <div style="font-size:2rem;margin-bottom:.5rem">🚴</div>
-      <div style="font-size:1.5rem;font-weight:800">47</div>
-      <div style="font-size:0.75rem;color:var(--text-muted)">Active Volunteers</div>
-    </div>
-    <div class="card" style="text-align:center">
-      <div style="font-size:2rem;margin-bottom:.5rem">🌱</div>
-      <div style="font-size:1.5rem;font-weight:800">3,200kg</div>
-      <div style="font-size:0.75rem;color:var(--text-muted)">CO₂ Kept from Landfills</div>
-    </div>
-  </div>
-</div>
-
-<script>
-  document.getElementById('genTime').innerText = new Date().toLocaleString();
-
-  // Initialize Charts
-  const ctx1 = document.getElementById('mealsChart').getContext('2d');
-  new Chart(ctx1, {
-    type: 'bar',
-    data: {
-      labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
-      datasets: [{
-        label: 'Meals Delivered',
-        data: [120, 150, 90, 210, 180, 280, 250],
-        backgroundColor: 'rgba(34, 197, 94, 0.6)',
-        borderColor: 'rgb(34, 197, 94)',
-        borderWidth: 1,
-        borderRadius: 8
-      }]
-    },
-    options: {
-      plugins: { legend: { display: false } },
-      scales: { y: { beginAtZero: true } }
-    }
-  });
-
-  const ctx2 = document.getElementById('co2Chart').getContext('2d');
-  new Chart(ctx2, {
-    type: 'line',
-    data: {
-      labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
-      datasets: [{
-        label: 'CO2 Saved (kg)',
-        data: [300, 375, 225, 525, 450, 700, 625],
-        fill: true,
-        backgroundColor: 'rgba(34, 197, 94, 0.1)',
-        borderColor: 'rgb(34, 197, 94)',
-        tension: 0.4
-      }]
-    },
-    options: {
-      plugins: { legend: { display: false } },
-      scales: { y: { beginAtZero: true } }
-    }
-  });
-
-  // Fetch AI Summary
-  async function loadAISummary() {
-    try {
-      const resp = await fetch('/api/ai/report-summary', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          data: {
-            totalMeals: 1280,
-            totalDelivered: 1198,
-            totalCO2: 3200,
-            totalVolunteers: 47,
-            ngoPartners: 23
-          }
-        })
+  status.textContent = 'Loading saved records…';
+  try {
+    const response = await fetch('/api/reports/' + encodeURIComponent(id));
+    const data = await response.json();
+    if (!response.ok || !data.success) throw new Error(data.error || 'Report unavailable.');
+    const report = data.report;
+    document.getElementById('meals').textContent = Number(report.mealsReceived || 0).toLocaleString();
+    document.getElementById('deliveries').textContent = Number(report.deliveries || 0).toLocaleString();
+    document.getElementById('co2').textContent = Number(report.co2Saved || 0).toLocaleString();
+    donorList.replaceChildren();
+    if (report.topDonors?.length) {
+      report.topDonors.forEach(donor => {
+        const item = document.createElement('li');
+        item.textContent = `${donor.name}: ${donor.deliveries} deliveries`;
+        donorList.append(item);
       });
-      const data = await resp.json();
-      if (data.success && data.summary) {
-        document.getElementById('aiSummaryText').innerHTML = data.summary.replace(/\n\n/g, '<br/><br/>');
-      }
-    } catch (e) {
-      document.getElementById('aiSummaryText').innerText = "Unable to load AI summary. Detailed stats are available below.";
+    } else {
+      const item = document.createElement('li');
+      item.textContent = 'No completed deliveries are recorded for this organization yet.';
+      donorList.append(item);
     }
+    metrics.hidden = false;
+    status.textContent = Number(report.deliveries) > 0
+      ? 'Report loaded from saved deliveries.'
+      : 'No completed deliveries are recorded for this organization yet. Check that you entered the correct organization account ID.';
+  } catch (error) {
+    status.textContent = error.message || 'Report could not be loaded.';
   }
-
-  loadAISummary();
-
-  // Reveal animations
-  const observer = new IntersectionObserver((entries) => {
-    entries.forEach(entry => {
-      if (entry.isIntersecting) {
-        entry.target.classList.add('visible');
-        entry.target.style.opacity = '1';
-        entry.target.style.transform = 'translateY(0)';
-      }
-    });
-  }, { threshold: 0.1 });
-
-  document.querySelectorAll('.reveal').forEach(el => {
-    el.style.opacity = '0';
-    el.style.transform = 'translateY(20px)';
-    el.style.transition = 'all 0.6s ease-out';
-    observer.observe(el);
-  });
-</script>
-</body>
-</html>
+});
+</script></body></html>

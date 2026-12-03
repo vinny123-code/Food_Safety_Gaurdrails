@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Notification preferences | FoodBridge</title>
+  <link rel="stylesheet" href="../css/style.css?v=6">
+  <style>
+    main{max-width:900px;margin:2.5rem auto;padding:0 1.2rem}.settings-card{padding:clamp(1.25rem,3vw,2rem)}
+    .settings-card h1{margin-top:0}.preference{display:flex;gap:1rem;align-items:flex-start;padding:1.1rem 0;border-top:1px solid #e7ece7}
+    .preference input{width:1.2rem;height:1.2rem;margin-top:.2rem;accent-color:#15985b}.preference strong{display:block}.preference p{margin:.25rem 0 0;color:#69776f}
+    #notice{min-height:1.5rem;margin:1rem 0;color:#087a45}#notice.error{color:#a12d28}.service-state{display:flex;gap:.6rem;flex-wrap:wrap;margin:1rem 0 1.25rem}
+    .service-state span{padding:.4rem .7rem;border-radius:99px;background:#f0f4f0;color:#57645b;font-size:.85rem}.service-state .ready{background:#e5f6eb;color:#087a45}
+    .notification-actions{display:flex;gap:.75rem;align-items:center;flex-wrap:wrap;margin-top:.75rem}.notification-actions button:disabled{opacity:.55;cursor:not-allowed}
+  </style>
+</head>
+<body data-allowed-roles="ngo,volunteer">
+  <script src="../js/role-portal.js?v=3"></script>
+  <nav class="navbar" id="navbar"><a href="../index.html" class="nav-brand"><span class="brand-icon" aria-hidden="true">🍱</span><span class="brand-wordmark">FoodBridge</span></a><ul class="nav-links" id="roleNav"></ul><div class="nav-cta"><span id="roleIdentity" class="role-identity"></span><button type="button" id="roleSignOut" class="btn-nav btn-nav-outline">Sign out</button></div></nav>
+  <main><section class="card settings-card" aria-labelledby="title">
+    <p class="page-header-eyebrow">Account settings</p><h1 id="title">Notification preferences</h1>
+    <p>Choose which operational updates FoodBridge may send to your account contact details. You can change these choices at any time.</p>
+    <div class="service-state" aria-live="polite"><span id="smsState">SMS service status loading</span></div>
+    <p id="smsSetupHint" class="muted" role="status" hidden>SMS setup is incomplete on the server. It needs an Account SID (AC…), an API Key SID (SK…), its matching secret, and a Twilio-owned, SMS-capable sender in + country-code format. The sender must be different from the phone number below, which is the recipient. Update backend/.env and restart FoodBridge.</p>
+    <div class="form-group"><label class="form-label" for="contactPhone">Phone number for SMS updates</label><input class="form-input" id="contactPhone" type="tel" autocomplete="tel" placeholder="+14155552671"><small class="muted">Include + and your country code, for example +91…</small></div>
+    <label class="preference"><input id="smsPreference" type="checkbox"><span><strong>Text message updates</strong><p>Short operational updates to the phone number on your account. Standard carrier rates may apply.</p></span></label>
+    <p class="muted">Messages are sent only for the updates described above and only when you opt in. The app cannot guarantee delivery; provider errors do not stop a donation or pickup from being saved.</p>
+    <div class="notification-actions"><button class="btn btn-primary" id="savePreferences" type="button">Save preferences</button><button class="btn btn-outline" id="testSms" type="button" disabled>Send test SMS</button></div><p id="notice" role="status" aria-live="polite"></p>
+  </section></main>
+  <script>
+    (() => {
+      const sms = document.getElementById('smsPreference');
+      const notice = document.getElementById('notice');
+      const button = document.getElementById('savePreferences');
+      const testButton = document.getElementById('testSms');
+      const smsSetupHint = document.getElementById('smsSetupHint');
+      let smsServiceAvailable = false;
+      let emailPreference = false;
+      const api = `${location.origin}/api/notifications/preferences`;
+      const token = () => sessionStorage.getItem('fbIdToken') || '';
+      async function request(method, body) {
+        const response = await fetch(api, { method, cache: 'no-store', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token()}` }, ...(body ? { body: JSON.stringify(body) } : {}) });
+        const data = await response.json().catch(() => ({}));
+        if (response.status === 404) throw new Error('FoodBridge could not find this settings service at the current address. Open the Website URL printed by START_WEBSITE.bat (not the AI Bridge address), then sign in and reopen Notifications.');
+        if (response.status === 401 || response.status === 403) throw new Error('Your sign-in has expired or does not have access. Return to FoodBridge, sign in again, and reopen Notifications.');
+        if (!response.ok || !data.success) throw new Error(data.error || 'Could not load notification settings. Check the FoodBridge server and try again.');
+        return data;
+      }
+      request('GET').then(data => {
+        emailPreference = data.preferences.email;
+        sms.checked = data.preferences.sms;
+        document.getElementById('contactPhone').value = data.phone || '';
+        document.getElementById('smsState').textContent = data.smsAvailable ? 'Twilio settings detected · test to verify' : 'Twilio SMS setup incomplete';
+        document.getElementById('smsState').classList.toggle('ready', data.smsAvailable);
+        smsServiceAvailable = data.smsAvailable;
+        smsSetupHint.hidden = smsServiceAvailable;
+        testButton.disabled = !smsServiceAvailable || !data.preferences.sms;
+      }).catch(error => {
+        document.getElementById('smsState').textContent = 'Service status unavailable';
+        notice.textContent = error.message;
+        notice.classList.add('error');
+      });
+      button.addEventListener('click', async () => {
+        button.disabled = true; notice.classList.remove('error'); notice.textContent = 'Saving…';
+        try {
+          const data = await request('PUT', { preferences: { email: emailPreference, sms: sms.checked }, phone: document.getElementById('contactPhone').value.trim() });
+          notice.textContent = 'Your notification preferences are saved.';
+          testButton.disabled = !smsServiceAvailable || !sms.checked || !/^\+[1-9]\d{7,14}$/.test(data.phone || '');
+        }
+        catch (error) { notice.textContent = error.message; notice.classList.add('error'); }
+        finally { button.disabled = false; }
+      });
+      testButton.addEventListener('click', async () => {
+        testButton.disabled = true; notice.classList.remove('error'); notice.textContent = 'Sending a test SMS to your saved number…';
+        try {
+          const response = await fetch(`${location.origin}/api/notifications/test-sms`, { method: 'POST', cache: 'no-store', headers: { Authorization: `Bearer ${token()}` } });
+          const data = await response.json().catch(() => ({}));
+          if (response.status === 401 || response.status === 403) throw new Error('Your sign-in has expired. Sign in again, then reopen Notifications.');
+          if (!response.ok || !data.success) throw new Error(data.error || 'FoodBridge could not send the test SMS.');
+          notice.textContent = 'Twilio accepted the test SMS. Check your phone; delivery can take a short time.';
+        } catch (error) { notice.textContent = error.message; notice.classList.add('error'); }
+        finally { window.setTimeout(() => { testButton.disabled = !smsServiceAvailable || !sms.checked; }, 60000); }
+      });
+    })();
+  </script>
+</body>
+</html>

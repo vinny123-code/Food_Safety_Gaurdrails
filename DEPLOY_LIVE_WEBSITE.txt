@@ -1,165 +1,20 @@
-╔══════════════════════════════════════════════════════════════════════╗
-║     FOODBRIDGE ULTRA — DEPLOY AS REAL LIVE WEBSITE (FREE!)          ║
-║     Follow these steps EXACTLY — total time: ~30 minutes            ║
-╚══════════════════════════════════════════════════════════════════════╝
+FOODBRIDGE - PRODUCTION DEPLOYMENT STATUS
+=========================================
 
-YOUR WEBSITE WILL BE LIVE AT:
-  https://foodbridge-ultra.onrender.com   ← real URL, anyone can open it
-  (or a custom domain like foodbridgeultra.com if you buy one)
+There is no verified public production URL configured for this project.
+The local site runs at the URL printed by START_WEBSITE.bat (normally
+http://localhost:5000; the launcher selects a free port when that port is busy)
+only after its updated backend has started successfully.
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-  STEP 1 — PUSH YOUR CODE TO GITHUB (5 minutes)
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+Before deploying publicly:
+- Use a host that can run the Node backend and serve the project files.
+- Set the required credentials in the host's secret manager; never commit
+  backend/.env or expose the Firebase Admin private key in browser code.
+- Configure the production site origin and review Firebase/Firestore rules.
+- Set up Firebase Web Authentication and server-side token/role checks before
+  enabling public account, donation, request, or administration actions.
+- Verify the deployed /api/health response reports apiVersion 4 and test with
+  real, authorized accounts before sharing the URL.
 
-1. Go to https://github.com → Sign up (free) or log in
-2. Click "New Repository" (green button, top right)
-3. Name it: foodbridge-ultra
-4. Set to PUBLIC
-5. Click "Create repository"
-6. GitHub shows you commands — copy them
-
-Now open Command Prompt in your project folder:
-  → Right-click inside C:\Users\HP\OneDrive\Desktop\Food_Production
-  → "Open in Terminal" or "Open Command Prompt here"
-
-Type these commands ONE BY ONE:
-
-  git init
-  git add .
-  git commit -m "FoodBridge Ultra v3 - Full platform"
-  git branch -M main
-  git remote add origin https://github.com/YOUR_USERNAME/foodbridge-ultra.git
-  git push -u origin main
-
-Replace YOUR_USERNAME with your actual GitHub username.
-Your code is now on GitHub!
-
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-  STEP 2 — DEPLOY BACKEND ON RENDER (10 minutes, FREE)
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-Render hosts your Node.js server for FREE (750 hours/month).
-
-1. Go to https://render.com → Sign up with GitHub
-2. Click "New +" → "Web Service"
-3. Connect your GitHub → select "foodbridge-ultra"
-4. Fill in these settings:
-   ┌─────────────────────────────────────────────┐
-   │ Name:         foodbridge-ultra              │
-   │ Root Dir:     backend                       │
-   │ Runtime:      Node                          │
-   │ Build Cmd:    npm install                   │
-   │ Start Cmd:    node server.js                │
-   │ Instance:     Free                          │
-   └─────────────────────────────────────────────┘
-5. Click "Create Web Service"
-6. Wait 2-3 minutes for deployment
-7. Render gives you URL: https://foodbridge-ultra.onrender.com
-
-Your backend API is now LIVE on the internet!
-
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-  STEP 3 — REAL-TIME DATABASE: FIREBASE SETUP (10 minutes, FREE)
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-Firebase gives you real-time data sync across all users instantly.
-
-1. Go to https://console.firebase.google.com
-2. Click "Create a project" → Name it "foodbridge-ultra"
-3. Disable Google Analytics (not needed) → Create project
-
-4. SET UP FIRESTORE DATABASE:
-   → Click "Firestore Database" → Create database
-   → Choose "Start in test mode" (allows reads/writes for 30 days)
-   → Select "asia-south1" (Mumbai - closest to you)
-   → Click Enable
-
-5. GET YOUR API KEYS:
-   → Click ⚙️ Settings → Project Settings
-   → Scroll to "Your apps" → Click "</>" (Web)
-   → Register app as "foodbridge-web"
-   → COPY the firebaseConfig object shown
-
-6. UPDATE js/firebase-config.js in your project:
-   Replace the demo values with your real Firebase config
-   (See js/firebase-config.js — the file is already set up,
-    just paste in your real project credentials)
-
-7. GET ADMIN SDK KEY (for backend):
-   → Settings → Service Accounts → Generate New Private Key
-   → Downloads a JSON file
-   → Copy values into your Render environment variables (Step 4)
-
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-  STEP 4 — ADD ENVIRONMENT VARIABLES TO RENDER
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-In Render dashboard → your service → "Environment":
-Add these key/value pairs:
-
-  PORT                  = 5000
-  FRONTEND_ORIGIN       = *
-  FIREBASE_PROJECT_ID   = foodbridge-ultra
-  FIREBASE_CLIENT_EMAIL = (from your downloaded JSON)
-  FIREBASE_PRIVATE_KEY  = (from your downloaded JSON — paste the full key)
-
-That's it! Click "Save Changes" → Render auto-redeploys.
-
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-  STEP 5 — HOST FRONTEND ON GITHUB PAGES (5 minutes, FREE)
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-Your HTML/CSS/JS files need to be hosted somewhere.
-GitHub Pages is the easiest — completely free.
-
-Option A: GitHub Pages (easiest)
-  1. Go to your GitHub repo → Settings → Pages
-  2. Source: Deploy from branch → main → / (root)
-  3. Click Save
-  4. Your site: https://YOUR_USERNAME.github.io/foodbridge-ultra
-
-Option B: Vercel (better, still free — recommended)
-  1. Go to https://vercel.com → Sign up with GitHub
-  2. Click "New Project" → Import "foodbridge-ultra"
-  3. Framework: Other → Root Directory: . (dot, meaning root)
-  4. Click Deploy
-  5. Your site: https://foodbridge-ultra.vercel.app
-
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-  STEP 6 — UPDATE YOUR FRONTEND TO USE LIVE BACKEND
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-In your JS files, change:
-  FROM:  http://localhost:5000
-  TO:    https://foodbridge-ultra.onrender.com
-
-This file already has the right config:
-  js/firebase-config.js — update with your Firebase credentials
-
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-  WHAT YOU GET AFTER ALL STEPS
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-  ✅ Real website anyone can open on internet
-  ✅ Real-time data syncs across all users (Firebase)
-  ✅ Donations posted by one user seen by all NGOs instantly
-  ✅ Live volunteer tracking updates for everyone in real time
-  ✅ AI scanner works on any device with a camera
-  ✅ Everything FREE (Firebase free tier + Render free + Vercel free)
-
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-  COST SUMMARY — ALL FREE
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-  GitHub         → FREE (code hosting)
-  Render         → FREE (backend server, 750 hrs/month)
-  Firebase       → FREE (50k reads + 20k writes + 1GB storage/day)
-  Vercel         → FREE (frontend hosting, unlimited bandwidth)
-  USDA API       → FREE (nutrition data)
-  TensorFlow.js  → FREE (AI runs in browser, no server cost)
-
-  Total monthly cost: ₹0
-
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-  NEED HELP? Tell Claude which step you're on!
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+No hosting provider, public domain, or additional API service has been set up
+by this project change.

@@ -1,361 +1,60 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-<meta charset="UTF-8"/>
-<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-<title>NGO Dashboard — FoodBridge Ultra</title>
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📊</text></svg>"/>
-<link rel="stylesheet" href="../css/style.css"/>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Organization dashboard | FoodBridge</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <script src="../js/api-guard.js?v=4"></script>
 </head>
-<body>
-
-<nav class="navbar" id="navbar">
-  <a href="../index.html" class="nav-brand"><div class="brand-icon">🍱</div>FoodBridge<span style="color:var(--amber-500)">Ultra</span></a>
-  <ul class="nav-links">
-    <li><a href="../index.html">Home</a></li>
-    <li><a href="donor.html">Donate Food</a></li>
-    <li><a href="volunteer.html">Volunteer</a></li>
-    <li><a href="dashboard.html" class="active">NGO Dashboard</a></li>
-    <li><a href="needs-board.html">Needs Board</a></li>
-    <li><a href="admin.html">Admin</a></li>
-  </ul>
-  <div class="nav-cta">
-    <span class="badge badge-green badge-pulse">● Hope Kitchen</span>
-    <a href="needs-board.html" class="btn-nav btn-nav-solid">Post a Need</a>
-  </div>
-  <div class="hamburger" onclick="document.querySelector('.mobile-menu').classList.toggle('open')">
-    <span></span><span></span><span></span>
-  </div>
-</nav>
-<div class="mobile-menu">
-  <a href="../index.html">🏠 Home</a><a href="donor.html">🍛 Donate</a>
-  <a href="volunteer.html">🚴 Volunteer</a><a href="dashboard.html">📊 Dashboard</a><a href="needs-board.html">📋 Needs</a>
-</div>
-
-<div class="page-header">
-  <div class="page-header-content">
-    <div class="page-header-eyebrow">📊 NGO Command Center · Features #3, #8, #10</div>
-    <h1 class="page-header-title">Hope Kitchen — Dashboard</h1>
-    <p class="page-header-sub">Live donations, AI insights, demand forecasting, and auto-generated weekly impact reports.</p>
-  </div>
-</div>
-
-<div style="max-width:1200px;margin:0 auto;padding:3rem 2rem">
-
-  <!-- STATS GRID -->
-  <div class="stats-grid-4 reveal">
-    <div class="stat-widget">
-      <div class="stat-widget-icon" style="background:var(--green-100)">🍽️</div>
-      <div class="stat-widget-value" data-count="1280">0</div>
-      <div class="stat-widget-label">Total Meals Received</div>
-      <div class="stat-widget-change up">↑ +40 today</div>
-    </div>
-    <div class="stat-widget">
-      <div class="stat-widget-icon" style="background:var(--amber-100)">📦</div>
-      <div class="stat-widget-value" data-count="7">0</div>
-      <div class="stat-widget-label">Active Donations Now</div>
-      <div class="stat-widget-change up">↑ 2 incoming</div>
-    </div>
-    <div class="stat-widget">
-      <div class="stat-widget-icon" style="background:var(--blue-100)">🚴</div>
-      <div class="stat-widget-value" data-count="3">0</div>
-      <div class="stat-widget-label">Volunteers Assigned</div>
-      <div class="stat-widget-change up">↑ 1 en route</div>
-    </div>
-    <div class="stat-widget">
-      <div class="stat-widget-icon" style="background:var(--red-100)">🌱</div>
-      <div class="stat-widget-value">3.2t</div>
-      <div class="stat-widget-label">CO2 Prevented</div>
-      <div class="stat-widget-change up">↑ +82kg today</div>
+<body data-required-role="ngo"><script src="../js/role-portal.js?v=2"></script>
+  <nav class="navbar" id="navbar">
+    <a href="../index.html" class="nav-brand"><span class="brand-icon" aria-hidden="true">🍱</span><span class="brand-wordmark">FoodBridge</span></a>
+    <ul class="nav-links" id="roleNav"><li><a class="active" href="dashboard.html">Donations &amp; matches</a></li></ul>
+    <div class="nav-cta"><span id="roleIdentity" class="role-identity"></span><button type="button" id="roleSignOut" class="btn-nav btn-nav-outline">Sign out</button></div>
+  </nav>
+  <p id="portalNotice" class="role-notice" role="status" hidden></p>
+  <div class="page-header">
+    <div class="page-header-content">
+      <div class="page-header-eyebrow">Partner workspace</div>
+      <h1 class="page-header-title">Organization donation dashboard</h1>
+      <p class="page-header-sub">Review available donations and matches for your organization.</p>
     </div>
   </div>
-
-  <!-- TWO-COLUMN GRID -->
-  <div style="display:grid;grid-template-columns:1fr 360px;gap:2rem;margin-bottom:2rem">
-
-    <!-- LIVE DONATIONS TABLE -->
-    <div>
-      <div class="card reveal">
-        <div class="card-header">
-          <div style="display:flex;align-items:center;gap:.75rem">
-            <span style="font-weight:700">📋 Live Donations Feed</span>
-            <span class="badge badge-green badge-pulse">● Real-Time</span>
-          </div>
-          <div style="display:flex;gap:.5rem">
-            <button class="btn btn-sm btn-outline" onclick="showToast('🔔 Alert set','You\'ll be notified of all new donations.','info')">🔔 Alert All</button>
-            <a href="needs-board.html" class="btn btn-sm btn-amber">+ Post Need</a>
-          </div>
-        </div>
-        <div class="table-wrapper">
-          <table>
-            <thead>
-              <tr>
-                <th>Food Item</th>
-                <th>Donor</th>
-                <th>Qty</th>
-                <th>Expiry</th>
-                <th>Status</th>
-                <th>Score</th>
-                <th>Action</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td>
-                  <div class="td-food">
-                    <div class="food-avatar" style="background:var(--amber-100)">🍛</div>
-                    <div><div class="food-name">Biryani Packets</div><div class="food-qty">Banjara Hills</div></div>
-                  </div>
-                </td>
-                <td style="font-size:.85rem">Spice Garden</td>
-                <td><span class="badge badge-green">40 pcs</span></td>
-                <td><span class="expiry-countdown urgent" data-expiry="1748000000000">52 min</span></td>
-                <td><span class="badge badge-green badge-pulse">● Available</span></td>
-                <td><span style="font-weight:700;color:var(--green-700)">87/100</span></td>
-                <td><button class="btn btn-sm btn-primary claim-btn">Claim</button></td>
-              </tr>
-              <tr>
-                <td>
-                  <div class="td-food">
-                    <div class="food-avatar" style="background:var(--cream-dark)">🥖</div>
-                    <div><div class="food-name">Bread Loaves</div><div class="food-qty">Jubilee Hills</div></div>
-                  </div>
-                </td>
-                <td style="font-size:.85rem">Golden Bakery</td>
-                <td><span class="badge badge-green">25 loaves</span></td>
-                <td><span class="expiry-countdown warning" data-expiry="1748008800000">2h 30m</span></td>
-                <td><span class="badge badge-amber">⚡ Matched</span></td>
-                <td><span style="font-weight:700;color:var(--green-700)">74/100</span></td>
-                <td><button class="btn btn-sm btn-outline claim-btn">View</button></td>
-              </tr>
-              <tr>
-                <td>
-                  <div class="td-food">
-                    <div class="food-avatar" style="background:var(--green-100)">🥗</div>
-                    <div><div class="food-name">Vegetable Curry</div><div class="food-qty">Madhapur</div></div>
-                  </div>
-                </td>
-                <td style="font-size:.85rem">Anna Catering</td>
-                <td><span class="badge badge-green">30 kg</span></td>
-                <td><span class="expiry-countdown safe" data-expiry="1748014400000">4h</span></td>
-                <td><span class="badge badge-blue">🚴 Assigned</span></td>
-                <td><span style="font-weight:700;color:var(--green-700)">68/100</span></td>
-                <td><button class="btn btn-sm btn-outline" onclick="showToast('📡 Tracking','Volunteer Priya is 5 min away.','info')">Track</button></td>
-              </tr>
-              <tr>
-                <td>
-                  <div class="td-food">
-                    <div class="food-avatar" style="background:var(--amber-100)">🍎</div>
-                    <div><div class="food-name">Fruit Salad Boxes</div><div class="food-qty">Gachibowli</div></div>
-                  </div>
-                </td>
-                <td style="font-size:.85rem">Fresh & Clean</td>
-                <td><span class="badge badge-green">20 boxes</span></td>
-                <td><span class="expiry-countdown safe" data-expiry="1748021600000">6h</span></td>
-                <td><span class="badge badge-green badge-pulse">● Available</span></td>
-                <td><span style="font-weight:700;color:var(--green-700)">61/100</span></td>
-                <td><button class="btn btn-sm btn-primary claim-btn">Claim</button></td>
-              </tr>
-              <tr style="opacity:.5">
-                <td>
-                  <div class="td-food">
-                    <div class="food-avatar" style="background:var(--cream-dark)">🍲</div>
-                    <div><div class="food-name">Dal & Rice</div><div class="food-qty">Kondapur</div></div>
-                  </div>
-                </td>
-                <td style="font-size:.85rem">Community Kitchen</td>
-                <td><span class="badge badge-green">60 packs</span></td>
-                <td><span class="expiry-countdown urgent">DELIVERED</span></td>
-                <td><span class="badge badge-green">✓ Delivered</span></td>
-                <td><span style="font-weight:700;color:var(--text-muted)">—</span></td>
-                <td><button class="btn btn-sm btn-outline" onclick="showToast('📖 Story','Food Story page opened.','info')">Story</button></td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
+  <main style="max-width:1200px;margin:0 auto;padding:3rem 2rem">
+    <section class="stats-grid-4 reveal" aria-label="Saved activity summary">
+      <article class="stat-widget"><div class="stat-widget-label">Portions delivered (recorded)</div><div class="stat-widget-value" data-live-metric="totalMealsSaved">0</div></article>
+      <article class="stat-widget"><div class="stat-widget-label">Available donations</div><div class="stat-widget-value" data-live-metric="activeDonations">0</div></article>
+      <article class="stat-widget"><div class="stat-widget-label">Active volunteer assignments</div><div class="stat-widget-value" data-live-metric="volunteersAssigned">0</div></article>
+      <article class="stat-widget"><div class="stat-widget-label">Estimated CO2 prevented (kg)</div><div class="stat-widget-value" data-live-metric="totalCO2Saved">0</div></article>
+    </section>
+    <section class="card reveal" style="margin:2rem 0">
+      <div class="card-header"><strong>Saved donations</strong><span class="badge">Refreshes every 30 seconds</span></div>
+      <div class="table-wrapper">
+        <table>
+          <thead><tr><th>Food</th><th>Donor</th><th>Quantity</th><th>Expiry</th><th>Status</th><th>Match</th><th>Action</th></tr></thead>
+          <tbody id="liveDonationsTableBody"><tr><td colspan="7">Loading saved donations...</td></tr></tbody>
+        </table>
       </div>
-    </div>
-
-    <!-- RIGHT PANEL -->
-    <div style="display:flex;flex-direction:column;gap:1.5rem">
-
-      <!-- AI Insights Panel -->
-      <div class="ai-panel reveal">
-        <div class="ai-panel-header">
-          <div class="ai-icon">🤖</div>
-          <div>
-            <div class="ai-panel-title">AI Insights</div>
-            <div class="ai-panel-sub">Updated every 30 minutes</div>
-          </div>
-          <span class="badge badge-dark badge-pulse" style="margin-left:auto">● LIVE</span>
-        </div>
-        <div class="ai-insights">
-          <div class="ai-insight">
-            <span class="ai-insight-icon">⚡</span>
-            <div class="ai-insight-text"><strong>Urgent:</strong> Biryani donation from Spice Garden expires in 52 min. 3 volunteers notified — assign immediately.</div>
-          </div>
-          <div class="ai-insight">
-            <span class="ai-insight-icon">📈</span>
-            <div class="ai-insight-text"><strong>Surge alert:</strong> Saturday demand forecast is <strong>40% above average</strong>. Pre-notify 6 more volunteers now.</div>
-          </div>
-          <div class="ai-insight">
-            <span class="ai-insight-icon">🔗</span>
-            <div class="ai-insight-text"><strong>Bundle opportunity:</strong> 3 donations in Madhapur area — bundle engine can optimize to one volunteer pickup.</div>
-          </div>
-          <div class="ai-insight">
-            <span class="ai-insight-icon">🌱</span>
-            <div class="ai-insight-text">This week you've prevented <strong>3.2 tonnes CO2</strong> — equivalent to planting 96 trees. Share this on social media!</div>
-          </div>
-          <div class="ai-insight">
-            <span class="ai-insight-icon">📊</span>
-            <div class="ai-insight-text"><strong>Weekly Report</strong> will be auto-generated Monday 8am and emailed to your registered address.</div>
-          </div>
-        </div>
-        <button class="btn btn-outline w-full mt-3" onclick="showToast('📧 Report Sent','Weekly AI impact report emailed to admin@hopekitchen.org','success')" style="margin-top:1rem;border-color:rgba(255,255,255,.2);color:#fff">📄 Generate Report Now</button>
-      </div>
-
-      <!-- Live Volunteers -->
-      <div class="sidebar-card reveal">
-        <div class="sidebar-card-header">🚴 Live Volunteers</div>
-        <div class="sidebar-card-body" style="padding:0">
-          <div style="display:flex;flex-direction:column">
-            <div style="padding:.9rem 1.25rem;border-bottom:1px solid rgba(0,0,0,.06);display:flex;align-items:center;justify-content:space-between">
-              <div style="display:flex;align-items:center;gap:.65rem">
-                <div style="width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,var(--green-600),var(--green-400));display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:.85rem">P</div>
-                <div><div style="font-weight:600;font-size:.875rem">Priya Sharma</div><div style="font-size:.75rem;color:var(--text-muted)">5 min away</div></div>
-              </div>
-              <span class="badge badge-blue badge-pulse" data-volunteer-status="delivering">🔵 Delivering</span>
-            </div>
-            <div style="padding:.9rem 1.25rem;border-bottom:1px solid rgba(0,0,0,.06);display:flex;align-items:center;justify-content:space-between">
-              <div style="display:flex;align-items:center;gap:.65rem">
-                <div style="width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,var(--amber-600),var(--amber-400));display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:.85rem">A</div>
-                <div><div style="font-weight:600;font-size:.875rem">Alex Johnson</div><div style="font-size:.75rem;color:var(--text-muted)">En route to pickup</div></div>
-              </div>
-              <span class="badge badge-amber" data-volunteer-status="en_route">🟡 En Route</span>
-            </div>
-            <div style="padding:.9rem 1.25rem;display:flex;align-items:center;justify-content:space-between">
-              <div style="display:flex;align-items:center;gap:.65rem">
-                <div style="width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,var(--blue-600),var(--blue-400));display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:.85rem">R</div>
-                <div><div style="font-weight:600;font-size:.875rem">Ravi Kumar</div><div style="font-size:.75rem;color:var(--text-muted)">2.3km radius</div></div>
-              </div>
-              <span class="badge badge-green" data-volunteer-status="available">🟢 Available</span>
-            </div>
-          </div>
-        </div>
-      </div>
-
-    </div>
-  </div>
-
-  <!-- FORECAST CHART -->
-  <div class="card reveal mb-3">
-    <div class="card-header">
-      <span style="font-weight:700">📈 Feature #3 — 7-Day AI Demand Forecast</span>
-      <span class="badge badge-amber">⚡ Saturday Surge Predicted</span>
-    </div>
-    <div class="card-body">
-      <div id="forecastChart"></div>
-    </div>
-  </div>
-
-  <!-- CATEGORY BREAKDOWN + WEEKLY CHART -->
-  <div style="display:grid;grid-template-columns:1fr 1fr;gap:1.5rem">
-
-    <!-- Category breakdown -->
-    <div class="card reveal">
-      <div class="card-header"><span style="font-weight:700">📦 Food Categories This Month</span></div>
-      <div class="card-body">
-        <div style="display:flex;flex-direction:column;gap:1rem">
-          <div>
-            <div style="display:flex;justify-content:space-between;font-size:.875rem;margin-bottom:.4rem">
-              <span>🍲 Cooked Meals</span><span style="font-weight:700">580 meals (45%)</span>
-            </div>
-            <div class="progress-bar-container" style="height:10px">
-              <div class="progress-bar-fill" style="width:45%"></div>
-            </div>
-          </div>
-          <div>
-            <div style="display:flex;justify-content:space-between;font-size:.875rem;margin-bottom:.4rem">
-              <span>🥖 Bakery & Bread</span><span style="font-weight:700">280 items (22%)</span>
-            </div>
-            <div class="progress-bar-container" style="height:10px">
-              <div class="progress-bar-fill" style="width:22%;background:linear-gradient(90deg,var(--amber-400),var(--amber-500))"></div>
-            </div>
-          </div>
-          <div>
-            <div style="display:flex;justify-content:space-between;font-size:.875rem;margin-bottom:.4rem">
-              <span>🥗 Fresh Produce</span><span style="font-weight:700">256 kg (20%)</span>
-            </div>
-            <div class="progress-bar-container" style="height:10px">
-              <div class="progress-bar-fill" style="width:20%;background:linear-gradient(90deg,var(--blue-500),var(--blue-400))"></div>
-            </div>
-          </div>
-          <div>
-            <div style="display:flex;justify-content:space-between;font-size:.875rem;margin-bottom:.4rem">
-              <span>📦 Packaged / Dry</span><span style="font-weight:700">164 packs (13%)</span>
-            </div>
-            <div class="progress-bar-container" style="height:10px">
-              <div class="progress-bar-fill" style="width:13%;background:linear-gradient(90deg,#6d28d9,#7c3aed)"></div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- Weekly impact bar chart -->
-    <div class="card reveal">
-      <div class="card-header"><span style="font-weight:700">📊 Weekly Meals Received</span></div>
-      <div class="card-body">
-        <canvas id="weeklyChart" style="width:100%;height:180px"></canvas>
-      </div>
-    </div>
-  </div>
-
-  <!-- MONTHLY STATS ROW -->
-  <div class="impact-grid mt-3 reveal" style="grid-template-columns:repeat(4,1fr)">
-    <div class="impact-card" style="background:rgba(26,122,74,.08);border:1px solid rgba(26,122,74,.15)">
-      <span class="impact-icon">🎯</span>
-      <span class="impact-number" style="color:var(--green-700)" data-count="94" data-suffix="%">0</span>
-      <div class="impact-label" style="color:var(--text-secondary)">Fulfillment Rate</div>
-    </div>
-    <div class="impact-card" style="background:rgba(245,158,11,.08);border:1px solid rgba(245,158,11,.15)">
-      <span class="impact-icon">⏱️</span>
-      <span class="impact-number" style="color:var(--amber-600)" data-count="8" data-suffix="m">0</span>
-      <div class="impact-label" style="color:var(--text-secondary)">Avg Match Time</div>
-    </div>
-    <div class="impact-card" style="background:rgba(59,130,246,.08);border:1px solid rgba(59,130,246,.15)">
-      <span class="impact-icon">🤝</span>
-      <span class="impact-number" style="color:var(--blue-600)" data-count="38">0</span>
-      <div class="impact-label" style="color:var(--text-secondary)">Donor Partners</div>
-    </div>
-    <div class="impact-card" style="background:rgba(239,68,68,.08);border:1px solid rgba(239,68,68,.15)">
-      <span class="impact-icon">🚫</span>
-      <span class="impact-number" style="color:var(--red-500)">0</span>
-      <div class="impact-label" style="color:var(--text-secondary)">Expired (this month)</div>
-    </div>
-  </div>
-
-</div>
-
-<footer style="background:var(--dark);color:rgba(249,250,251,.5);padding:2rem;text-align:center;font-size:.875rem;margin-top:2rem">
-  🍱 FoodBridge Ultra · <a href="../index.html" style="color:var(--green-400)">Back to Home</a>
-  <span style="margin:0 1rem">·</span>
-  <span style="font-size:.75rem">Weekly PDF reports auto-generated every Monday 8am · Feature #10</span>
-</footer>
-
-<div id="toast-container"></div>
-<script src="../js/firebase-config.js"></script>
-<script src="../js/main.js"></script>
-<script>
-// Fix expiry countdowns with real future timestamps
-document.addEventListener('DOMContentLoaded', () => {
-  const now = Date.now();
-  const expiryEls = document.querySelectorAll('[data-expiry]');
-  const offsets = [52*60000, 2.5*3600000, 4*3600000, 6*3600000];
-  expiryEls.forEach((el, i) => {
-    if (offsets[i]) el.dataset.expiry = now + offsets[i];
-  });
-});
-</script>
+    </section>
+    <section style="display:grid;grid-template-columns:1fr 1fr;gap:1.5rem">
+      <article class="card reveal">
+        <div class="card-header"><strong>Demand forecast</strong><span class="badge">Requires history and a forecast model</span></div>
+        <div class="card-body"><div id="forecastChart"></div></div>
+      </article>
+      <article class="card reveal">
+        <div class="card-header"><strong>Recent platform activity</strong><span class="badge">Live events</span></div>
+        <div class="card-body"><div id="activityFeed"></div></div>
+      </article>
+    </section>
+    <section class="card reveal" style="margin-top:1.5rem">
+      <div class="card-header"><strong>Weekly delivery history</strong></div>
+      <div class="card-body"><canvas id="weeklyChart" style="width:100%;height:180px"></canvas></div>
+    </section>
+  </main>
+  <footer style="padding:2rem;text-align:center"><a href="../index.html">Back to FoodBridge</a></footer>
+  <div id="toast-container"></div>
+  <script src="../js/firebase-config.js?v=4"></script>
+  <script src="../js/main.js?v=6"></script>
 </body>
 </html>

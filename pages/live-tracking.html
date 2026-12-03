@@ -1,473 +1,256 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-<meta charset="UTF-8"/>
-<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-<title>Live Tracking — FoodBridge Ultra</title>
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🗺️</text></svg>"/>
-<link rel="stylesheet" href="../css/style.css"/>
-<!-- Leaflet real map -->
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Live task tracking | FoodBridge</title><link rel="stylesheet" href="../css/style.css">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
 <style>
-:root {
-  --green-400:#4ade80;--green-500:#22c55e;--green-600:#16a34a;--green-700:#15803d;
-  --amber-400:#fbbf24;--amber-500:#f59e0b;
-  --red-500:#ef4444;--blue-500:#3b82f6;--blue-600:#2563eb;
-  --dark:#0d1117;--dark-card:#161b22;--dark-border:rgba(255,255,255,.08);
-  --text-muted:#6b7280;
-}
-*{box-sizing:border-box;margin:0;padding:0}
-body{font-family:'DM Sans',system-ui,sans-serif;background:#f3f4f6;color:#111}
+main{max-width:1120px;margin:2.5rem auto;padding:0 1.25rem 3rem}.track-card{padding:clamp(1.2rem,3vw,2rem);border:1px solid #e6e9e4;border-radius:22px;box-shadow:0 16px 48px rgba(16,42,25,.07)}.track-head{display:flex;justify-content:space-between;gap:1rem;align-items:flex-start;flex-wrap:wrap;margin-bottom:1.4rem}.track-head h2{font:700 1.65rem var(--font-display);margin:.6rem 0 .15rem}.live-pill{display:inline-flex;align-items:center;gap:.45rem;border-radius:99px;background:#eaf8ef;padding:.45rem .75rem;color:#197245;font-size:.75rem;font-weight:800;letter-spacing:.05em}.live-pill:before{content:"";width:8px;height:8px;background:#23a35e;border-radius:50%;box-shadow:0 0 0 4px #d5f0df}.track-card .task-form{padding:1rem;background:#f7f9f6;border:1px solid #e9ede7;border-radius:14px}.track-grid{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-top:1.2rem}.track-grid>div{padding:1.1rem;border:1px solid #edf0eb;border-radius:14px}.track-grid h2{font-size:.85rem;text-transform:uppercase;letter-spacing:.08em;color:#5d6a60;margin-bottom:.45rem}.track-status{padding:1rem 1.1rem;background:#edf8f1;border:1px solid #d8eddf;border-radius:12px;color:var(--green-800);margin-top:1rem}#map{height:420px;border-radius:16px;background:#eef2ed;margin-top:1rem;border:1px solid #e6eae5;overflow:hidden}.muted{color:var(--text-muted)}.controls{display:flex;gap:.65rem;flex-wrap:wrap;margin-top:1rem;padding-top:1rem;border-top:1px solid #edf0eb}.controls button:disabled{opacity:.48;cursor:not-allowed;box-shadow:none;filter:saturate(.55)}.task-form{display:flex;gap:.65rem;align-items:end;flex-wrap:wrap}.task-form input{min-width:260px}.field{display:flex;flex-direction:column;gap:.4rem;flex:1}.error{color:#a12727}.track-note{font-size:.85rem;color:#6e776f;margin-top:.85rem}.route-legend{display:flex;gap:1.2rem;flex-wrap:wrap;color:#657067;font-size:.8rem;margin-top:.7rem}.route-legend span:before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;background:#17814b;margin-right:.4rem}.route-legend span:last-child:before{background:#397ee8}@media(max-width:700px){.track-grid{grid-template-columns:1fr}#map{height:320px}}
+</style><style>
+.places{display:grid;grid-template-columns:1fr 1fr;gap:.75rem;margin-top:1rem}.place{border:1px solid #e5ebe5;border-radius:12px;padding:.85rem 1rem;background:#fbfcfa}.place strong{display:flex;align-items:center;gap:.55rem}.place p{margin:.35rem 0 0;color:#68746a}.map-pin{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border:3px solid white;border-radius:50%;font-weight:900;color:white;box-shadow:0 2px 8px #25352e66}.map-pin.pickup{background:#bd5a12}.map-pin.destination{background:#1769aa}.map-pin.volunteer{background:#6a3db5}.route-legend .pickup:before{background:#bd5a12}.route-legend .destination:before{background:#1769aa}.route-legend .volunteer:before{background:#6a3db5}.route-summary{display:flex;gap:1rem;flex-wrap:wrap;margin-top:.8rem}.route-summary span{background:#edf8f1;border-radius:9px;padding:.55rem .75rem;font-weight:700;color:#155d37}.directions{margin:.7rem 0 0;padding-left:1.5rem}.directions li{padding:.35rem 0}.directions small{display:block;color:#68746a}.directions-panel{margin-top:.8rem}.directions-panel summary{cursor:pointer;font-weight:700}.map-note{margin:.6rem 0 0;color:#657067;font-size:.85rem}.map-panel{margin-top:1.25rem;padding:1rem;border:1px solid #e3eae4;border-radius:20px;background:linear-gradient(180deg,#fbfdfb,#f5f8f5)}.map-panel-head{display:flex;justify-content:space-between;align-items:center;gap:1rem;padding:.2rem .25rem .8rem}.map-panel-head h2{margin:0;color:#243b2c;font-size:1.05rem}.map-panel-head p{margin:.25rem 0 0;color:#728077;font-size:.83rem}.map-live-label{display:inline-flex;align-items:center;gap:.45rem;padding:.4rem .65rem;border:1px solid #dcebe0;border-radius:99px;background:#fff;color:#52715d;font-size:.72rem;font-weight:700;white-space:nowrap}.map-live-label span{width:7px;height:7px;border-radius:50%;background:#8b9a8e}.map-panel:has(.leaflet-marker-icon) .map-live-label span{background:#20a35a;box-shadow:0 0 0 3px #dff3e5}#map{height:clamp(300px,48vw,500px);margin-top:0;border:1px solid #dfe7df;border-radius:15px;background:#edf2ed;box-shadow:inset 0 1px 5px #183e2710}.map-placeholder{display:grid;place-items:center;height:100%;padding:1.5rem;color:#69796e;text-align:center}.route-legend{gap:.6rem;margin-top:.8rem}.route-legend span{display:inline-flex;align-items:center;gap:.4rem;padding:.4rem .65rem;border:1px solid #e4ebe5;border-radius:99px;background:#fff}.route-legend span:before{margin:0}.route-legend b{font-weight:650}.places{margin-top:1rem}.place{min-width:0}.place p{line-height:1.5;overflow-wrap:anywhere}.distance-note{margin:.6rem 0 0;padding:.7rem .8rem;border-radius:10px;background:#f3f7f3;color:#385943;font-size:.86rem;line-height:1.45}.route-summary span{border:1px solid #dcefe2}.map-pin{border:3px solid #fff;box-shadow:0 3px 12px #172c2380;font-size:.85rem}.leaflet-container{font:inherit}.leaflet-popup-content-wrapper{border-radius:12px}.leaflet-popup-content{line-height:1.5}@media(max-width:700px){.places{grid-template-columns:1fr}.map-panel{padding:.7rem;border-radius:16px}.map-panel-head{align-items:flex-start;flex-direction:column}.map-live-label{font-size:.68rem}#map{height:330px}}
+</style>  <script src="../js/api-guard.js?v=4"></script>
+<style>
+.workflow-guide{margin:0 0 1.25rem;padding:1.1rem 1.2rem;border:1px solid #dcebe0;border-radius:16px;background:linear-gradient(135deg,#f4faf5,#fff)}.workflow-guide h2{margin:0 0 .8rem;color:#264a32;font-size:1.05rem}.workflow-guide ol{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.65rem;margin:0;padding:0;list-style:none;counter-reset:flow}.workflow-guide li{counter-increment:flow;display:flex;flex-direction:column;gap:.35rem;min-width:0;padding:.75rem;border:1px solid #e4ede5;border-radius:12px;background:#fff}.workflow-guide li:before{content:counter(flow);display:grid;place-items:center;width:25px;height:25px;border-radius:8px;background:#e8f6ec;color:#227548;font-size:.75rem;font-weight:800}.workflow-guide li strong{color:#263b2b;font-size:.83rem}.workflow-guide li span{color:#68756b;font-size:.77rem;line-height:1.45}.workflow-guide>p{margin:.75rem 0 0;color:#758178;font-size:.78rem;line-height:1.45}@media(max-width:850px){.workflow-guide ol{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:520px){.workflow-guide{padding:.9rem}.workflow-guide ol{grid-template-columns:1fr}.workflow-guide li{display:grid;grid-template-columns:25px 1fr;column-gap:.6rem}.workflow-guide li:before{grid-row:span 2}.workflow-guide li strong{align-self:end}}
 
-/* ─── NAVBAR ─── */
-.navbar{position:fixed;top:0;left:0;right:0;z-index:1000;background:rgba(13,17,23,.97);backdrop-filter:blur(16px);padding:.9rem 2rem;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--dark-border)}
-.nav-brand{display:flex;align-items:center;gap:.6rem;text-decoration:none;color:#fff;font-weight:800;font-size:1.1rem}
-.brand-icon{font-size:1.3rem}
-.nav-links{display:flex;list-style:none;gap:1.5rem}
-.nav-links a{color:rgba(255,255,255,.7);text-decoration:none;font-size:.875rem;transition:color .2s}
-.nav-links a:hover,.nav-links a.active{color:#fff}
-
-/* ─── PAGE LAYOUT ─── */
-.page-wrap{padding-top:64px;display:grid;grid-template-columns:380px 1fr;height:100vh;overflow:hidden}
-
-/* ─── LEFT PANEL ─── */
-.left-panel{background:#fff;border-right:1px solid #e5e7eb;display:flex;flex-direction:column;overflow:hidden}
-.left-header{padding:1.25rem 1.5rem;border-bottom:1px solid #e5e7eb;background:linear-gradient(135deg,#0d1117,#0a2a1a)}
-.left-header h2{color:#fff;font-size:1.1rem;font-weight:800;margin-bottom:.25rem}
-.left-header p{color:rgba(255,255,255,.55);font-size:.78rem}
-
-/* Status badge */
-.status-row{display:flex;align-items:center;gap:.5rem;padding:.85rem 1.5rem;border-bottom:1px solid #f3f4f6;font-size:.82rem}
-.dot-live{width:9px;height:9px;border-radius:50%;background:var(--green-500);animation:pulse-dot 1.5s ease-in-out infinite;flex-shrink:0}
-@keyframes pulse-dot{0%,100%{box-shadow:0 0 0 0 rgba(34,197,94,.6)}50%{box-shadow:0 0 0 6px rgba(34,197,94,0)}}
-
-/* Progress stepper */
-.progress-stepper{padding:1.25rem 1.5rem;border-bottom:1px solid #e5e7eb}
-.step{display:flex;gap:.9rem;margin-bottom:.75rem;align-items:flex-start}
-.step:last-child{margin-bottom:0}
-.step-icon{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.95rem;flex-shrink:0;position:relative}
-.step-line{position:absolute;left:50%;top:34px;transform:translateX(-50%);width:2px;height:22px;background:#e5e7eb}
-.step-icon.done{background:var(--green-500)}
-.step-icon.active{background:var(--amber-500);animation:step-pulse .9s ease-in-out infinite}
-.step-icon.pending{background:#e5e7eb}
-@keyframes step-pulse{0%,100%{box-shadow:0 0 0 0 rgba(245,158,11,.5)}50%{box-shadow:0 0 0 8px rgba(245,158,11,0)}}
-.step-text{padding-top:.4rem}
-.step-title{font-weight:700;font-size:.875rem;margin-bottom:.15rem}
-.step-sub{font-size:.75rem;color:var(--text-muted);line-height:1.5}
-
-/* ETA card */
-.eta-card{margin:1rem 1.5rem;background:linear-gradient(135deg,#0a3d1f,#1a7a4a);border-radius:14px;padding:1.1rem 1.25rem;color:#fff}
-.eta-card-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:.75rem}
-.eta-big{font-size:2.2rem;font-weight:900;line-height:1}
-.eta-unit{font-size:.8rem;opacity:.6;margin-top:.2rem}
-.eta-label{font-size:.7rem;opacity:.6;text-transform:uppercase;letter-spacing:.07em}
-.eta-progress-bar{height:6px;background:rgba(255,255,255,.2);border-radius:3px;overflow:hidden;margin-top:.75rem}
-.eta-progress-fill{height:100%;background:#fff;border-radius:3px;transition:width .5s ease}
-
-/* Food info card */
-.food-card{margin:0 1.5rem 1rem;border:1px solid #e5e7eb;border-radius:14px;overflow:hidden}
-.food-card-header{background:#f9fafb;padding:.75rem 1rem;font-weight:700;font-size:.85rem;border-bottom:1px solid #e5e7eb;display:flex;align-items:center;gap:.5rem}
-.food-card-body{padding:1rem}
-.food-row{display:flex;justify-content:space-between;align-items:center;padding:.35rem 0;border-bottom:1px solid #f3f4f6;font-size:.82rem}
-.food-row:last-child{border-bottom:none}
-.food-row-label{color:var(--text-muted)}
-.food-row-value{font-weight:700}
-
-/* Volunteer card */
-.volunteer-card{margin:0 1.5rem 1rem;border:1px solid #e5e7eb;border-radius:14px;padding:1rem;display:flex;align-items:center;gap:1rem}
-.vol-avatar{width:48px;height:48px;border-radius:50%;background:linear-gradient(135deg,var(--green-600),var(--green-400));display:flex;align-items:center;justify-content:center;font-size:1.5rem;flex-shrink:0}
-.vol-name{font-weight:700;font-size:.95rem}
-.vol-meta{font-size:.75rem;color:var(--text-muted);margin-top:.1rem}
-.vol-rating{display:flex;align-items:center;gap:.35rem;margin-top:.3rem;font-size:.78rem;font-weight:700;color:var(--amber-500)}
-
-/* Action btns */
-.action-btns{padding:1rem 1.5rem;border-top:1px solid #e5e7eb;display:flex;gap:.75rem;margin-top:auto}
-.btn-call{flex:1;background:var(--green-600);color:#fff;border:none;border-radius:99px;padding:.75rem;font-weight:700;font-size:.875rem;cursor:pointer;transition:all .2s}
-.btn-call:hover{background:var(--green-700);transform:translateY(-1px)}
-.btn-track{flex:1;background:#111;color:#fff;border:none;border-radius:99px;padding:.75rem;font-weight:700;font-size:.875rem;cursor:pointer;transition:all .2s}
-.btn-track:hover{background:#333;transform:translateY(-1px)}
-
-/* ─── MAP ─── */
-#map{flex:1;z-index:1}
-
-/* Custom Leaflet popups */
-.leaflet-popup-content-wrapper{border-radius:12px!important;box-shadow:0 8px 30px rgba(0,0,0,.15)!important;border:none!important}
-.leaflet-popup-content{margin:0!important;padding:0!important}
-.popup-inner{padding:.85rem 1rem;font-family:'DM Sans',sans-serif;min-width:180px}
-.popup-title{font-weight:800;font-size:.92rem;margin-bottom:.25rem}
-.popup-sub{font-size:.75rem;color:#6b7280}
-
-/* Mobile overlay */
-@media(max-width:768px){
-  .page-wrap{grid-template-columns:1fr;grid-template-rows:auto 1fr}
-  .left-panel{max-height:48vh;overflow-y:auto}
-  #map{min-height:52vh}
-}
-
-/* Toast */
-#toast{position:fixed;bottom:2rem;right:2rem;background:#111;color:#fff;padding:.85rem 1.4rem;border-radius:12px;font-size:.875rem;font-weight:600;display:none;z-index:9999;box-shadow:0 8px 30px rgba(0,0,0,.25);animation:toastIn .3s ease}
-@keyframes toastIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+.track-card, .map-panel, .track-grid>div, .place{min-width:0;max-width:100%}main{width:min(calc(100% - 2rem),1120px);margin:2.5rem auto 0;padding:0 0 3rem}.track-grid,.places{grid-template-columns:repeat(2,minmax(0,1fr))}.place strong{min-width:0;flex-wrap:wrap;line-height:1.25}.place .map-pin{position:static;flex:0 0 30px;cursor:default;transition:none}.place .map-pin:hover{transform:none;z-index:auto}.controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));align-items:stretch}.controls .btn{width:100%;min-width:0;justify-content:center}@media(max-width:700px){main{width:calc(100% - 1.25rem);margin:1.25rem auto 0;padding-bottom:2rem}.track-grid,.places{grid-template-columns:1fr}}
 </style>
 </head>
-<body>
-
-<!-- NAVBAR -->
-<nav class="navbar">
-  <a href="../index.html" class="nav-brand"><div class="brand-icon">🍱</div>FoodBridge<span style="color:var(--amber-500)">Ultra</span></a>
-  <ul class="nav-links">
-    <li><a href="../index.html">Home</a></li>
-    <li><a href="donor.html">Donate Food</a></li>
-    <li><a href="volunteer.html">Volunteer</a></li>
-    <li><a href="dashboard.html">Dashboard</a></li>
-    <li><a href="live-tracking.html" class="active">🗺️ Live Track</a></li>
-  </ul>
-</nav>
-
-<div class="page-wrap">
-
-  <!-- LEFT PANEL -->
-  <div class="left-panel">
-    <div class="left-header">
-      <h2>🗺️ Real-Time Delivery Tracking</h2>
-      <p>Swiggy-style live map · updates every 2 seconds</p>
-    </div>
-
-    <!-- Live status -->
-    <div class="status-row">
-      <div class="dot-live"></div>
-      <span style="font-weight:700;color:var(--green-600)">Volunteer On The Way</span>
-      <span style="margin-left:auto;font-size:.75rem;color:var(--text-muted)" id="lastUpdate">Just now</span>
-    </div>
-
-    <!-- ETA card -->
-    <div class="eta-card">
-      <div class="eta-card-top">
-        <div>
-          <div class="eta-label">Estimated Arrival</div>
-          <div class="eta-big" id="etaMinutes">12</div>
-          <div class="eta-unit">minutes away</div>
-        </div>
-        <div style="text-align:right">
-          <div class="eta-label">Distance Left</div>
-          <div style="font-size:1.5rem;font-weight:900" id="etaDistance">3.2 km</div>
-          <div class="eta-unit">to NGO</div>
-        </div>
-      </div>
-      <div style="font-size:.75rem;opacity:.7;margin-bottom:.4rem" id="etaArrival">Arrives at ~4:35 PM</div>
-      <div class="eta-progress-bar"><div class="eta-progress-fill" id="progressFill" style="width:25%"></div></div>
-    </div>
-
-    <!-- Progress Steps -->
-    <div class="progress-stepper">
-      <div class="step">
-        <div class="step-icon done" id="step1icon">✅<div class="step-line"></div></div>
-        <div class="step-text">
-          <div class="step-title" id="step1title">Donation Posted</div>
-          <div class="step-sub" id="step1sub">Spice Garden, Banjara Hills · 4:10 PM</div>
-        </div>
-      </div>
-      <div class="step">
-        <div class="step-icon done" id="step2icon">✅<div class="step-line"></div></div>
-        <div class="step-text">
-          <div class="step-title" id="step2title">Volunteer Assigned</div>
-          <div class="step-sub" id="step2sub">Alex Johnson accepted · 4:13 PM</div>
-        </div>
-      </div>
-      <div class="step">
-        <div class="step-icon active" id="step3icon">🚴<div class="step-line"></div></div>
-        <div class="step-text">
-          <div class="step-title" id="step3title">Food Picked Up — En Route</div>
-          <div class="step-sub" id="step3sub">Volunteer is heading to NGO now</div>
-        </div>
-      </div>
-      <div class="step">
-        <div class="step-icon pending" id="step4icon">🏥</div>
-        <div class="step-text">
-          <div class="step-title" id="step4title">Delivered to NGO</div>
-          <div class="step-sub" id="step4sub">Hope Kitchen, Jubilee Hills · Pending</div>
-        </div>
-      </div>
-    </div>
-
-    <!-- Food Info -->
-    <div class="food-card">
-      <div class="food-card-header">🍛 Donation Details</div>
-      <div class="food-card-body">
-        <div class="food-row"><span class="food-row-label">Food Item</span><span class="food-row-value">Biryani + Curry</span></div>
-        <div class="food-row"><span class="food-row-label">Quantity</span><span class="food-row-value">50 portions</span></div>
-        <div class="food-row"><span class="food-row-label">Calories (est.)</span><span class="food-row-value">~42,000 kcal total</span></div>
-        <div class="food-row"><span class="food-row-label">Expiry</span><span class="food-row-value" style="color:var(--red-500)">⏰ 2h left</span></div>
-        <div class="food-row"><span class="food-row-label">AI Freshness</span><span class="food-row-value" style="color:var(--green-600)">🟢 Good</span></div>
-        <div class="food-row"><span class="food-row-label">NGO Receiving</span><span class="food-row-value">Hope Kitchen</span></div>
-      </div>
-    </div>
-
-    <!-- Volunteer info -->
-    <div class="volunteer-card">
-      <div class="vol-avatar">🚴</div>
-      <div>
-        <div class="vol-name">Alex Johnson</div>
-        <div class="vol-meta">34 deliveries · Hyderabad</div>
-        <div class="vol-rating">⭐ 4.9 · <span style="color:#111;font-weight:400">Carbon Hero</span> 🌱</div>
-      </div>
-      <button class="btn-call" style="margin-left:auto;padding:.5rem 1rem;font-size:.78rem" onclick="toast('📞 Calling Alex Johnson...')">📞 Call</button>
-    </div>
-
-    <!-- Action buttons -->
-    <div class="action-btns">
-      <button class="btn-call" onclick="centerOnVolunteer()">📍 Center Map</button>
-      <button class="btn-track" onclick="toast('🔔 You will be notified on delivery!')">🔔 Notify Me</button>
-    </div>
-  </div>
-
-  <!-- MAP -->
-  <div id="map"></div>
-</div>
-
-<div id="toast"></div>
-
+<body data-allowed-roles="ngo,volunteer"><script src="../js/role-portal.js?v=2"></script>
+<nav class="navbar" id="navbar"><a href="../index.html" class="nav-brand"><span class="brand-icon" aria-hidden="true">🍱</span><span class="brand-wordmark">FoodBridge</span></a><ul class="nav-links" id="roleNav"><li><a href="volunteer.html">My pickups</a></li></ul><div class="nav-cta"><span id="roleIdentity" class="role-identity"></span><button type="button" id="roleSignOut" class="btn-nav btn-nav-outline">Sign out</button></div></nav><p id="portalNotice" class="role-notice" role="status" hidden></p>
+<header class="page-header"><div class="page-header-content"><div class="page-header-eyebrow">Task status</div><h1 class="page-header-title">Live location sharing</h1><p class="page-header-sub">Track an active pickup task using location shared by its assigned volunteer.</p></div></header>
+<main><section class="card track-card"><div class="track-head"><div><span class="live-pill">DELIVERY CONTROL</span><h2>Follow the handoff</h2><p class="muted">A live view of the active pickup, the volunteer, and the receiving organization.</p></div><a class="btn btn-outline" href="portals.html">Your portal</a></div>
+<section class="workflow-guide" aria-labelledby="workflowTitle"><h2 id="workflowTitle">How route and live location work</h2><ol><li><strong>Organization</strong><span>Sign in to Food requests and save GPS at the receiving entrance.</span></li><li><strong>Donor</strong><span>Save a pickup GPS pin when posting the donation.</span></li><li><strong>Volunteer</strong><span>Accept the matched pickup, then open Live map from the active task.</span></li><li><strong>Track</strong><span>Load the route for road distance and ETA. GPS sharing is optional; when shared, the map shows V and a direct distance to the organization.</span></li></ol><p>Both saved GPS pins are required for routing. If a pin is missing, the page explains who needs to save it.</p></section>
+<form class="task-form" id="taskForm"><label class="field">Task ID<input class="form-input" id="taskId" name="taskId" autocomplete="off" placeholder="Enter the task ID" required></label><button class="btn btn-primary" type="submit">Load task</button></form>
+<p id="pageStatus" class="track-status" role="status">Enter a task ID to load its saved status.</p>
+<div class="track-grid"><div><h2>Delivery task</h2><p id="taskInfo" class="muted">Load an active task to see its donation and assigned people.</p><p id="routeStatus" class="muted" role="status">The map will show pickup and organization GPS when the task is loaded.</p></div><div><h2>Volunteer location</h2><p id="locationInfo" class="muted">Waiting for the assigned volunteer to share GPS.</p><p id="volunteerDistance" class="distance-note">Distance to organization appears after GPS sharing starts.</p></div></div>
+<section class="map-panel" aria-label="Delivery map"><div class="map-panel-head"><div><h2>Pickup to organization</h2><p>Saved stops and the volunteer’s latest shared position</p></div><span class="map-live-label"><span></span> Updates while open</span></div><div id="map" aria-label="OpenStreetMap showing pickup, organization destination, and volunteer location"><div class="map-placeholder">Load an active task to display its saved locations.</div></div><div class="route-legend"><span class="pickup">P <b>Pickup</b></span><span class="destination">D <b>Organization</b></span><span class="volunteer">V <b>Volunteer GPS</b></span></div><p class="track-note">Map data © OpenStreetMap contributors. Road routing is provided by OpenRouteService when configured.</p></section>
+<div class="places" aria-label="Saved pickup and organization locations"><div class="place"><strong><span class="map-pin pickup">P</span> Food pickup</strong><p id="pickupDetails">Pickup location will appear after task load.</p></div><div class="place"><strong><span class="map-pin destination">D</span> Organization destination</strong><p id="destinationDetails">Organization GPS will appear after task load.</p></div></div><div id="routeSummary" class="route-summary" aria-live="polite"></div><details class="directions-panel" id="directionsPanel" hidden><summary>Step-by-step driving directions</summary><ol id="directionsList" class="directions"></ol></details><p class="map-note" id="mapNote">This is an estimated path between saved coordinates. Confirm both addresses before departure; route time does not include live traffic.</p>
+<div class="controls"><button type="button" class="btn btn-outline" id="previewDemo">Preview demo route</button><button type="button" class="btn btn-primary" id="loadRoute" disabled>Load delivery route</button><button type="button" class="btn btn-primary" id="startSharing" disabled>Share my location</button><button type="button" class="btn btn-outline" id="stopSharing" disabled>Stop sharing</button><button type="button" class="btn btn-outline" id="refreshLocation" disabled>Refresh location</button></div><p class="track-note" id="controlHelp" role="status">These controls unlock after you load an active task. From Volunteer, open your active pickup and choose “Open live map” to fill the task ID automatically.</p>
+<p class="muted">Task details are visible only to the assigned volunteer and receiving organization. Location sharing starts only after the volunteer chooses it and is cleared when sharing stops or the task ends.</p><p class="track-note">Route time is an OpenRouteService estimate and may differ from actual travel time.</p>
+</section></main><div id="toast-container"></div>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
 <script>
-// ═══════════════════════════════════════════════════════
-// FOODBRIDGE ULTRA — Real-Time Live Tracking Map
-// Uses: Leaflet.js + OpenStreetMap (no API key needed!)
-// Simulates: Donor → Volunteer pickup → NGO delivery
-// ═══════════════════════════════════════════════════════
-
-// ── Hyderabad locations (real coordinates) ──
-const DONOR_LOC    = [17.4154, 78.4483]; // Banjara Hills, Hyderabad
-const NGO_LOC      = [17.4326, 78.4071]; // Jubilee Hills, Hyderabad
-const VOLUNTEER_START = [17.4154, 78.4483]; // Starts at donor
-
-// ── Init Map ──
-const map = L.map('map', {
-  center: [17.4240, 78.4277],
-  zoom: 14,
-  zoomControl: true,
-});
-
-// OpenStreetMap tiles — no API key needed!
-L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-  attribution: '© <a href="https://openstreetmap.org">OpenStreetMap</a> contributors',
-  maxZoom: 19,
-}).addTo(map);
-
-// ── Custom marker icons ──
-function makeIcon(emoji, color) {
-  return L.divIcon({
-    html: `<div style="
-      background:${color};
-      border:3px solid #fff;
-      border-radius:50% 50% 50% 0;
-      transform:rotate(-45deg);
-      width:38px;height:38px;
-      display:flex;align-items:center;justify-content:center;
-      box-shadow:0 4px 15px rgba(0,0,0,.3);
-      font-size:1.1rem;
-    "><span style="transform:rotate(45deg)">${emoji}</span></div>`,
-    iconSize: [38, 38],
-    iconAnchor: [19, 38],
-    popupAnchor: [0, -40],
-    className: '',
-  });
-}
-
-function makeVolunteerIcon() {
-  return L.divIcon({
-    html: `<div style="
-      background:linear-gradient(135deg,#f59e0b,#fbbf24);
-      border:3px solid #fff;
-      border-radius:50%;
-      width:46px;height:46px;
-      display:flex;align-items:center;justify-content:center;
-      box-shadow:0 0 0 6px rgba(245,158,11,.25),0 4px 20px rgba(0,0,0,.3);
-      font-size:1.3rem;
-      animation:none;
-    ">🚴</div>`,
-    iconSize: [46, 46],
-    iconAnchor: [23, 23],
-    popupAnchor: [0, -30],
-    className: '',
-  });
-}
-
-// ── Place markers ──
-const donorMarker = L.marker(DONOR_LOC, { icon: makeIcon('🍛', '#16a34a') }).addTo(map);
-donorMarker.bindPopup(`
-  <div class="popup-inner">
-    <div class="popup-title">📍 Donor Location</div>
-    <div class="popup-sub" style="margin-bottom:.5rem">Spice Garden Restaurant<br>Banjara Hills, Hyderabad</div>
-    <div style="font-size:.78rem;font-weight:700;color:#16a34a">🍛 50 portions of Biryani + Curry</div>
-  </div>
-`);
-
-const ngoMarker = L.marker(NGO_LOC, { icon: makeIcon('🏥', '#2563eb') }).addTo(map);
-ngoMarker.bindPopup(`
-  <div class="popup-inner">
-    <div class="popup-title">🏥 NGO Destination</div>
-    <div class="popup-sub" style="margin-bottom:.5rem">Hope Kitchen<br>Jubilee Hills, Hyderabad</div>
-    <div style="font-size:.78rem;font-weight:700;color:#2563eb">Serving 200+ people daily</div>
-  </div>
-`);
-
-const volunteerMarker = L.marker([...VOLUNTEER_START], { icon: makeVolunteerIcon(), zIndexOffset: 1000 }).addTo(map);
-volunteerMarker.bindPopup(`
-  <div class="popup-inner">
-    <div class="popup-title">🚴 Alex Johnson</div>
-    <div class="popup-sub">⭐ 4.9 · 34 deliveries</div>
-    <div style="margin-top:.4rem;font-size:.78rem;font-weight:700;color:#f59e0b">🟡 En route to NGO</div>
-  </div>
-`);
-
-// ── Draw route line ──
-const routeLine = L.polyline([DONOR_LOC, NGO_LOC], {
-  color: '#16a34a',
-  weight: 5,
-  opacity: 0.7,
-  dashArray: '10, 8',
-}).addTo(map);
-
-// Animated progress line (shows how far volunteer has gone)
-let progressLine = L.polyline([DONOR_LOC, DONOR_LOC], {
-  color: '#f59e0b',
-  weight: 6,
-  opacity: 0.9,
-}).addTo(map);
-
-// Circles for donor and NGO
-L.circle(DONOR_LOC, { color:'#16a34a', fillColor:'#16a34a', fillOpacity:.12, radius:120, weight:2 }).addTo(map);
-L.circle(NGO_LOC,   { color:'#2563eb', fillColor:'#2563eb', fillOpacity:.12, radius:120, weight:2 }).addTo(map);
-
-// ── Fit map to route ──
-map.fitBounds(L.latLngBounds([DONOR_LOC, NGO_LOC]).pad(0.25));
-
-// ── Volunteer movement simulation ──
-let progress = 0; // 0 = at donor, 1 = at NGO
-let direction = 1;
-let deliveredShown = false;
-
-// Interpolate between two lat/lng points
-function lerpLatLng(a, b, t) {
-  return [a[0] + (b[0]-a[0])*t, a[1] + (b[1]-a[1])*t];
-}
-
-// Total distance in km (rough)
-function distKm(a, b) {
-  const R = 6371;
-  const dLat = (b[0]-a[0]) * Math.PI/180;
-  const dLon = (b[1]-a[1]) * Math.PI/180;
-  const sinLat = Math.sin(dLat/2);
-  const sinLon = Math.sin(dLon/2);
-  const c = 2*Math.asin(Math.sqrt(sinLat*sinLat + Math.cos(a[0]*Math.PI/180)*Math.cos(b[0]*Math.PI/180)*sinLon*sinLon));
-  return R*c;
-}
-
-const totalDist = distKm(DONOR_LOC, NGO_LOC);
-
-function updateTracking() {
-  if (progress >= 1) {
-    if (!deliveredShown) {
-      deliveredShown = true;
-      showDelivered();
+(() => {
+  const api = location.origin;
+  const params = new URLSearchParams(location.search);
+  const idInput = document.getElementById('taskId');
+  const statusEl = document.getElementById('pageStatus');
+  const taskInfo = document.getElementById('taskInfo');
+  const locationInfo = document.getElementById('locationInfo');
+  const routeStatus = document.getElementById('routeStatus');
+  const routeSummary = document.getElementById('routeSummary');
+  const directionsPanel = document.getElementById('directionsPanel');
+  const directionsList = document.getElementById('directionsList');
+  const start = document.getElementById('startSharing');
+  const routeButton = document.getElementById('loadRoute');
+  const stop = document.getElementById('stopSharing');
+  const refresh = document.getElementById('refreshLocation');
+  const previewDemo = document.getElementById('previewDemo');
+  let taskId = '';
+  let watchId = null;
+  let sharingLocation = false;
+  let pollId = null;
+  let map = null;
+  let marker = null;
+  let routeLayer = null;
+  let endpointMarkers = [];
+  let lastLatLng = null;
+  let taskDestination = null;
+  const token = () => { try { return sessionStorage.getItem('fbIdToken') || ''; } catch (_) { return ''; } };
+  const authHeaders = () => token() ? { Authorization: `Bearer ${token()}` } : {};
+  const defaultCenter = [20.5937, 78.9629];
+  const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  function showStatus(text, isError=false) { statusEl.textContent = text; statusEl.classList.toggle('error',isError); }
+  function ensureMap(center) {
+    if (!window.L) return null;
+    if (!map) {
+      document.getElementById('map').replaceChildren();
+      map=L.map('map',{scrollWheelZoom:false}).setView(center || defaultCenter, center ? 14 : 5);
+      const tiles=L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>'}).addTo(map);
+      tiles.on('tileerror',()=>{ document.getElementById('map').setAttribute('aria-label','Map tiles are unavailable; route details remain listed below.'); });
     }
-    return;
+    return map;
   }
-
-  progress += 0.004; // speed — adjust for demo
-  if (progress > 1) progress = 1;
-
-  // Add slight realistic wiggle to path
-  const wiggle = [
-    (Math.random() - 0.5) * 0.0004,
-    (Math.random() - 0.5) * 0.0004,
-  ];
-  const pos = lerpLatLng(DONOR_LOC, NGO_LOC, progress);
-  const posW = [pos[0] + wiggle[0], pos[1] + wiggle[1]];
-
-  volunteerMarker.setLatLng(posW);
-  progressLine.setLatLngs([DONOR_LOC, posW]);
-
-  // Update ETA/distance display
-  const distLeft = distKm(posW, NGO_LOC);
-  const etaMin   = Math.max(1, Math.round(distLeft / 0.25)); // ~15 km/h
-  const fillPct  = Math.round(progress * 100);
-
-  document.getElementById('etaMinutes').textContent  = etaMin;
-  document.getElementById('etaDistance').textContent = distLeft.toFixed(1) + ' km';
-  document.getElementById('progressFill').style.width = fillPct + '%';
-
-  // ETA arrival time
-  const arr = new Date(Date.now() + etaMin * 60000);
-  document.getElementById('etaArrival').textContent = 'Arrives at ~' + arr.toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'});
-
-  // Last update ticker
-  document.getElementById('lastUpdate').textContent = 'Just now';
-
-  // Step transitions
-  if (progress > 0.15 && progress < 0.5) {
-    document.getElementById('step3icon').textContent = '🚴';
-    document.getElementById('step3title').textContent = 'En Route — Passing Madhura Nagar';
+  function clearTaskMap() {
+    if (map) {
+      if (routeLayer) map.removeLayer(routeLayer);
+      endpointMarkers.forEach(item=>map.removeLayer(item));
+      if (marker) map.removeLayer(marker);
+    }
+    routeLayer=null; endpointMarkers=[]; marker=null; lastLatLng=null; taskDestination=null;
+    locationInfo.textContent='Waiting for the assigned volunteer to share GPS.';
+    document.getElementById('volunteerDistance').textContent='Distance to organization appears after GPS sharing starts.';
+    routeSummary.replaceChildren(); directionsPanel.hidden=true; directionsList.replaceChildren();
+    document.getElementById('mapNote').textContent='This is an estimated path between saved coordinates. Confirm both addresses before departure; route time does not include live traffic.';
+    document.getElementById('pickupDetails').textContent='Pickup location will appear after task load.';
+    document.getElementById('destinationDetails').textContent='Organization GPS will appear after task load.';
   }
-  if (progress > 0.5) {
-    document.getElementById('step3icon').textContent = '🚴';
-    document.getElementById('step3title').textContent = 'Almost There — Entering Jubilee Hills';
+  function icon(letter, kind) { return L.divIcon({className:'',html:`<span class="map-pin ${kind}">${letter}</span>`,iconSize:[36,36],iconAnchor:[18,18]}); }
+  function isValidPoint(point) { return !!point && point.lat !== null && point.lat !== undefined && point.lat !== '' && point.lng !== null && point.lng !== undefined && point.lng !== '' && Number.isFinite(Number(point.lat)) && Number.isFinite(Number(point.lng)) && Math.abs(Number(point.lat)) <= 90 && Math.abs(Number(point.lng)) <= 180; }
+  function setPlaceText(id, place, label) {
+    const parts=[place?.label,place?.address].filter(Boolean);
+    const hasCoordinates=isValidPoint(place);
+    if(hasCoordinates) parts.push(`GPS ${Number(place.lat).toFixed(5)}, ${Number(place.lng).toFixed(5)}`);
+    document.getElementById(id).textContent=parts.join(' · ') || (hasCoordinates?'GPS coordinates saved':`${label} GPS is not saved yet.`);
   }
-}
-
-function showDelivered() {
-  // Snap volunteer to NGO
-  volunteerMarker.setLatLng(NGO_LOC);
-  progressLine.setLatLngs([DONOR_LOC, NGO_LOC]);
-
-  // Update steps
-  document.getElementById('step3icon').innerHTML = '✅';
-  document.getElementById('step3icon').className = 'step-icon done';
-  document.getElementById('step4icon').innerHTML = '✅';
-  document.getElementById('step4icon').className = 'step-icon done';
-  document.getElementById('step4sub').textContent = 'Hope Kitchen, Jubilee Hills · ' + new Date().toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'}) + ' ✅';
-
-  document.getElementById('etaMinutes').textContent = '0';
-  document.getElementById('etaDistance').textContent = '0.0 km';
-  document.getElementById('progressFill').style.width = '100%';
-  document.getElementById('etaArrival').textContent = '✅ Delivered successfully!';
-
-  // Popup on NGO
-  ngoMarker.openPopup();
-
-  toast('🎉 Food Delivered! 50 portions reached Hope Kitchen successfully!', 6000);
-
-  // Bounce animation on NGO marker
-  map.panTo(NGO_LOC, { animate: true, duration: 1 });
-}
-
-// ── Run tracking loop every 1.8 seconds ──
-setInterval(updateTracking, 1800);
-
-// Open popups on click
-donorMarker.on('click', () => donorMarker.openPopup());
-ngoMarker.on('click', () => ngoMarker.openPopup());
-volunteerMarker.on('click', () => volunteerMarker.openPopup());
-
-// Center on volunteer
-function centerOnVolunteer() {
-  map.panTo(volunteerMarker.getLatLng(), { animate: true, duration: 0.5 });
-  toast('📍 Centered on volunteer!');
-}
-window.centerOnVolunteer = centerOnVolunteer;
-
-// Toast notification
-function toast(msg, duration = 3500) {
-  const el = document.getElementById('toast');
-  el.textContent = msg;
-  el.style.display = 'block';
-  clearTimeout(window._toastTimer);
-  window._toastTimer = setTimeout(() => { el.style.display = 'none'; }, duration);
-}
-window.toast = toast;
-
-// Show donor popup on load briefly
-setTimeout(() => donorMarker.openPopup(), 1000);
-setTimeout(() => { donorMarker.closePopup(); volunteerMarker.openPopup(); }, 4000);
-</script>
-</body>
-</html>
+  function distanceKm(a,b) {
+    if(!isValidPoint(a)||!isValidPoint(b)) return null;
+    const rad=value=>Number(value)*Math.PI/180;
+    const dLat=rad(Number(b.lat)-Number(a.lat)),dLng=rad(Number(b.lng)-Number(a.lng));
+    const x=Math.sin(dLat/2)**2+Math.cos(rad(Number(a.lat)))*Math.cos(rad(Number(b.lat)))*Math.sin(dLng/2)**2;
+    return 6371*2*Math.atan2(Math.sqrt(x),Math.sqrt(1-x));
+  }
+  function showTaskEndpoints(task) {
+    const hasPickup=isValidPoint(task.pickup),hasDestination=isValidPoint(task.destination);
+    taskDestination=hasDestination?{lat:Number(task.destination.lat),lng:Number(task.destination.lng)}:null;
+    setPlaceText('pickupDetails',task.pickup,'Pickup'); setPlaceText('destinationDetails',task.destination,'Organization');
+    if(!hasPickup&&!hasDestination)return false;
+    const taskMap=ensureMap();
+    if(!taskMap) return hasPickup&&hasDestination;
+    endpointMarkers.forEach(item=>taskMap.removeLayer(item)); endpointMarkers=[];
+    const bounds=L.latLngBounds();
+    if(hasPickup){const point=[Number(task.pickup.lat),Number(task.pickup.lng)];endpointMarkers.push(L.marker(point,{icon:icon('P','pickup')}).addTo(taskMap).bindPopup(`<strong>Pickup</strong><br>${esc(task.pickup.label||'Food donation')}<br>${esc(task.pickup.address||'Address not provided')}`));bounds.extend(point);}
+    if(hasDestination){const point=[Number(task.destination.lat),Number(task.destination.lng)];endpointMarkers.push(L.marker(point,{icon:icon('D','destination')}).addTo(taskMap).bindPopup(`<strong>Destination</strong><br>${esc(task.destination.label||'Receiving organization')}<br>${esc(task.destination.address||'Address not provided')}`));bounds.extend(point);}
+    if(bounds.isValid())taskMap.fitBounds(bounds,{padding:[30,30],maxZoom:14});
+    return hasPickup&&hasDestination;
+  }
+  function showDemoRoute() {
+    if (pollId) clearInterval(pollId); pollId=null;
+    sharingLocation=false; if(watchId!==null)navigator.geolocation.clearWatch(watchId); watchId=null;
+    clearTaskMap();
+    const routeMap=ensureMap([17.431,78.461]);
+    if(!routeMap){showStatus('The map library is unavailable.',true);return;}
+    taskId=''; idInput.value='DEMO-MAP-001';
+    // Keep both demo stops and every illustrative segment on the west side of Hussain Sagar.
+    const points=[[17.4375,78.4483],[17.4362,78.4501],[17.4344,78.4518],[17.4320,78.4528],[17.4297,78.4534],[17.4273,78.4545],[17.4252,78.4559],[17.4239,78.4572]];
+    routeLayer=L.polyline(points,{color:'#087a45',weight:7,opacity:.95,dashArray:'10 7'}).addTo(routeMap);
+    endpointMarkers.push(L.marker(points[0],{icon:icon('P','pickup')}).addTo(routeMap).bindPopup('DEMO pickup · Begumpet'));
+    endpointMarkers.push(L.marker(points[points.length-1],{icon:icon('D','destination')}).addTo(routeMap).bindPopup('DEMO destination · Somajiguda'));
+    routeMap.fitBounds(routeLayer.getBounds(),{padding:[36,36],maxZoom:14});
+    taskInfo.textContent='DEMO-MAP-001 · example only · no donation, organization, volunteer, or task record was created.';
+    setPlaceText('pickupDetails',{label:'Sample pickup · Begumpet',address:'Illustration only · Hyderabad'});
+    setPlaceText('destinationDetails',{label:'Sample destination · Somajiguda',address:'Illustration only · Hyderabad'});
+    routeStatus.textContent='DEMO ONLY: this dashed line is illustrative; no road route, distance, ETA, or turn instructions were calculated.';
+    document.getElementById('mapNote').textContent='Demo illustration only; this is not a saved delivery route or navigation guidance.';
+    routeSummary.replaceChildren(); const item=document.createElement('span');item.textContent='Demo preview · not for navigation';routeSummary.append(item);
+    directionsPanel.hidden=true; locationInfo.textContent='Demo preview has no live volunteer location.';
+    routeButton.disabled=true; start.disabled=true; stop.disabled=true; refresh.disabled=true;
+    document.getElementById('controlHelp').textContent='Enter a real active task ID to load saved pickup and destination coordinates and request a road route.';
+    showStatus('Showing a clearly labeled demo map; no records were changed.');
+  }
+  async function loadRoute() {
+    if (!taskId) return;
+    if(!token()){routeStatus.textContent='Sign in as a task participant to load this route.';return;}
+    routeStatus.textContent='Requesting a real route for this saved task...';
+    try {
+      const response=await fetch(`${api}/api/routes/directions`,{method:'POST',headers:{'Content-Type':'application/json',...authHeaders()},body:JSON.stringify({taskId,profile:'driving-car'})});
+      const data=await response.json();
+      if(!response.ok||!data.success) throw new Error(data.error||'A route is unavailable.');
+      const geometry=data.route?.geometry;
+      if(geometry?.type!=='LineString'||!Array.isArray(geometry.coordinates)||geometry.coordinates.length<2) throw new Error('The routing service returned no usable route.');
+      const routeMap=ensureMap();
+      const coordinates=geometry.coordinates;
+      if(routeMap) {
+        if(routeLayer) routeMap.removeLayer(routeLayer);
+        endpointMarkers.forEach(item=>routeMap.removeLayer(item)); endpointMarkers=[];
+        routeLayer=L.geoJSON(geometry,{style:{color:'#087a45',weight:7,opacity:.95}}).addTo(routeMap);
+        endpointMarkers.push(L.marker([coordinates[0][1],coordinates[0][0]],{icon:icon('P','pickup')}).addTo(routeMap).bindPopup(`<strong>${esc(data.route.pickup?.label||'Food pickup')}</strong><br>${esc(data.route.pickup?.address||'Pickup address')}`));
+        const last=coordinates[coordinates.length-1];
+        endpointMarkers.push(L.marker([last[1],last[0]],{icon:icon('D','destination')}).addTo(routeMap).bindPopup(`<strong>${esc(data.route.destination?.label||'Receiving organization')}</strong><br>${esc(data.route.destination?.address||'Destination address')}`));
+        const bounds=routeLayer.getBounds();
+        if(lastLatLng) bounds.extend(lastLatLng);
+        routeMap.fitBounds(bounds,{padding:[28,28],maxZoom:14});
+      }
+      const meters=Number(data.route.distanceMeters),seconds=Number(data.route.durationSeconds);
+      const km=(meters/1000).toFixed(1),minutes=Math.max(1,Math.round(seconds/60));
+      const eta=minutes>=60?`${Math.floor(minutes/60)} hr ${minutes%60} min`:`${minutes} min`;
+      routeStatus.textContent=routeMap?`Driving route ready: ${km} km · estimated ${eta}.`:`Road route calculated: ${km} km · estimated ${eta}. The map library did not load, so the line could not be drawn.`;
+      routeSummary.replaceChildren();
+      for (const label of [`${km} km total distance`,`${eta} estimated driving time`]) { const item=document.createElement('span');item.textContent=label;routeSummary.append(item); }
+      directionsList.replaceChildren();
+      const steps=Array.isArray(data.route.steps)?data.route.steps:[];
+      if(steps.length){steps.forEach((step,index)=>{const li=document.createElement('li');li.append(document.createTextNode(step.instruction));const small=document.createElement('small');small.textContent=`${(Number(step.distanceMeters)/1000).toFixed(2)} km · about ${Math.max(1,Math.round(Number(step.durationSeconds)/60))} min`;li.append(small);directionsList.append(li);});directionsPanel.hidden=false;}
+      else {directionsPanel.hidden=true;routeStatus.textContent+= ' Turn-by-turn instructions are unavailable for this route.';}
+    } catch(error) {
+      routeStatus.textContent=error.message||'A real route is unavailable.';
+    }
+  }
+  function showPoint(location) {
+    if (!location || !Number.isFinite(Number(location.lat)) || !Number.isFinite(Number(location.lng))) { locationInfo.textContent='No location update received.'; return; }
+    const lat=Number(location.lat), lng=Number(location.lng); lastLatLng=[lat,lng];
+    const when=location.ts ? new Date(Number(location.ts)).toLocaleString() : 'time unavailable';
+    locationInfo.textContent=`Latest shared GPS: ${lat.toFixed(5)}, ${lng.toFixed(5)} · ${when}`;
+    const directDistance=distanceKm({lat,lng},taskDestination);
+    document.getElementById('volunteerDistance').textContent=directDistance===null
+      ? 'The organization’s GPS has not been saved, so this distance cannot be calculated.'
+      : `Volunteer → organization: ${directDistance < 1 ? `${Math.round(directDistance*1000)} m` : `${directDistance.toFixed(1)} km`} direct GPS distance. Road distance appears after loading the route.`;
+    if (window.L) {
+      ensureMap(lastLatLng);
+      if (!marker) marker=L.marker(lastLatLng,{icon:icon('V','volunteer')}).addTo(map).bindPopup('Latest shared volunteer location'); else marker.setLatLng(lastLatLng);
+      if (!routeLayer) map.setView(lastLatLng,Math.max(map.getZoom(),15));
+    } else document.getElementById('map').textContent='Map tiles are unavailable. Latest GPS coordinates are shown above.';
+  }
+  async function loadLocation() {
+    const r=await fetch(`${api}/api/tracking/${encodeURIComponent(taskId)}`,{headers:authHeaders(),cache:'no-store'}); const d=await r.json();
+    if (!r.ok || !d.success) throw new Error(d.error||'Location is unavailable.');
+    if (d.location) showPoint(d.location);
+    else {
+      if(marker&&map) map.removeLayer(marker);
+      marker=null; lastLatLng=null;
+      locationInfo.textContent='No volunteer GPS is currently shared. The assigned volunteer controls location sharing.';
+      document.getElementById('volunteerDistance').textContent='Distance to organization appears while volunteer GPS is being shared.';
+    }
+  }
+  async function loadTask(id) {
+    taskId=id.trim(); if(!taskId){showStatus('Enter a task ID.',true);return;}
+    clearTaskMap(); routeStatus.textContent='Checking for saved pickup and organization coordinates...';
+    showStatus('Loading saved task...'); start.disabled=true; routeButton.disabled=true; stop.disabled=true; refresh.disabled=true;
+    try {
+      const r=await fetch(`${api}/api/tasks/${encodeURIComponent(taskId)}`,{headers:authHeaders(),cache:'no-store'}); const d=await r.json();
+      if(!r.ok || !d.success) throw new Error(d.error||'Task could not be loaded.');
+      const t=d.task;
+      const hasRoutePoints=showTaskEndpoints(t);
+      taskInfo.textContent=`${t.donation?.title||'Donation'} - ${t.donation?.quantity??'unknown'} ${t.donation?.unit||'items'} - Organization: ${t.organization?.name||'Receiving organization'} - Volunteer: ${t.volunteer?.name||'Assigned volunteer'} - Status: ${String(t.status||'unknown').replaceAll('_',' ')}`;
+      showStatus(`Task ${taskId} is loaded. Location appears when the volunteer shares it.`);
+      const isActive=['accepted','picked_up'].includes(t.status);
+      const isAssignedVolunteer=sessionStorage.getItem('fbUserRole')==='volunteer';
+      start.disabled=!isAssignedVolunteer||!isActive;
+      routeButton.disabled=!['accepted','picked_up'].includes(t.status)||!hasRoutePoints;
+      refresh.disabled=false;
+      document.getElementById('controlHelp').textContent=!isActive?'This task is finished or cancelled. Load an active pickup to use live controls.':!isAssignedVolunteer?'This account can view this task but only its assigned volunteer can share GPS.':'Task loaded. Load a route when both saved addresses have coordinates; share GPS only after allowing location access.';
+      if(['accepted','picked_up'].includes(t.status)&&hasRoutePoints) routeStatus.textContent='Pickup and organization destination are shown on the map. Choose “Load delivery route” for road distance and estimated travel time.';
+      else if(['accepted','picked_up'].includes(t.status)&&!hasRoutePoints) {
+        const missing=[];
+        if(!isValidPoint(t.pickup)) missing.push('the donor must save pickup GPS');
+        if(!isValidPoint(t.destination)) missing.push('the organization must save destination GPS from Food requests');
+        routeStatus.textContent=`Route unavailable: ${missing.join(' and ')}.`;
+      }
+      else if(['accepted','picked_up'].includes(t.status)) routeStatus.textContent='Both saved locations are available, but the map library is unavailable. Route distance may still load.';
+      else routeStatus.textContent='This task is no longer active; live routing has stopped.';
+      try { await loadLocation(); }
+      catch(error) { locationInfo.textContent=error.message||'Volunteer location is temporarily unavailable.'; }
+      if(pollId) clearInterval(pollId); pollId=setInterval(()=>loadLocation().catch(()=>{}),10000);
+    } catch(error) { taskInfo.textContent='No task details loaded.'; showStatus(error.message,true); }
+  }
+  document.getElementById('taskForm').addEventListener('submit',e=>{e.preventDefault();if(idInput.value.trim()==='DEMO-MAP-001')showDemoRoute();else loadTask(idInput.value);});
+  previewDemo.addEventListener('click',showDemoRoute);
+  routeButton.addEventListener('click',loadRoute);
+  start.addEventListener('click',()=>{
+    if(!taskId) return;
+    if(!token()){showStatus('Sign in to a verified account before sharing task location.',true);return;}
+    if(!navigator.geolocation){showStatus('This browser does not provide geolocation.',true);return;}
+    if(!window.isSecureContext){showStatus('Device location requires HTTPS. Use this site on localhost or open its secure HTTPS address.',true);return;}
+    sharingLocation=true; start.disabled=true; stop.disabled=false; showStatus('Waiting for GPS permission and a location fix...');
+    watchId=navigator.geolocation.watchPosition(async p=>{
+      if(!sharingLocation)return;
+      const point={lat:p.coords.latitude,lng:p.coords.longitude};
+      try { const r=await fetch(`${api}/api/tracking/${encodeURIComponent(taskId)}`,{method:'POST',headers:{'Content-Type':'application/json',...authHeaders()},body:JSON.stringify(point)});const d=await r.json();if(!r.ok||!d.success)throw new Error(d.error||'Could not save location.');if(!sharingLocation)return;showPoint(d.location);showStatus('Location is being shared with this active task.'); }
+      catch(error){sharingLocation=false;if(watchId!==null)navigator.geolocation.clearWatch(watchId);watchId=null;start.disabled=false;stop.disabled=true;showStatus(error.message,true);}
+    },e=>{sharingLocation=false;showStatus(e.message||'Location permission was denied.',true);start.disabled=false;stop.disabled=true;},{enableHighAccuracy:true,maximumAge:5000,timeout:15000});
+  });
+  stop.addEventListener('click',async()=>{sharingLocation=false;if(watchId!==null)navigator.geolocation.clearWatch(watchId);watchId=null;start.disabled=!taskId;stop.disabled=true;try{const r=await fetch(`${api}/api/tracking/${encodeURIComponent(taskId)}`,{method:'DELETE',headers:authHeaders()});const d=await r.json();if(!r.ok||!d.success)throw new Error(d.error||'Could not clear the last shared location.');if(marker&&map){map.removeLayer(marker);marker=null;}lastLatLng=null;locationInfo.textContent='Location sharing stopped. Saved live location was cleared.';showStatus('Location sharing stopped.');}catch(error){showStatus(error.message,true);}});
+  refresh.addEventListener('click',()=>loadLocation().then(()=>showStatus('Location refreshed.')).catch(e=>showStatus(e.message,true)));
+  ensureMap();
+  if(params.has('demo'))showDemoRoute();else if(params.has('taskId')){idInput.value=params.get('taskId');loadTask(idInput.value);}
+})();
+</script></body></html>

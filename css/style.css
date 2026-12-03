@@ -170,6 +170,9 @@ input, textarea, select { font-family: inherit; font-size: 1rem; outline: none; 
 .btn-nav-outline:hover { background: var(--green-50); }
 .btn-nav-solid { background: var(--green-600); color: #fff; box-shadow: var(--shadow-green); }
 .btn-nav-solid:hover { background: var(--green-700); transform: translateY(-1px); }
+.role-identity { max-width: 190px; overflow: hidden; color: var(--text-secondary); font-size: .78rem; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
+.role-notice { max-width: 1200px; margin: 5.25rem auto .75rem; padding: .85rem 1rem; border: 1px solid #d6eadc; border-radius: 12px; background: #eff8f1; color: #205c37; }
+.role-notice[hidden] { display: none; }
 
 .hamburger {
   display: none;
@@ -361,6 +364,7 @@ input, textarea, select { font-family: inherit; font-size: 1rem; outline: none; 
   background: rgba(255,255,255,.1);
   opacity: 0;
   transition: var(--transition);
+  pointer-events: none;
 }
 .btn:hover::after { opacity: 1; }
 .btn-primary {
@@ -514,6 +518,28 @@ input, textarea, select { font-family: inherit; font-size: 1rem; outline: none; 
 .feature-badge.amber { background: var(--amber-100); color: var(--amber-600); }
 .feature-badge.blue  { background: var(--blue-100); color: var(--blue-600); }
 
+/* Food photo result cards */
+.camera-image-stage { position: relative; display: flex; justify-content: center; margin: 1.25rem auto; max-width: 760px; border-radius: 18px; overflow: hidden; background: #f1f5f2; }
+.camera-preview { display: block; width: 100%; max-height: 460px; object-fit: contain; }
+.camera-preview[hidden], .camera-boxes[hidden] { display: none; }
+.camera-boxes { position: absolute; inset: 0; pointer-events: none; }
+.food-scan-guidance { margin: 1rem 0; padding: .85rem 1rem; border-radius: 12px; background: #eef8f1; color: #315742; font-size: .92rem; line-height: 1.5; }
+.food-scan-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr)); gap: .85rem; margin-top: .85rem; }
+.food-scan-card { min-width: 0; padding: 1rem; border: 1px solid #e0e9e2; border-radius: 16px; background: #fff; box-shadow: 0 5px 18px rgba(20,55,36,.045); }
+.food-scan-card.is-blocked { border-color: #e4a391; background: #fffaf8; }
+.food-scan-card h3 { margin: 0; color: #14291f; font-size: 1.08rem; }
+.food-scan-category { display: inline-flex; margin: .5rem 0 .75rem; padding: .28rem .65rem; border-radius: 999px; background: #f0f4f1; color: #53665a; font-size: .78rem; font-weight: 700; }
+.food-scan-appearance { display: inline-block; margin: .25rem 0 .7rem; padding: .45rem .7rem; border-radius: 999px; background: #f0f3f1; color: #46564c; font-size: .86rem; font-weight: 700; line-height: 1.4; }
+.food-scan-appearance.looks-good { background: #e7f6eb; color: #17643f; }
+.food-scan-appearance.has-concern { border-radius: 10px; background: #fff1e8; color: #8a4214; }
+.food-scan-appearance.is-unclear { background: #fff7df; color: #755b14; }
+.food-scan-use { margin-top: .65rem; padding: .6rem .9rem; font-size: .88rem; }
+.food-scan-warning { margin: .85rem 0 0; padding: .8rem 1rem; border-left: 4px solid #c17a22; border-radius: 8px; background: #fff8ec; color: #714714; line-height: 1.5; }
+.donation-attestation { display: flex; gap: .8rem; align-items: flex-start; margin: 1.1rem 0 .65rem; padding: 1rem; border: 1px solid #d9e5dc; border-radius: 14px; background: #f7fbf8; line-height: 1.5; }
+.donation-attestation input { width: 1.2rem; height: 1.2rem; margin: .16rem 0 0; accent-color: #16804e; flex: 0 0 auto; }
+.donation-attestation strong { color: #173d29; }
+@media (max-width: 600px) { .food-scan-grid { grid-template-columns: 1fr; } .camera-image-stage { margin: 1rem 0; } }
+
 /* ══════════════════════════════════════
    BADGES
 ══════════════════════════════════════ */
@@ -574,6 +600,13 @@ input, textarea, select { font-family: inherit; font-size: 1rem; outline: none; 
   background: linear-gradient(135deg, #0a1a2e 0%, #0d2137 50%, #0a1a2e 100%);
   border: 1px solid rgba(255,255,255,.1);
   box-shadow: var(--shadow-xl);
+}
+#platformMap { width: 100%; height: 100%; background: #eef2ed; }
+.heatmap-status {
+  position: absolute; left: 1rem; bottom: 1rem; z-index: 500;
+  max-width: min(32rem, calc(100% - 2rem)); margin: 0; padding: .6rem .8rem;
+  border-radius: .5rem; background: rgba(255,255,255,.94); color: #24312b;
+  box-shadow: 0 1px 5px rgba(0,0,0,.2); font-size: .85rem;
 }
 .heatmap-grid {
   position: absolute; inset: 0;

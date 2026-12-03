@@ -1,195 +1,195 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-<meta charset="UTF-8"/>
-<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-<title>AI Assistant — FoodBridge Ultra</title>
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🤖</text></svg>"/>
-<link rel="stylesheet" href="../css/style.css"/>
-<style>
-  .chat-container {
-    max-width: 800px;
-    margin: 2rem auto;
-    background: white;
-    border-radius: var(--radius-xl);
-    box-shadow: var(--shadow-xl);
-    display: flex;
-    flex-direction: column;
-    height: 70vh;
-    overflow: hidden;
-  }
-  .chat-header {
-    padding: 1.5rem;
-    background: var(--dark);
-    color: white;
-    display: flex;
-    align-items: center;
-    gap: 1rem;
-  }
-  .chat-messages {
-    flex: 1;
-    padding: 1.5rem;
-    overflow-y: auto;
-    display: flex;
-    flex-direction: column;
-    gap: 1rem;
-    background: #f8fafc;
-  }
-  .message {
-    max-width: 80%;
-    padding: 0.75rem 1rem;
-    border-radius: 12px;
-    font-size: 0.95rem;
-    line-height: 1.5;
-  }
-  .message-user {
-    align-self: flex-end;
-    background: var(--green-600);
-    color: white;
-    border-bottom-right-radius: 2px;
-  }
-  .message-ai {
-    align-self: flex-start;
-    background: white;
-    color: var(--dark);
-    border: 1px solid #e2e8f0;
-    border-bottom-left-radius: 2px;
-  }
-  .chat-input-area {
-    padding: 1rem;
-    background: white;
-    border-top: 1px solid #e2e8f0;
-    display: flex;
-    gap: 0.75rem;
-  }
-  .chat-input {
-    flex: 1;
-    padding: 0.75rem 1rem;
-    border: 1px solid #e2e8f0;
-    border-radius: 99px;
-    outline: none;
-    font-size: 0.95rem;
-  }
-  .chat-input:focus {
-    border-color: var(--green-600);
-    box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.1);
-  }
-  .typing-indicator {
-    font-size: 0.8rem;
-    color: var(--text-muted);
-    margin-bottom: 0.5rem;
-    display: none;
-  }
-  .lang-badge {
-    position: absolute;
-    top: 1rem;
-    right: 1.5rem;
-    font-size: 0.7rem;
-    background: rgba(255,255,255,0.1);
-    padding: 2px 8px;
-    border-radius: 99px;
-  }
-</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7f8f4">
+  <title>FoodBridge assistant</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <script src="../js/api-guard.js?v=4"></script>
+  <style>
+    body{background:#f7f8f4}
+    .assistant-hero{padding:7.25rem 1.25rem 2.5rem;background:radial-gradient(ellipse at 80% 15%,rgba(69,177,116,.22),transparent 32%),linear-gradient(135deg,#0e4b2e,#176c43 65%,#258955);color:#fff}
+    .assistant-hero-inner{width:min(100%,1040px);margin:auto}
+    .assistant-eyebrow{display:inline-flex;align-items:center;gap:.5rem;padding:.4rem .75rem;border:1px solid rgba(255,255,255,.22);border-radius:999px;background:rgba(255,255,255,.1);font-size:.78rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#d8f5e3}
+    .assistant-hero h1{margin:1rem 0 .55rem;font:700 clamp(2.15rem,5vw,3.6rem)/1.05 var(--font-display);letter-spacing:-.035em}
+    .assistant-hero p{max-width:690px;margin:0;color:rgba(255,255,255,.78);font-size:1.02rem;line-height:1.65}
+    main{width:min(100% - 2rem,1040px);margin:-1.1rem auto 4rem;position:relative}
+    .chat-shell{overflow:hidden;border:1px solid #e5eae4;border-radius:24px;background:#fff;box-shadow:0 24px 65px rgba(22,57,36,.12)}
+    .chat-topbar{display:flex;justify-content:space-between;align-items:center;gap:1rem;padding:1.15rem 1.4rem;border-bottom:1px solid #edf0eb}
+    .assistant-identity{display:flex;align-items:center;gap:.75rem;min-width:0}
+    .assistant-avatar{display:grid;place-items:center;flex:0 0 42px;width:42px;height:42px;border-radius:15px;background:#e8f7ed;font-size:1.25rem}
+    .assistant-name{margin:0;font-weight:750;color:#17241b}.assistant-caption{margin:.15rem 0 0;color:#728077;font-size:.82rem}
+    #assistantStatus{display:flex;align-items:center;gap:.5rem;color:#567263;font-size:.8rem;text-align:right}
+    #assistantStatus:before{content:"";width:8px;height:8px;flex:0 0 8px;border-radius:50%;background:#25a764;box-shadow:0 0 0 4px #e8f7ed}
+    .conversation{height:min(56vh,560px);min-height:320px;overflow:auto;padding:1.25rem clamp(1rem,4vw,2rem);scroll-behavior:smooth;background:linear-gradient(#fff,#fcfdfb)}
+    #messages{display:flex;flex-direction:column;gap:1rem;min-height:100%}
+    .empty-state{display:grid;place-items:center;flex:1;min-height:280px;text-align:center;color:#69796e}
+    .empty-state-icon{display:grid;place-items:center;width:58px;height:58px;margin:0 auto .9rem;border-radius:20px;background:#eff8f1;font-size:1.6rem}
+    .empty-state strong{display:block;margin-bottom:.3rem;color:#26382c;font-size:1.08rem}
+    .empty-state p{max-width:360px;margin:0;font-size:.9rem;line-height:1.55}
+    .message{display:flex;align-items:flex-start;gap:.65rem;max-width:min(82%,720px)}
+    .message.user{align-self:flex-end;flex-direction:row-reverse}
+    .message-avatar{display:grid;place-items:center;flex:0 0 30px;width:30px;height:30px;border-radius:11px;background:#eaf6ed;color:#286a43;font-size:.75rem;font-weight:800}
+    .message.user .message-avatar{background:#e8f5ed;color:#14703f}
+    .message-body{min-width:0;padding:.8rem 1rem;border:1px solid #e8ede8;border-radius:5px 17px 17px 17px;background:#f5f8f4;color:#24332a;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere}
+    .message.user .message-body{border-color:#198c50;border-radius:17px 5px 17px 17px;background:#1e9f5b;color:#fff}
+    .message-author{display:block;margin-bottom:.2rem;color:#718075;font-size:.7rem;font-weight:750;letter-spacing:.04em;text-transform:uppercase}
+    .message.user .message-author{color:rgba(255,255,255,.78)}
+    .message-text{margin:0}
+    .source-note{display:block;margin-top:.65rem;padding-top:.55rem;border-top:1px solid rgba(75,105,82,.15);color:#6b7b70;font-size:.75rem}
+    .typing .message-body{color:#718075}
+    .chat-controls{padding:1rem clamp(1rem,4vw,1.6rem) 1.2rem;border-top:1px solid #edf0eb;background:#fff}
+    .suggestion-heading{display:flex;align-items:center;gap:.5rem;margin:0 0 .65rem;color:#68766d;font-size:.76rem;font-weight:750;letter-spacing:.04em;text-transform:uppercase}
+    .suggestions{display:flex;gap:.5rem;overflow-x:auto;padding:0 0 .95rem;scrollbar-width:thin}
+    .suggestion{flex:0 0 auto;padding:.5rem .8rem!important;border-color:#dce8de!important;border-radius:999px!important;background:#fff!important;color:#356746!important;font-size:.78rem!important;box-shadow:none!important}
+    .suggestion:hover{border-color:#85c69e!important;background:#f2faf4!important;transform:translateY(-1px)}
+    .composer{display:flex;align-items:flex-end;gap:.65rem;padding:.45rem;border:1px solid #dce5dd;border-radius:17px;background:#f9fbf8;transition:border-color .18s,box-shadow .18s}
+    .composer:focus-within{border-color:#39a86a;box-shadow:0 0 0 3px rgba(37,157,89,.12)}
+    .composer textarea{flex:1;min-width:0;min-height:44px;max-height:130px;resize:vertical;padding:.72rem .8rem;border:0!important;background:transparent!important;box-shadow:none!important;line-height:1.45}
+    .composer textarea:focus{outline:none}
+    #sendButton{display:inline-flex;align-items:center;justify-content:center;gap:.45rem;min-height:44px;padding:.65rem 1rem;border-radius:13px;white-space:nowrap}
+    #sendButton:disabled{opacity:.65;cursor:wait}
+    .input-note{margin:.55rem 0 0;color:#849087;font-size:.72rem;line-height:1.4}
+    @media(max-width:640px){.assistant-hero{padding:6.5rem 1rem 2rem}.assistant-hero p{font-size:.92rem}main{width:calc(100% - 1rem);margin:-.8rem auto 2rem}.chat-shell{border-radius:19px}.chat-topbar{align-items:flex-start;padding:1rem}.assistant-caption{font-size:.74rem}#assistantStatus{max-width:130px;font-size:.7rem}.conversation{height:55vh;min-height:280px;padding:1rem .75rem}.message{max-width:94%}.message-body{padding:.7rem .8rem;font-size:.92rem}.chat-controls{padding:.8rem}.suggestions{margin-right:-.3rem}.composer{gap:.35rem}.composer textarea{padding:.65rem .5rem;font-size:.93rem}#sendButton{padding:.6rem .75rem;font-size:.83rem}}
+  </style>
 </head>
-<body style="background: #f1f5f9;">
-
-<nav class="navbar">
-  <a href="../index.html" class="nav-brand"><div class="brand-icon">🍱</div>FoodBridge<span style="color:var(--amber-500)">Ultra</span></a>
-  <ul class="nav-links">
-    <li><a href="../index.html">Home</a></li>
-    <li><a href="donor.html">Donate</a></li>
-    <li><a href="volunteer.html">Volunteer</a></li>
-  </ul>
-</nav>
-
-<div class="page-header" style="padding: 3rem 0 1rem;">
-  <div class="container">
-    <h1 class="page-header-title">🤖 AI Assistant</h1>
-    <p class="page-header-sub">Ask anything about donating, volunteering, or tracking. I speak English, Hindi, and Telugu.</p>
-  </div>
-</div>
-
-<div class="container">
-  <div class="chat-container">
-    <div class="chat-header">
-      <div style="font-size: 1.5rem; background: var(--green-600); width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center;">🤖</div>
-      <div>
-        <div style="font-weight: 700;">FoodBridge AI</div>
-        <div style="font-size: 0.75rem; opacity: 0.7;">Online · Multilingual Assistant</div>
-      </div>
+<body>
+  <nav class="navbar" id="navbar">
+    <a href="../index.html" class="nav-brand"><span class="brand-icon" aria-hidden="true">🍱</span><span class="brand-wordmark">FoodBridge</span></a>
+    <ul class="nav-links"><li><a href="../index.html">Home</a></li><li><a href="donor.html">Donate</a></li><li><a href="needs-board.html">Food requests</a></li><li><a href="dashboard.html">Dashboard</a></li></ul>
+  </nav>
+  <header class="assistant-hero">
+    <div class="assistant-hero-inner">
+      <span class="assistant-eyebrow"><span aria-hidden="true">✦</span> FoodBridge help desk</span>
+      <h1>How can I help?</h1>
+      <p>Ask about using FoodBridge or ask a general question. For your privacy, the assistant cannot look up private donation or delivery records.</p>
     </div>
-    <div class="chat-messages" id="chatMessages">
-      <div class="message message-ai">
-        Namaste! 🙏 I'm your FoodBridge AI Assistant. I can help you with donations, volunteering, or tracking deliveries. How can I help you today?
+  </header>
+  <main>
+    <section class="chat-shell" aria-label="FoodBridge assistant conversation">
+      <div class="chat-topbar">
+        <div class="assistant-identity">
+          <span class="assistant-avatar" aria-hidden="true">🍱</span>
+          <div><p class="assistant-name">FoodBridge assistant</p><p class="assistant-caption">Workflow help and general questions</p></div>
+        </div>
+        <p id="assistantStatus" role="status" aria-live="polite">Checking assistant…</p>
       </div>
-    </div>
-    <div id="typingIndicator" class="typing-indicator" style="margin-left: 1.5rem;">AI is thinking...</div>
-    <form class="chat-input-area" id="chatForm">
-      <input type="text" class="chat-input" id="chatInput" placeholder="Type your message (English, Hindi, Telugu)..." autocomplete="off"/>
-      <button type="submit" class="btn btn-primary" style="border-radius: 50%; width: 44px; height: 44px; padding: 0; display: flex; align-items: center; justify-content: center;">
-        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
-      </button>
-    </form>
-  </div>
+      <div class="conversation" id="conversation">
+        <div id="messages" aria-live="polite" aria-relevant="additions text">
+          <div class="empty-state" id="emptyState"><div><span class="empty-state-icon" aria-hidden="true">💬</span><strong>Start with a question</strong><p>Try one of the suggestions below, or type your own question.</p></div></div>
+        </div>
+      </div>
+      <div class="chat-controls">
+        <p class="suggestion-heading"><span aria-hidden="true">✦</span> Quick questions</p>
+        <div class="suggestions" aria-label="Suggested questions">
+          <button class="btn btn-outline suggestion" type="button" data-question="How do I post a food donation?">Post a donation</button>
+          <button class="btn btn-outline suggestion" type="button" data-question="How can an organization publish a food request?">Organization requests</button>
+          <button class="btn btn-outline suggestion" type="button" data-question="How does volunteer pickup work?">Volunteer pickups</button>
+          <button class="btn btn-outline suggestion" type="button" data-question="Why is my delivery route not showing?">Route help</button>
+          <button class="btn btn-outline suggestion" type="button" data-question="Can a photo confirm that food is safe or fresh?">Food safety</button>
+        </div>
+        <form id="chatForm" class="composer">
+          <label class="sr-only" for="chatInput">Your question</label>
+          <textarea id="chatInput" class="form-input" maxlength="1000" placeholder="Message FoodBridge assistant…" rows="1" required></textarea>
+          <button class="btn btn-primary" id="sendButton" type="submit"><span>Send</span><span aria-hidden="true">↑</span></button>
+        </form>
+        <p class="input-note">Please don’t include passwords, phone numbers, or private addresses. Press Enter to send; Shift+Enter for a new line.</p>
+      </div>
+    </section>
+  </main>
+  <script>
+    const messages = document.getElementById('messages');
+    const conversation = document.getElementById('conversation');
+    const chatForm = document.getElementById('chatForm');
+    const chatInput = document.getElementById('chatInput');
+    const assistantStatus = document.getElementById('assistantStatus');
+    const sendButton = document.getElementById('sendButton');
+    const history = [];
 
-  <div style="max-width: 800px; margin: 2rem auto; display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem;">
-    <div class="card" style="cursor: pointer;" onclick="sendQuickMsg('How do I donate food?')">How do I donate? 🍛</div>
-    <div class="card" style="cursor: pointer;" onclick="sendQuickMsg('What NGOs are near Banjara Hills?')">NGOs near me? 🏥</div>
-    <div class="card" style="cursor: pointer;" onclick="sendQuickMsg('Who can join as a volunteer?')">Volunteer info? 🚴</div>
-  </div>
-</div>
-
-<script>
-  const chatForm = document.getElementById('chatForm');
-  const chatInput = document.getElementById('chatInput');
-  const chatMessages = document.getElementById('chatMessages');
-  const typingIndicator = document.getElementById('typingIndicator');
-  
-  let history = [];
-
-  function appendMessage(role, content) {
-    const div = document.createElement('div');
-    div.className = `message ${role === 'user' ? 'message-user' : 'message-ai'}`;
-    div.innerText = content;
-    chatMessages.appendChild(div);
-    chatMessages.scrollTop = chatMessages.scrollHeight;
-    history.push({ role, content });
-  }
-
-  function sendQuickMsg(msg) {
-    chatInput.value = msg;
-    chatForm.dispatchEvent(new Event('submit'));
-  }
-
-  chatForm.addEventListener('submit', async (e) => {
-    e.preventDefault();
-    const msg = chatInput.value.trim();
-    if (!msg) return;
-
-    appendMessage('user', msg);
-    chatInput.value = '';
-    
-    typingIndicator.style.display = 'block';
-
-    try {
-      const resp = await fetch('/api/ai/chat', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ message: msg, history })
-      });
-      const data = await resp.json();
-      typingIndicator.style.display = 'none';
-
-      if (data.reply) {
-        appendMessage('assistant', data.reply);
-      } else {
-        appendMessage('assistant', "Sorry, I'm having trouble connecting right now.");
+    function addMessage(role, content, sources = []) {
+      document.getElementById('emptyState')?.remove();
+      const message = document.createElement('article');
+      message.className = `message ${role}`;
+      const avatar = document.createElement('span');
+      avatar.className = 'message-avatar';
+      avatar.setAttribute('aria-hidden', 'true');
+      avatar.textContent = role === 'user' ? 'You' : 'FB';
+      const body = document.createElement('div');
+      body.className = 'message-body';
+      const author = document.createElement('span');
+      author.className = 'message-author';
+      author.textContent = role === 'user' ? 'You' : 'FoodBridge assistant';
+      const text = document.createElement('p');
+      text.className = 'message-text';
+      text.textContent = content;
+      body.append(author, text);
+      if (role === 'assistant' && Array.isArray(sources) && sources.length) {
+        const sourceNote = document.createElement('small');
+        sourceNote.className = 'source-note';
+        sourceNote.textContent = `Help topics: ${sources.map(String).join(' · ')}`;
+        body.append(sourceNote);
       }
-    } catch (err) {
-      typingIndicator.style.display = 'none';
-      appendMessage('assistant', "Error connecting to AI. Please try again.");
+      message.append(avatar, body);
+      messages.appendChild(message);
+      conversation.scrollTop = conversation.scrollHeight;
     }
-  });
-</script>
+
+    fetch('/api/health').then(response => response.json()).then(health => {
+      if (health.apiVersion !== 4) assistantStatus.textContent = 'Server update needed';
+      else if (!health.graphRag) assistantStatus.textContent = 'Restart server to enable';
+      else assistantStatus.textContent = health.groq ? 'AI ready' : 'Help guide only';
+    }).catch(() => { assistantStatus.textContent = 'Service status unavailable'; });
+
+    document.querySelectorAll('.suggestion').forEach(button => {
+      button.addEventListener('click', () => {
+        chatInput.value = button.dataset.question || '';
+        chatInput.focus();
+      });
+    });
+
+    chatInput.addEventListener('keydown', event => {
+      if (event.key === 'Enter' && !event.shiftKey) {
+        event.preventDefault();
+        chatForm.requestSubmit();
+      }
+    });
+
+    chatForm.addEventListener('submit', async event => {
+      event.preventDefault();
+      const message = chatInput.value.trim();
+      if (!message || sendButton.disabled) return;
+      addMessage('user', message);
+      history.push({ role: 'user', content: message });
+      chatInput.value = '';
+      chatInput.style.height = 'auto';
+      sendButton.disabled = true;
+      assistantStatus.textContent = 'Thinking…';
+      const typing = document.createElement('article');
+      typing.className = 'message assistant typing';
+      typing.innerHTML = '<span class="message-avatar" aria-hidden="true">FB</span><div class="message-body">Thinking…</div>';
+      messages.appendChild(typing);
+      conversation.scrollTop = conversation.scrollHeight;
+      try {
+        const response = await fetch('/api/ai/chat', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ message, history: history.slice(-6) }),
+        });
+        const data = await response.json();
+        if (!response.ok || !data.success || !data.reply) throw new Error(data.error || 'Assistant did not return a reply.');
+        typing.remove();
+        addMessage('assistant', data.reply, data.sources);
+        history.push({ role: 'assistant', content: data.reply });
+        assistantStatus.textContent = data.mode === 'graph-rag-groq' ? 'Answered from FoodBridge help and AI' : data.mode === 'graph-rag-local' ? 'Answered from the local help guide' : data.mode === 'general-groq' ? 'Answered by general AI' : data.mode === 'task-id-help' ? 'Task ID explained · open Live tracking for status' : data.mode === 'general-unavailable' ? 'General AI unavailable · try again later' : data.mode === 'graph-rag-no-match' ? 'Restart FoodBridge server to load the chatbot update' : 'Reply received';
+      } catch (error) {
+        typing.remove();
+        addMessage('assistant', error.message || 'The assistant service is unavailable.');
+        assistantStatus.textContent = 'Could not get a reply';
+      } finally {
+        sendButton.disabled = false;
+        chatInput.focus();
+      }
+    });
+  </script>
 </body>
 </html>

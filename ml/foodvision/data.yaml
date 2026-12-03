@@ -1,0 +1,43 @@
+# Dataset paths are relative to this file's parent directory.
+# Populate datasets/foodbridge-v1 before training; no images are bundled.
+path: ../../datasets/foodbridge-v1
+train: images/train
+val: images/val
+test: images/test
+
+names:
+  0: cooked_meal
+  1: rice
+  2: bread
+  3: roti_flatbread
+  4: sandwich
+  5: pizza
+  6: curry
+  7: dal
+  8: vegetables_cooked
+  9: fruits
+  10: fruits_cut
+  11: vegetables_raw
+  12: salad
+  13: dairy
+  14: sweets_dessert
+  15: bakery_item
+  16: beverage_bottled
+  17: beverage_canned
+  18: packaged_snack
+  19: sealed_meal_box
+  20: canned_food
+  21: steel_container
+  22: plastic_container
+  23: paper_container
+  24: aluminum_foil
+  25: glass_jar
+  26: food_tray
+  27: food_bag
+  28: spoiled_food
+  29: mold_visible
+  30: opened_package
+  31: damaged_package
+  32: expired_label
+  33: mixed_food_waste
+  34: non_food_item

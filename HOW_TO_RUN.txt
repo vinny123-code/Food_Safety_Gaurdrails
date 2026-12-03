@@ -1,115 +1,18 @@
-╔══════════════════════════════════════════════════════════════════╗
-║           FOODBRIDGE ULTRA — HOW TO RUN (WINDOWS)              ║
-╚══════════════════════════════════════════════════════════════════╝
+FOODBRIDGE - LOCAL RUN GUIDE
+===========================
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-  EASIEST WAY — DOUBLE-CLICK BATCH FILES
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+1. Double-click START_WEBSITE.bat from this project folder.
+2. Open the address printed by the server. It uses port 5000 when free, or an
+   available port from 5001-5020 when port 5000 is occupied.
 
-  FIRST TIME ONLY:
-    Double-click:  SETUP_FIRST_TIME.bat
-    (installs all Node.js + Python dependencies automatically)
+3. Check pages/admin.html for current service status.
+   Firebase Admin must connect for donation and request records to persist.
+   USDA lookups require a valid USDA_API_KEY. AI features require GROQ_API_KEY.
+   Firebase user sign-in is not configured yet, so account creation and
+   role-based admin controls are unavailable.
 
-  TO START THE WEBSITE:
-    Double-click:  START_WEBSITE.bat
-    Opens:  http://localhost:5000  in your browser automatically
+The optional Python AI bridge supports local image detection when its model
+and dependencies are installed. Core website pages do not need it to start.
 
-  TO START THE AI FOOD SCANNER (YOLOv8):
-    Double-click:  START_AI_BRIDGE.bat  (in a SECOND window)
-    Then open:  http://localhost:5000/pages/ai-scanner.html
-
-  TO START VOICE AGENT (optional, needs OpenAI + GetStream keys):
-    Double-click:  START_VOICE_AGENT.bat  (in a THIRD window)
-
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-  MANUAL COMMANDS (PowerShell / Command Prompt)
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-  NOTE: PowerShell does NOT support && between commands.
-        Run each command on a separate line:
-
-  TERMINAL 1 — Start Website (Node.js backend):
-  ──────────────────────────────────────────────
-  cd C:\Users\HP\OneDrive\Desktop\Food_Production\backend
-  npm install
-  node server.js
-
-  TERMINAL 2 — Start AI Bridge (Python YOLO):
-  ────────────────────────────────────────────
-  cd C:\Users\HP\OneDrive\Desktop\Food_Production\backend
-  pip install fastapi uvicorn httpx pillow python-dotenv ultralytics
-  python ai_bridge.py
-
-  TERMINAL 3 — Start Voice Agent (optional):
-  ───────────────────────────────────────────
-  cd C:\Users\HP\OneDrive\Desktop\Food_Production\Food_Inside\food_detection_and_calories_estimator
-  uv sync
-  uv run python main.py
-
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-  OPENING POWERSHELL THE RIGHT WAY
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-  Right-click on the folder → "Open in Terminal"
-  OR press Win+R → type "powershell" → press Enter
-  OR search "PowerShell" in Start menu
-
-  In PowerShell, type commands ONE AT A TIME:
-    > cd C:\Users\HP\OneDrive\Desktop\Food_Production\backend
-    > npm install
-    > node server.js
-
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-  ARCHITECTURE
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-  Port 5000 → Node.js server (website + API)
-  Port 5001 → Python AI bridge (YOLOv8 + USDA)
-  Firebase  → Firestore database (optional cloud)
-
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-  API KEYS NEEDED (all free)
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-  Edit file: backend\.env
-
-  FIREBASE  → https://console.firebase.google.com
-  TWILIO    → https://www.twilio.com (free trial SMS)
-  SENDGRID  → https://sendgrid.com (free 100 emails/day)
-  USDA      → https://fdc.nal.usda.gov/api-key-signup.html
-  OPENAI    → https://platform.openai.com/api-keys
-  GETSTREAM → https://getstream.io
-
-  NOTE: Website works 100% WITHOUT any API keys in demo mode!
-
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-  ALL PAGES IN THE WEBSITE
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-  http://localhost:5000                         → Home
-  http://localhost:5000/pages/donor.html        → Donate Food
-  http://localhost:5000/pages/ai-scanner.html   → AI Food Scanner
-  http://localhost:5000/pages/volunteer.html    → Volunteer App
-  http://localhost:5000/pages/dashboard.html    → NGO Dashboard
-  http://localhost:5000/pages/needs-board.html  → Needs Board
-  http://localhost:5000/pages/food-story.html   → Food Story
-  http://localhost:5000/pages/carbon-passport.html → Carbon Passport
-  http://localhost:5000/pages/admin.html        → Admin Panel
-
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-  DEMO FLOW FOR YOUR PRESENTATION
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-  1. Double-click START_WEBSITE.bat → browser opens automatically
-  2. Show Home page → live counter ticking, heatmap, activity feed
-  3. Open AI Scanner → click "Start Camera" → "Analyze Frame"
-     → shows food detected with bounding boxes + calories
-  4. Click "Use in Donation Form" → donor.html opens with auto-fill
-  5. Show Voice button → click mic → speak "30 biryani packets"
-  6. Submit form → shows AI match (Hope Kitchen 87/100)
-  7. Open Volunteer page → accept task → map dot moves
-  8. Open Dashboard → live donations table updating
-  9. Open Admin → show all platform metrics
-  10. Open Carbon Passport → share button demo
-
-  FoodBridge Ultra v3 — Good luck with your presentation!
+Credentials belong in backend/.env. Do not publish that file or paste its
+contents into source control.

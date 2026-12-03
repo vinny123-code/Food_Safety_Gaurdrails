@@ -1,6 +1,6 @@
 /* ============================================================
-   FOODBRIDGE ULTRA — Master JavaScript Engine v3
-   Firebase Real-Time + Socket.io + All 10 Features + Zero Bugs
+   FoodBridge client scripts
+   API-backed records, forms, and live events
    ============================================================ */
 
 'use strict';
@@ -8,120 +8,78 @@
 // ──────────────────────────────────────
 // BACKEND URL (matches server.js)
 // ──────────────────────────────────────
-const BACKEND = 'http://localhost:5000';
+const BACKEND = window.location.origin;
 
 // ──────────────────────────────────────
 // GLOBAL STATE
 // ──────────────────────────────────────
 const FB = {
-  donations: [
-    { id:'d001', title:'Biryani Packets', qty:40, unit:'packets', donor:'Spice Garden Restaurant', category:'cooked', status:'available', urgency:92, expiry: Date.now()+55*60000, location:'Banjara Hills', lat:17.4126, lng:78.4405, dietary:{veg:true,halal:true}, co2:2.1, meals:40 },
-    { id:'d002', title:'Fresh Bread Loaves', qty:25, unit:'loaves', donor:'Golden Bakery', category:'bakery', status:'matched', urgency:78, expiry: Date.now()+2.5*3600000, location:'Jubilee Hills', lat:17.4239, lng:78.4098, dietary:{veg:true}, co2:0.8, meals:50 },
-    { id:'d003', title:'Vegetable Curry', qty:30, unit:'kg', donor:'Anna Catering', category:'cooked', status:'assigned', urgency:55, expiry: Date.now()+4*3600000, location:'Madhapur', lat:17.4418, lng:78.3887, dietary:{veg:true,vegan:true}, co2:1.5, meals:60 },
-    { id:'d004', title:'Fruit Salad Bowls', qty:20, unit:'boxes', donor:'Fresh & Clean', category:'fresh', status:'available', urgency:40, expiry: Date.now()+6*3600000, location:'Gachibowli', lat:17.4399, lng:78.3489, dietary:{veg:true,vegan:true,gf:true}, co2:0.5, meals:20 },
-    { id:'d005', title:'Dal & Rice Packs', qty:60, unit:'packs', donor:'Community Kitchen', category:'cooked', status:'delivered', urgency:0, expiry: Date.now()-3600000, location:'Kondapur', lat:17.4600, lng:78.3611, dietary:{veg:true,halal:true}, co2:3.0, meals:60 },
-  ],
-  ngos: [
-    { id:'n001', name:'Hope Kitchen', distance:0.8, capacity:60, currentLoad:18, status:'accepting', phone:'+91-9876543210' },
-    { id:'n002', name:'Community Care Foundation', distance:2.1, capacity:80, currentLoad:45, status:'accepting', phone:'+91-9876543211' },
-    { id:'n003', name:'Sunrise Food Bank', distance:3.4, capacity:120, currentLoad:80, status:'accepting', phone:'+91-9876543212' },
-    { id:'n004', name:'Helping Hands NGO', distance:4.7, capacity:50, currentLoad:50, status:'full', phone:'+91-9876543213' },
-  ],
-  volunteers: [
-    { id:'v001', name:'Priya Sharma', points:680, deliveries:52, meals:1420, rank:1, status:'delivering', rating:4.9 },
-    { id:'v002', name:'Ravi Kumar', points:510, deliveries:38, meals:980, rank:2, status:'available', rating:4.8 },
-    { id:'v003', name:'Alex Johnson', points:420, deliveries:34, meals:847, rank:3, status:'en_route', rating:4.9 },
-    { id:'v004', name:'Divya Reddy', points:380, deliveries:29, meals:720, rank:4, status:'available', rating:4.7 },
-    { id:'v005', name:'Suresh Babu', points:290, deliveries:22, meals:560, rank:5, status:'available', rating:4.6 },
-  ],
+  donations: [],
+  ngos: [],
+  volunteers: [],
   analytics: {
-    totalDonations: 1280,
-    totalDelivered: 1198,
-    totalVolunteers: 47,
-    co2Saved: 3200,
-    weeklyData: [32, 45, 28, 67, 54, 89, 72],
-    days: ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'],
-    forecast: [68, 74, 55, 82, 91, 110, 95],
+    totalDonations: 0,
+    totalDelivered: 0,
+    totalVolunteers: 0,
+    co2Saved: 0,
+    weeklyData: [],
+    days: [],
+    forecast: [],
   },
   socket: null,
-  mealCount: 1280,
+  mealCount: 0,
 };
 
 // ──────────────────────────────────────
 // SOCKET.IO CLIENT (real-time)
 // ──────────────────────────────────────
-function initSocket() {
-  // Try to connect to backend Socket.io
-  if (typeof io === 'undefined') return; // Socket.io client not loaded
-
-  try {
-    FB.socket = io(BACKEND, {
-      transports: ['polling', 'websocket'],
-      timeout: 5000,
-      reconnectionAttempts: 3,
-    });
-
-    FB.socket.on('connect', () => {
-      console.log('%c[Socket] Connected to FoodBridge server ✅', 'color:#26a865');
-      // Tell server who we are
-      FB.socket.emit('user:online', { userId: 'demo_user', role: 'admin' });
-    });
-
-    FB.socket.on('connect_error', () => {
-      // Silent fail — app works offline
-    });
-
-    // Real-time donation events
-    FB.socket.on('donation:new', (data) => {
-      showToast('🍛 New Donation', `${data.donorName || data.donor}: ${data.title} (${data.qty} ${data.unit || ''})`, 'info', 4000);
-      addToActivityFeed('🍛', `<strong>${data.donorName || data.donor}</strong> posted ${data.title}`, 'just now');
-      // Update live counter
-      FB.mealCount += Math.floor((data.qty || 0) * 0.8);
-      updateGlobalCounter(FB.mealCount);
-    });
-
-    FB.socket.on('donation:matched', (data) => {
-      const match = data.match || data;
-      showToast('🤖 AI Matched!', `${match.explanation || 'NGO matched successfully'}`, 'success', 5000);
-      addToActivityFeed('🤖', `<strong>AI matched</strong> donation → ${match.name || 'Hope Kitchen'} (Score: ${match.score || 87})`, 'just now');
-    });
-
-    FB.socket.on('task:accepted', (data) => {
-      showToast('🚴 Task Accepted', `Volunteer en route — ETA ${data.eta || 8} min`, 'info', 4000);
-      addToActivityFeed('🚴', `<strong>${data.volunteer || 'Volunteer'}</strong> accepted pickup task`, 'just now');
-    });
-
-    FB.socket.on('task:completed', () => {
-      FB.mealCount += 40;
-      updateGlobalCounter(FB.mealCount);
-    });
-
-    FB.socket.on('donation:expiring', (data) => {
-      showToast('⚡ Expiring Soon!', `${data.title} expires in ${data.minutesLeft} min — volunteers alerted!`, 'warning', 6000);
-    });
-
-    FB.socket.on('surge:alert', (data) => {
-      showToast('📈 Surge Alert', data.message, 'warning', 7000);
-    });
-
-    FB.socket.on('analytics:update', (data) => {
-      if (data.totalMeals) {
-        FB.mealCount = data.totalMeals;
-        updateGlobalCounter(FB.mealCount);
-      }
-    });
-
-    FB.socket.on('volunteer:location', (data) => {
-      // Update live tracking map if present
-      updateTrackingMap(data.lat, data.lng);
-    });
-
-  } catch (e) {
-    // Socket not available — app continues in demo mode
+function initSocket(verifiedApi = false) {
+  if (!verifiedApi) {
+    fetch(`${BACKEND}/api/health`, { cache: 'no-store' })
+      .then(response => response.json())
+      .then(health => {
+        if (health.status !== 'ok' || health.apiVersion !== 4) return;
+        if (typeof io !== 'undefined') return initSocket(true);
+        const script = document.createElement('script');
+        script.src = `${BACKEND}/socket.io/socket.io.js`;
+        script.onload = () => initSocket(true);
+        script.onerror = () => {};
+        document.head.appendChild(script);
+      })
+      .catch(() => {});
+    return;
   }
+  if (typeof io === 'undefined') return;
+  try {
+    FB.socket = io(BACKEND, { transports: ['polling', 'websocket'], timeout: 5000, reconnectionAttempts: 3 });
+    FB.socket.on('connect', () => FB.socket.emit('user:online', { role: 'guest' }));
+    FB.socket.on('connect_error', () => {});
+    FB.socket.on('donation:new', data => {
+      const quantity = Number(data.quantity ?? data.qty ?? 0);
+      showToast('New donation', `${data.donorName || 'A donor'} posted ${data.title || 'food'} (${quantity} ${data.unit || ''})`, 'info', 4000);
+      addToActivityFeed('🍱', `${data.donorName || 'A donor'} posted ${data.title || 'food'}`, 'just now');
+      liveAnalyticsRefresh?.();
+    });
+    FB.socket.on('donation:matched', data => {
+      const match = data.match || data;
+      showToast('Donation matched', match.explanation || 'A verified organization was matched.', 'success', 5000);
+      if (match.name) addToActivityFeed('🤖', `${match.name} matched a donation (${match.score}/100)`, 'just now');
+    });
+    FB.socket.on('task:accepted', data => {
+      showToast('Pickup accepted', 'A volunteer accepted a pickup task.', 'info', 4000);
+      if (data.volunteer) addToActivityFeed('🚴', `${data.volunteer} accepted a pickup task`, 'just now');
+      // The organization task list is private and is reloaded with its own auth token.
+      // The public socket event is only a refresh hint; it never carries task details.
+      window.refreshOrganizationHandoffs?.();
+    });
+    FB.socket.on('task:completed', () => {
+      liveAnalyticsRefresh?.();
+      window.refreshOrganizationHandoffs?.();
+    });
+    FB.socket.on('donation:expiring', data => showToast('Donation expiring', `${data.title || 'A donation'} expires soon.`, 'warning', 6000));
+    FB.socket.on('volunteer:location', data => updateTrackingMap(Number(data.lat), Number(data.lng)));
+  } catch (_) {}
 }
-
-// ──────────────────────────────────────
 // UPDATE GLOBAL COUNTER
 // ──────────────────────────────────────
 function updateGlobalCounter(count) {
@@ -138,23 +96,18 @@ function updateGlobalCounter(count) {
 // ──────────────────────────────────────
 // ADD TO ACTIVITY FEED
 // ──────────────────────────────────────
-function addToActivityFeed(icon, html, time) {
+function addToActivityFeed(icon, text, time) {
   const feed = document.getElementById('activityFeed');
   if (!feed) return;
   const item = document.createElement('div');
   item.className = 'activity-item';
-  item.innerHTML = `
-    <div class="activity-avatar">${icon}</div>
-    <div class="activity-text">
-      <div>${html}</div>
-      <div class="activity-time">${time || 'just now'}</div>
-    </div>
-  `;
-  feed.insertBefore(item, feed.firstChild);
-  while (feed.children.length > 6) feed.removeChild(feed.lastChild);
+  const avatar = document.createElement('div'); avatar.className = 'activity-avatar'; avatar.textContent = icon;
+  const body = document.createElement('div'); body.className = 'activity-text';
+  const description = document.createElement('div'); description.textContent = text;
+  const timestamp = document.createElement('div'); timestamp.className = 'activity-time'; timestamp.textContent = time || 'just now';
+  body.append(description, timestamp); item.append(avatar, body); feed.prepend(item);
+  while (feed.children.length > 6) feed.lastElementChild.remove();
 }
-
-// ──────────────────────────────────────
 // NAVIGATION
 // ──────────────────────────────────────
 function initNav() {
@@ -168,7 +121,7 @@ function initNav() {
     });
   }
 
-  if (hamburger && mobileMenu) {
+  if (hamburger && mobileMenu && !hamburger.getAttribute('onclick')) {
     hamburger.addEventListener('click', (e) => {
       e.stopPropagation();
       mobileMenu.classList.toggle('open');
@@ -178,6 +131,24 @@ function initNav() {
         mobileMenu.classList.remove('open');
       }
     });
+  }
+}
+
+// Keep the home-page account action consistent with the signed-in session.
+function initAccountNavigation() {
+  const link = document.getElementById('accountNavLink');
+  if (!link) return;
+
+  try {
+    const token = sessionStorage.getItem('fbIdToken');
+    const role = sessionStorage.getItem('fbUserRole');
+    if (!token || !['ngo', 'volunteer'].includes(role)) return;
+
+    link.href = role === 'ngo' ? 'pages/needs-board.html' : 'pages/volunteer.html';
+    link.textContent = role === 'ngo' ? 'Organization workspace' : 'Volunteer workspace';
+    link.setAttribute('aria-label', `Open ${role === 'ngo' ? 'organization' : 'volunteer'} workspace`);
+  } catch (_) {
+    // Keep the public sign-in link when browser storage is unavailable.
   }
 }
 
@@ -237,7 +208,7 @@ function animateCounter(el, target, duration = 2000, suffix = '') {
 }
 
 function initCounters() {
-  const counters = document.querySelectorAll('[data-count]');
+  const counters = document.querySelectorAll('[data-count]:not([data-live-metric])');
   if (!counters.length) return;
 
   const observer = new IntersectionObserver((entries) => {
@@ -270,185 +241,16 @@ function initScrollReveal() {
 }
 
 // ──────────────────────────────────────
-// AI MATCHING ENGINE
-// ──────────────────────────────────────
-function runAIMatch(donation) {
-  const maxTime = 8 * 3600000;
-  const results = FB.ngos
-    .filter(ngo => ngo.status !== 'full')
-    .map(ngo => {
-      const timeRemaining = Math.max(0, donation.expiry - Date.now());
-      const urgency   = Math.max(0, (1 - timeRemaining / maxTime)) * 40;
-      const distance  = Math.max(0, (1 - ngo.distance / 10)) * 30;
-      const capacity  = (1 - ngo.currentLoad / ngo.capacity) * 20;
-      const preference = 10;
-      const score = Math.round(urgency + distance + capacity + preference);
-      const explanation = `${ngo.name} scored ${score}/100 — nearest match (${ngo.distance}km away), ` +
-        `${Math.round((1 - ngo.currentLoad/ngo.capacity)*100)}% capacity free, ` +
-        `${Math.round(timeRemaining/60000)} min until expiry.`;
-      return { ...ngo, score, explanation };
-    })
-    .sort((a, b) => b.score - a.score);
+// FOOD IDENTIFICATION FEATURE
 
-  return results.slice(0, 3);
-}
-
-// ──────────────────────────────────────
-// FEATURE 1: AI FOOD SCANNER
 // ──────────────────────────────────────
 function initFoodScanner() {
   const scanBtn = document.getElementById('scanFoodBtn');
   if (!scanBtn) return;
-
-  const foodSuggestions = [
-    { type: 'Biryani / Rice Dish', category: 'cooked', expiry: 4, qty: 30, desc: 'Freshly cooked rice-based dish — good condition detected' },
-    { type: 'Bread / Bakery', category: 'bakery', expiry: 6, qty: 15, desc: 'Baked goods detected — moderate freshness' },
-    { type: 'Fresh Vegetables', category: 'fresh', expiry: 12, qty: 10, desc: 'Fresh produce detected — excellent condition' },
-    { type: 'Curry / Dal', category: 'cooked', expiry: 3, qty: 25, desc: 'Cooked curry detected — consume within hours' },
-    { type: 'Fruit Assortment', category: 'fresh', expiry: 24, qty: 8, desc: 'Fresh fruits detected — very good condition' },
-  ];
-
-  scanBtn.addEventListener('click', () => {
-    scanBtn.innerHTML = '🔄 Analyzing...';
-    scanBtn.disabled = true;
-    showToast('🤖 AI Scanner', 'Analyzing food image using MobileNet...', 'info', 3000);
-
-    setTimeout(() => {
-      const result = foodSuggestions[Math.floor(Math.random() * foodSuggestions.length)];
-      const titleInput  = document.getElementById('foodTitle');
-      const catSelect   = document.getElementById('foodCategory');
-      const qtyInput    = document.getElementById('foodQty');
-      const notesInput  = document.getElementById('foodNotes');
-      const expiryInput = document.getElementById('foodExpiry');
-
-      if (titleInput)  titleInput.value  = result.type;
-      if (catSelect)   catSelect.value   = result.category;
-      if (qtyInput)    qtyInput.value    = result.qty;
-      if (notesInput)  notesInput.value  = result.desc;
-      if (expiryInput) {
-        const exp = new Date(Date.now() + result.expiry * 3600000);
-        expiryInput.value = exp.toISOString().slice(0,16);
-      }
-
-      showToast('✅ AI Auto-filled', `Detected: ${result.type} — Form filled automatically!`, 'success', 5000);
-      showAIScanResult(result.type);
-      scanBtn.innerHTML = '📷 Scan Again';
-      scanBtn.disabled = false;
-    }, 2500);
-  });
+  // The actual scanner runs on ai-scanner.html and requires a camera frame.
 }
 
-function showAIScanResult(foodType) {
-  const panel = document.getElementById('aiScanResult');
-  if (!panel) return;
-  panel.style.display = 'block';
-  panel.innerHTML = `
-    <div style="padding:1rem;background:var(--green-50);border-radius:var(--radius-md);border:1px solid rgba(38,168,101,.2)">
-      <p style="font-weight:700;color:var(--green-700);margin-bottom:.5rem">🤖 AI Analysis Complete</p>
-      <p style="font-size:.875rem;color:var(--text-secondary)">Food type: <strong>${foodType}</strong></p>
-      <p style="font-size:.875rem;color:var(--text-secondary)">Freshness: <strong style="color:var(--green-700)">Good ✓</strong></p>
-      <p style="font-size:.875rem;color:var(--text-secondary)">Form auto-filled with detected values.</p>
-    </div>
-  `;
-}
-
-// ──────────────────────────────────────
 // FEATURE 7: VOICE COMMAND DONATION
-// ──────────────────────────────────────
-function initVoiceCommand() {
-  const voiceBtn = document.getElementById('voiceBtn');
-  if (!voiceBtn) return;
-
-  let recognizing = false;
-
-  if (!('webkitSpeechRecognition' in window) && !('SpeechRecognition' in window)) {
-    voiceBtn.title = 'Voice recognition not supported — using demo mode';
-    voiceBtn.addEventListener('click', () => simulateVoiceInput());
-    return;
-  }
-
-  const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-  const recognition = new SpeechRecognition();
-  recognition.continuous = false;
-  recognition.interimResults = false;
-  recognition.lang = 'en-IN';
-
-  voiceBtn.addEventListener('click', () => {
-    if (recognizing) { recognition.stop(); return; }
-    try {
-      recognition.start();
-      recognizing = true;
-      voiceBtn.innerHTML = '🔴 Listening... (tap to stop)';
-      voiceBtn.classList.add('recording');
-      showToast('🎤 Listening', 'Speak now: "I have 30 biryani packets, expires at 3pm"', 'info', 4000);
-    } catch(e) {
-      simulateVoiceInput();
-    }
-  });
-
-  recognition.onresult = (e) => {
-    const transcript = e.results[0][0].transcript;
-    parseVoiceInput(transcript);
-  };
-  recognition.onend = () => {
-    recognizing = false;
-    voiceBtn.innerHTML = '🎤 Voice Donate';
-    voiceBtn.classList.remove('recording');
-  };
-  recognition.onerror = () => {
-    recognizing = false;
-    voiceBtn.innerHTML = '🎤 Voice Donate';
-    voiceBtn.classList.remove('recording');
-    simulateVoiceInput();
-  };
-}
-
-function simulateVoiceInput() {
-  const demos = [
-    "I have 30 biryani packets expires at 3pm available from Banjara Hills",
-    "50 idli sambar portions ready at our Madhapur branch until 1pm",
-    "We have leftover cake boxes 20 pieces good until tonight",
-  ];
-  const demo = demos[Math.floor(Math.random() * demos.length)];
-  showToast('🎤 Demo Voice', `"${demo}"`, 'info', 3000);
-  setTimeout(() => parseVoiceInput(demo), 1000);
-}
-
-function parseVoiceInput(transcript) {
-  const text = transcript.toLowerCase();
-  const qtyMatch = text.match(/(\d+)\s*(packets?|portions?|pieces?|boxes?|kg|plates?|items?)?/);
-  const locationKeywords = ['banjara hills','madhapur','gachibowli','jubilee hills','kondapur','hitech city','hyderabad'];
-  const foodKeywords = {
-    biryani:'cooked', rice:'cooked', curry:'cooked', dal:'cooked', idli:'cooked', sambar:'cooked',
-    bread:'bakery', cake:'bakery', biscuit:'bakery', roti:'bakery',
-    fruit:'fresh', vegetable:'fresh', salad:'fresh', apple:'fresh', banana:'fresh',
-  };
-
-  const titleInput = document.getElementById('foodTitle');
-  const catSelect  = document.getElementById('foodCategory');
-  const qtyInput   = document.getElementById('foodQty');
-  const notesInput = document.getElementById('foodNotes');
-  const addrInput  = document.getElementById('foodAddress');
-
-  for (const [keyword, category] of Object.entries(foodKeywords)) {
-    if (text.includes(keyword)) {
-      if (titleInput) titleInput.value = keyword.charAt(0).toUpperCase() + keyword.slice(1) + ' (Voice)';
-      if (catSelect) catSelect.value = category;
-      break;
-    }
-  }
-
-  if (qtyMatch && qtyInput) qtyInput.value = qtyMatch[1];
-  if (notesInput) notesInput.value = `Voice input: "${transcript}"`;
-
-  const foundLocation = locationKeywords.find(loc => text.includes(loc));
-  if (foundLocation && addrInput) {
-    addrInput.value = foundLocation.replace(/\b\w/g, c => c.toUpperCase()) + ', Hyderabad';
-  }
-
-  showToast('✅ Voice Parsed', 'Form filled from voice command! Please review and submit.', 'success', 5000);
-}
-
 // ──────────────────────────────────────
 // FEATURE 2: LIVE HUNGER HEATMAP
 // ──────────────────────────────────────
@@ -456,312 +258,314 @@ function initHeatmap() {
   const container = document.getElementById('heatmapContainer');
   if (!container) return;
 
-  const counter = document.getElementById('activeCount');
-  function updateLiveCounts() {
-    if (counter) {
-      counter.textContent = Math.floor(Math.random() * 6) + 20;
-    }
+  container.replaceChildren();
+  const mapElement = document.createElement('div');
+  mapElement.id = 'platformMap';
+  mapElement.setAttribute('aria-label', 'OpenStreetMap showing saved donation and request locations');
+  container.appendChild(mapElement);
+
+  const status = document.createElement('p');
+  status.className = 'heatmap-status';
+  status.setAttribute('role', 'status');
+  status.setAttribute('aria-live', 'polite');
+  status.textContent = 'Loading saved locations...';
+  container.appendChild(status);
+
+  if (!window.L) {
+    status.textContent = 'The map library is unavailable. Saved location data was not loaded.';
+    return;
   }
-  setInterval(updateLiveCounts, 4000);
 
-  container.querySelectorAll('.pin-dot').forEach(dot => {
-    setInterval(() => {
-      dot.style.transform = 'scale(1.4)';
-      setTimeout(() => { dot.style.transform = 'scale(1)'; }, 300);
-    }, Math.random() * 5000 + 2000);
-  });
+  const map = L.map(mapElement, { scrollWheelZoom: false }).setView([20.5937, 78.9629], 5);
+  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    maxZoom: 19,
+    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>',
+  }).addTo(map);
+
+  fetch(`${BACKEND}/api/analytics/heatmap`)
+    .then(async response => {
+      const result = await response.json();
+      if (!response.ok || !result.success) throw new Error(result.error || 'Map data unavailable.');
+      const zones = (result.zones || []).filter(zone => Number.isFinite(Number(zone.lat)) && Number.isFinite(Number(zone.lng)));
+      if (!zones.length) {
+        status.textContent = 'No saved donations or requests with coordinates yet.';
+        return;
+      }
+
+      const bounds = [];
+      zones.forEach(zone => {
+        const point = [Number(zone.lat), Number(zone.lng)];
+        const kind = zone.type === 'supply' ? 'Donation' : 'Food request';
+        L.circleMarker(point, {
+          radius: 8,
+          color: zone.type === 'supply' ? '#166534' : '#b91c1c',
+          fillColor: zone.type === 'supply' ? '#22c55e' : '#ef4444',
+          fillOpacity: 0.9,
+          weight: 2,
+        }).addTo(map).bindPopup(kind);
+        bounds.push(point);
+      });
+      map.fitBounds(bounds, { padding: [28, 28], maxZoom: 12 });
+      status.textContent = `${zones.length} saved location${zones.length === 1 ? '' : 's'} shown. Addresses are not displayed on this map.`;
+    })
+    .catch(error => {
+      status.textContent = error.message || 'Map data unavailable.';
+    });
 }
-
-// ──────────────────────────────────────
 // FEATURE 3: DEMAND FORECAST CHART
 // ──────────────────────────────────────
 function initForecastChart() {
   const chartEl = document.getElementById('forecastChart');
   if (!chartEl) return;
-
-  const data = FB.analytics.forecast;
-  const days = FB.analytics.days;
-  const max = Math.max(...data);
-  const container = chartEl.closest ? chartEl.closest('.card-body, .forecast-container') : chartEl.parentElement;
+  const container = chartEl.closest('.card-body, .forecast-container') || chartEl.parentElement;
   if (!container) return;
-
-  container.innerHTML = `
-    <div class="forecast-header">
-      <div class="forecast-title">📈 7-Day Demand Forecast</div>
-      <div class="forecast-legend">
-        <div class="forecast-legend-item"><div class="forecast-legend-dot" style="background:var(--green-500)"></div> Predicted</div>
-        <div class="forecast-legend-item"><div class="forecast-legend-dot" style="background:var(--amber-400)"></div> Surge</div>
-      </div>
-    </div>
-    <div class="bar-chart">
-      ${data.map((val, i) => `
-        <div class="bar-item">
-          <div class="bar-fill" style="height:${(val/max*100)}%;${i === 4 || i === 5 ? 'background:linear-gradient(180deg,var(--amber-400),var(--amber-600))' : ''}">
-            <span class="bar-value">${val}</span>
-          </div>
-          <div class="bar-label">${days[i]}</div>
-        </div>
-      `).join('')}
-    </div>
-    <p style="font-size:.78rem;color:var(--text-muted);margin-top:.5rem">⚡ AI Prediction: Saturday shows 37% surge — pre-notifying 12 volunteers</p>
-  `;
+  container.replaceChildren();
+  const message = document.createElement('p');
+  message.className = 'activity-empty';
+  message.textContent = 'Checking donation history…';
+  container.appendChild(message);
+  fetch(`${BACKEND}/api/analytics/forecast`)
+    .then(async response => {
+      const result = await response.json();
+      if (!response.ok || !result.success) throw new Error(result.error || 'Forecast unavailable.');
+      message.textContent = result.reason || 'The forecasting model is not configured yet.';
+    })
+    .catch(error => { message.textContent = error.message || 'Forecast unavailable.'; });
 }
-
-// ──────────────────────────────────────
 // FEATURE 9: LIVE VOLUNTEER TRACKING
 // ──────────────────────────────────────
 let trackingInterval = null;
 
 function initTracking() {
-  const volunteer = document.querySelector('.tracking-volunteer');
-  if (!volunteer) return;
-
-  const positions = [
-    { left: '24%', top: '58%' }, { left: '32%', top: '52%' },
-    { left: '42%', top: '47%' }, { left: '52%', top: '43%' },
-    { left: '60%', top: '40%' }, { left: '68%', top: '38%' },
-  ];
-
-  let pos = 0;
-  const etaEl = document.querySelector('.tracking-eta');
-
-  if (trackingInterval) clearInterval(trackingInterval);
-  trackingInterval = setInterval(() => {
-    if (pos >= positions.length - 1) {
-      clearInterval(trackingInterval);
-      showToast('📦 Delivery', 'Volunteer has arrived at NGO. Delivery complete!', 'success');
-      if (etaEl) etaEl.innerHTML = '✅ Arrived!';
-      return;
-    }
-    pos++;
-    volunteer.style.left = positions[pos].left;
-    volunteer.style.top  = positions[pos].top;
-    const remaining = positions.length - 1 - pos;
-    if (etaEl) etaEl.innerHTML = `🕐 ETA: ~${remaining * 2} min`;
-  }, 3500);
+  const map = document.querySelector('.tracking-map');
+  if (!map) return;
+  const state = document.createElement('p');
+  state.className = 'tracking-empty';
+  state.textContent = 'A task must be selected before live location can be shown.';
+  map.replaceChildren(state);
 }
 
-// Update tracking map from Socket.io GPS data
 function updateTrackingMap(lat, lng) {
-  // If there's a live tracking map on the page, update volunteer dot
-  const vol = document.querySelector('.tracking-volunteer');
-  if (!vol || !lat || !lng) return;
-  // Convert GPS coords to % position (simplified for demo)
-  // In production, use Google Maps API
+  const map = document.querySelector('.tracking-map');
+  if (!map || !Number.isFinite(Number(lat)) || !Number.isFinite(Number(lng))) return;
+  map.dataset.latitude = String(lat);
+  map.dataset.longitude = String(lng);
+  const state = map.querySelector('.tracking-empty');
+  if (state) state.textContent = `Last volunteer location: ${Number(lat).toFixed(5)}, ${Number(lng).toFixed(5)}`;
 }
-
-// ──────────────────────────────────────
 // DONOR FORM SUBMISSION — Calls Backend API
 // ──────────────────────────────────────
 function initDonorForm() {
   const form = document.getElementById('donorForm');
   if (!form) return;
-
-  form.addEventListener('submit', async (e) => {
-    e.preventDefault();
-
-    const required = form.querySelectorAll('[required]');
-    let valid = true;
-    required.forEach(input => {
-      if (!input.value.trim()) {
-        input.style.borderColor = 'var(--red-500)';
-        input.style.boxShadow = '0 0 0 3px rgba(239,68,68,.15)';
-        valid = false;
-      } else {
-        input.style.borderColor = '';
-        input.style.boxShadow = '';
-      }
-    });
-
-    if (!valid) {
-      showToast('⚠️ Incomplete', 'Please fill all required fields.', 'warning');
+  form.addEventListener('submit', async event => {
+    event.preventDefault();
+    if (!form.reportValidity()) return;
+    if (window.foodBridgePhotoNeedsAnalysis) {
+      showToast('Analyze or clear the photo', 'Analyze this photo before posting, or clear it to enter a donation manually.', 'error', 7000);
+      document.getElementById('cameraResults')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
       return;
     }
-
-    const submitBtn = form.querySelector('[type="submit"]');
-    const originalText = submitBtn.innerHTML;
-    submitBtn.innerHTML = '⏳ Running AI Match...';
-    submitBtn.disabled = true;
-
-    showToast('🤖 AI Matching', 'Finding best NGO match...', 'info', 2000);
-
-    // Collect form data
-    const formData = {
-      donorName: form.querySelector('input[type="text"]')?.value || 'Donor',
-      donorPhone: form.querySelector('input[type="tel"]')?.value || '',
-      title: document.getElementById('foodTitle')?.value || '',
-      category: document.getElementById('foodCategory')?.value || 'cooked',
-      quantity: parseInt(document.getElementById('foodQty')?.value || '0'),
-      unit: document.getElementById('foodUnit')?.value || 'packets',
-      expiryTime: new Date(document.getElementById('foodExpiry')?.value || Date.now() + 4 * 3600000).getTime(),
-      location: { address: document.getElementById('foodAddress')?.value || 'Hyderabad', lat: 17.4126, lng: 78.4405 },
-      notes: document.getElementById('foodNotes')?.value || '',
+    if (window.foodBridgeDonationBlocked) {
+      showToast('Donation blocked for inspection', 'The photo did not identify food or flagged possible serving evidence or another visible concern. Inspect the actual food. Do not donate it if it is served, spoiled, contaminated, or unsafe.', 'error', 7000);
+      document.getElementById('cameraResults')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      return;
+    }
+    const button = form.querySelector('[type="submit"]');
+    const originalText = button?.textContent || 'Post Donation';
+    if (button) { button.disabled = true; button.textContent = 'Saving donation…'; }
+    const fields = {
+      donorName: form.querySelector('input[type="text"]')?.value.trim() || '',
+      donorPhone: form.querySelector('input[type="tel"]')?.value.trim() || '',
+      donorSmsConsent: document.getElementById('donorSmsConsent')?.checked === true,
+      donorConfirmsUntouched: document.getElementById('donorConfirmsUntouched')?.checked === true,
+      donorConfirmsInspected: document.getElementById('donorConfirmsInspected')?.checked === true,
+      title: document.getElementById('foodTitle')?.value.trim() || '',
+      category: document.getElementById('foodCategory')?.value || '',
+      quantity: Number(document.getElementById('foodQty')?.value),
+      unit: document.getElementById('foodUnit')?.value || 'items',
+      availableFrom: new Date(document.getElementById('foodPickupTime')?.value || '').getTime(),
+      expiryTime: new Date(document.getElementById('foodExpiry')?.value || '').getTime(),
+      location: { address: document.getElementById('foodAddress')?.value.trim() || '', ...(Number.isFinite(Number(document.getElementById('pickupLat')?.value)) && document.getElementById('pickupLat')?.value !== '' ? { lat: Number(document.getElementById('pickupLat').value) } : {}), ...(Number.isFinite(Number(document.getElementById('pickupLng')?.value)) && document.getElementById('pickupLng')?.value !== '' ? { lng: Number(document.getElementById('pickupLng').value) } : {}) },
+      description: document.getElementById('foodNotes')?.value.trim() || '',
     };
-
-    // Try real API first
+    if (fields.donorSmsConsent && !/^\+[1-9]\d{7,14}$/.test(fields.donorPhone)) {
+      showToast('Add your country code', 'For SMS updates, enter the phone number with + and country code, such as +14155552671.', 'warning', 7000);
+      document.getElementById('donorPhone')?.focus();
+      if (button) { button.disabled = false; button.textContent = originalText; }
+      return;
+    }
     try {
-      const response = await fetch(BACKEND + '/api/donations', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(formData),
+      const response = await fetch(`${BACKEND}/api/donations`, {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(fields),
       });
       const result = await response.json();
-      if (result.success) {
-        showToast('📬 NGO Found', `AI matched your donation! Score: ${result.urgencyScore || 87}/100`, 'success', 3000);
-      }
-    } catch (e) {
-      // Backend not running — demo mode
-      showToast('📬 NGO Found', 'Hope Kitchen matched — 0.8km away, 87/100 score!', 'success', 3000);
-    }
-
-    setTimeout(() => {
-      submitBtn.innerHTML = '📍 Notifying Volunteers...';
-    }, 1500);
-
-    setTimeout(() => {
+      if (!response.ok || !result.success) throw new Error(result.error || 'The donation could not be saved.');
       const formContainer = document.getElementById('donorFormContainer');
-      const successState  = document.getElementById('donorSuccess');
+      const successState = document.getElementById('donorSuccess');
+      const resultText = successState?.querySelector('[data-donation-result]');
+      if (resultText) resultText.textContent = result.match?.best
+        ? `Saved and matched with ${result.match.best.name} (score ${result.match.best.score}/100).`
+        : 'Saved. No verified organization is currently available for matching.';
       if (formContainer) formContainer.style.display = 'none';
-      if (successState)  successState.style.display  = 'block';
-      submitBtn.innerHTML = originalText;
-      submitBtn.disabled  = false;
-      showToast('🎉 Posted!', 'Your donation is live. Volunteers being notified.', 'success', 6000);
-    }, 3000);
-  });
-
-  form.querySelectorAll('input, select, textarea').forEach(el => {
-    el.addEventListener('input', () => {
-      el.style.borderColor = '';
-      el.style.boxShadow = '';
-    });
+      if (successState) successState.style.display = 'block';
+      showToast('Donation saved', result.match?.best ? `Matched with ${result.match.best.name}.` : 'No verified organization is available for matching yet.', 'success', 6000);
+    } catch (error) {
+      showToast('Could not post donation', error.message || 'Check the details and try again.', 'error', 6000);
+    } finally {
+      if (button) { button.disabled = false; button.textContent = originalText; }
+    }
   });
 }
-
-// ──────────────────────────────────────
 // VOLUNTEER TASK ACTIONS
 // ──────────────────────────────────────
 function initTaskActions() {
-  document.querySelectorAll('.task-accept-btn').forEach(btn => {
-    btn.addEventListener('click', function() {
-      const card = this.closest('.task-card');
-      if (!card) return;
-      const badge = card.querySelector('.badge');
-
-      this.innerHTML = '✅ Accepted';
-      this.disabled = true;
-      this.style.opacity = '.7';
-
-      if (badge) {
-        badge.className = 'badge badge-amber badge-pulse';
-        badge.innerHTML = '🚴 En Route';
+  if (document.body.dataset.taskActionsBound) return;
+  document.body.dataset.taskActionsBound = 'true';
+  document.body.addEventListener('click', async event => {
+    const accept = event.target.closest('.task-accept-btn');
+    const statusButton = event.target.closest('.task-status-btn');
+    const button = accept || statusButton;
+    if (!button) return;
+    const card = button.closest('.task-card');
+    if (!card) return;
+    const token = sessionStorage.getItem('fbIdToken') || '';
+    if (!token) { showToast('Sign in required', 'Sign in with a verified volunteer account before managing pickups.', 'error'); return; }
+    const actionStatus = document.getElementById('taskActionStatus');
+    const previousLabel = button.textContent;
+    button.disabled = true;
+    if (actionStatus) {
+      actionStatus.hidden = false;
+      actionStatus.classList.remove('error');
+      actionStatus.textContent = accept ? 'Saving pickup acceptance…' : statusButton.dataset.nextStatus === 'delivered' ? 'Saving delivery confirmation…' : 'Saving pickup update…';
+    }
+    try {
+      if (accept) {
+        const response = await fetch(`${BACKEND}/api/tasks`, {
+          method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+          body: JSON.stringify({ donationId: card.dataset.donationId }),
+        });
+        const result = await response.json().catch(() => ({}));
+        if (!response.ok || !result.success) throw new Error(result.error || 'Could not accept this task.');
+        if (actionStatus) actionStatus.textContent = 'Pickup accepted and saved. This is now your active task.';
+        await window.loadVolunteerTasks?.();
+      } else {
+        const nextStatus = statusButton.dataset.nextStatus;
+        const response = await fetch(`${BACKEND}/api/tasks/${encodeURIComponent(statusButton.dataset.taskId)}/status`, {
+          method: 'PUT', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` }, body: JSON.stringify({ status: nextStatus }),
+        });
+        const result = await response.json().catch(() => ({}));
+        if (!response.ok || !result.success) throw new Error(result.error || `The server could not save this update (HTTP ${response.status}).`);
+        if (actionStatus) actionStatus.textContent = result.unchanged
+          ? (nextStatus === 'delivered' ? 'Delivery was already confirmed and saved.' : 'This pickup status was already saved.')
+          : (nextStatus === 'picked_up' ? 'Pickup confirmed and saved.' : nextStatus === 'cancelled' ? 'Pickup cancelled and saved.' : 'Delivery confirmed and saved. The pickup is now complete.');
+        const refreshTasks = window.loadVolunteerTasks?.();
+        // The update is already committed; do not keep the action handler waiting
+        // for the follow-up list refresh before completing the visible response.
+        if (nextStatus === 'picked_up') await refreshTasks;
       }
-
-      showToast('🚴 Task Accepted', 'Route opened. Pickup in ~8 minutes.', 'success');
-      setTimeout(() => showToast('📍 Navigation', 'Head to: Spice Garden Restaurant, Banjara Hills', 'info', 5000), 800);
-
-      // Try sending via backend
-      fetch(BACKEND + '/api/tasks', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ volunteerId: 'v_demo', donationId: 'd001', ngoId: 'n001' }),
-      }).catch(() => {});
-    });
-  });
-
-  document.querySelectorAll('.task-complete-btn').forEach(btn => {
-    btn.addEventListener('click', function() {
-      const card = this.closest('.task-card');
-      if (!card) return;
-      this.innerHTML = '✅ Delivered!';
-      this.disabled = true;
-      this.className = 'btn btn-sm btn-primary';
-      const progress = card.querySelector('.progress-bar-fill');
-      if (progress) progress.style.width = '100%';
-      showToast('🎉 Delivered!', '+45 points earned. CO2 saved: 1.2kg. Thank you! 🌱', 'success', 6000);
-    });
+    } catch (error) {
+      button.disabled = false;
+      button.textContent = previousLabel;
+      if (actionStatus) {
+        actionStatus.hidden = false;
+        actionStatus.classList.add('error');
+        actionStatus.textContent = `Task update failed: ${error.message || 'Please check your connection and try again.'}`;
+      } else showToast('Task update failed', 'Please check your connection and try again.', 'error');
+    }
   });
 }
 
-// ──────────────────────────────────────
+function initVolunteerTasks() {
+  const grid = document.querySelector('.tasks-grid');
+  if (!grid) return;
+  const loadingMessage = document.createElement('p'); loadingMessage.className = 'activity-empty';
+  const showMessage = text => { const message = document.createElement('p'); message.className = 'activity-empty'; message.textContent = text; grid.replaceChildren(message); };
+  const authHeaders = { Authorization: `Bearer ${sessionStorage.getItem('fbIdToken') || ''}` };
+  window.loadVolunteerTasks = async () => {
+    if (!sessionStorage.getItem('fbIdToken')) { showMessage('Sign in as a verified volunteer to view and accept pickups.'); return; }
+    loadingMessage.textContent = 'Loading your current pickup…'; grid.replaceChildren(loadingMessage);
+    try {
+      const activeResponse = await fetch(`${BACKEND}/api/tasks/active`, { headers: authHeaders, cache: 'no-store' });
+      const activeResult = await activeResponse.json();
+      if (!activeResponse.ok || !activeResult.success) throw new Error(activeResult.error || 'Your pickup status is unavailable.');
+      const activeTasks = activeResult.tasks || (activeResult.task ? [activeResult.task] : []);
+      if (activeTasks.length) {
+        const cards = activeTasks.map(task => {
+          const card = document.createElement('article'); card.className = 'task-card';
+          const title = document.createElement('h3'); title.textContent = activeTasks.length === 1 ? 'Your active pickup' : 'Active pickup to finish';
+          const details = document.createElement('p'); details.textContent = `${task.donation?.title || 'Food pickup'} · ${task.donation?.quantity ?? 'Quantity pending'} ${task.donation?.unit || 'items'} · Status: ${String(task.status).replaceAll('_', ' ')} · Complete or cancel this pickup before accepting another.`;
+          const taskIdLabel = document.createElement('p'); taskIdLabel.className = 'muted'; taskIdLabel.textContent = 'Task ID: ' + String(task.id);
+          const actions = document.createElement('div'); actions.className = 'task-actions';
+          const track = document.createElement('a'); track.className = 'btn btn-outline btn-sm'; track.href = `live-tracking.html?taskId=${encodeURIComponent(task.id)}`; track.textContent = 'Open live map';
+          actions.append(track);
+          if (task.status === 'accepted') {
+            const pickedUp = document.createElement('button'); pickedUp.type = 'button'; pickedUp.className = 'btn btn-primary btn-sm task-status-btn'; pickedUp.dataset.taskId = task.id; pickedUp.dataset.nextStatus = 'picked_up'; pickedUp.textContent = 'Confirm pickup';
+            const cancel = document.createElement('button'); cancel.type = 'button'; cancel.className = 'btn btn-outline btn-sm task-status-btn'; cancel.dataset.taskId = task.id; cancel.dataset.nextStatus = 'cancelled'; cancel.textContent = 'Cancel pickup';
+            actions.append(pickedUp, cancel);
+          } else {
+            const delivered = document.createElement('button'); delivered.type = 'button'; delivered.className = 'btn btn-primary btn-sm task-status-btn'; delivered.dataset.taskId = task.id; delivered.dataset.nextStatus = 'delivered'; delivered.textContent = 'Confirm delivery';
+            actions.append(delivered);
+          }
+          card.append(title, details, taskIdLabel, actions); return card;
+        });
+        if (activeTasks.length > 1) {
+          const notice = document.createElement('p'); notice.className = 'activity-empty'; notice.textContent = 'These pickups were already active before the one-pickup limit. Finish or cancel them to return to the single-pickup flow.';
+          grid.replaceChildren(notice, ...cards);
+        } else grid.replaceChildren(...cards);
+        return;
+      }
+
+      loadingMessage.textContent = 'Loading matched donations…'; grid.replaceChildren(loadingMessage);
+      const response = await fetch(`${BACKEND}/api/donations?status=matched`, { cache: 'no-store' });
+      const result = await response.json();
+      if (!response.ok || !result.success) throw new Error(result.error || 'Tasks are unavailable.');
+      const tasks = result.donations || [];
+      if (!tasks.length) { showMessage('No matched donations are available for pickup yet.'); return; }
+      const cards = tasks.map(donation => {
+        const card = document.createElement('article'); card.className = 'task-card'; card.dataset.donationId = donation.id;
+        const title = document.createElement('h3'); title.textContent = donation.title || 'Food donation';
+        const details = document.createElement('p');
+        const expiry = Number(donation.expiryTime);
+        details.textContent = `${donation.quantity} ${donation.unit || 'items'} · Matched to ${donation.receivingOrganization || 'a verified organization'} by FoodBridge · ${Number.isFinite(expiry) ? `Available until ${new Date(expiry).toLocaleString()}` : 'Pickup window not available'}`;
+        const actions = document.createElement('div'); actions.className = 'task-actions';
+        const accept = document.createElement('button'); accept.type = 'button'; accept.className = 'btn btn-primary btn-sm task-accept-btn'; accept.textContent = 'Accept pickup';
+        actions.append(accept); card.append(title, details, actions); return card;
+      });
+      grid.replaceChildren(...cards);
+    } catch (error) { showMessage(error.message || 'Could not load matched donations.'); }
+  };
+  window.loadVolunteerTasks();
+}
 // DASHBOARD: CLAIM BUTTONS
 // ──────────────────────────────────────
 function initClaimButtons() {
-  document.querySelectorAll('.claim-btn').forEach(btn => {
-    btn.addEventListener('click', function() {
-      this.innerHTML = '✅ Claimed';
-      this.disabled = true;
-      this.className = 'btn btn-sm btn-outline';
-      showToast('✅ Claimed', 'Donation claimed! Volunteers being assigned.', 'success');
-    });
+  if (document.body.dataset.claimActionsBound) return;
+  document.body.dataset.claimActionsBound = 'true';
+  document.body.addEventListener('click', async event => {
+    const button = event.target.closest('.claim-btn');
+    if (!button) return;
+    const donationId = button.dataset.donationId;
+    if (!donationId) return;
+    const token = sessionStorage.getItem('fbIdToken') || '';
+    if (!token) { showToast('Sign in required', 'Sign in with a verified organization account to claim a donation.', 'error'); return; }
+    button.disabled = true;
+    try {
+      const response = await fetch(`${BACKEND}/api/donations/${encodeURIComponent(donationId)}/status`, {
+        method: 'PUT', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+        body: JSON.stringify({ status: 'matched' }),
+      });
+      const result = await response.json();
+      if (!response.ok || !result.success) throw new Error(result.error || 'Could not claim this donation.');
+      button.textContent = 'Claimed'; showToast('Donation claimed', 'The status has been saved.', 'success');
+    } catch (error) {
+      button.disabled = false; showToast('Could not claim donation', error.message || 'Please try again.', 'error');
+    }
   });
 }
-
-// ──────────────────────────────────────
 // NEEDS BOARD: PLEDGE BUTTONS — with real SMS
 // ──────────────────────────────────────
-function initPledgeButtons() {
-  document.querySelectorAll('.pledge-btn').forEach(btn => {
-    btn.addEventListener('click', async function() {
-      const card = this.closest('.need-card');
-      if (!card) return;
-      const progress = card.querySelector('.progress-bar-fill');
-      const current  = card.querySelector('.need-current');
-      const total    = card.querySelector('.need-total');
 
-      this.innerHTML = '✅ Pledged! Reminder set';
-      this.disabled = true;
-      this.className = 'btn btn-outline w-full';
-
-      if (progress && current && total) {
-        const totalVal = parseInt(total.textContent) || 50;
-        const newVal   = Math.min(parseInt(current.textContent) + 10, totalVal);
-        current.textContent = newVal;
-        const pct = Math.round((newVal/totalVal)*100);
-        progress.style.width = pct + '%';
-        const pctEl = card.querySelector('.need-progress-label span:last-child');
-        if (pctEl) pctEl.textContent = pct + '%';
-      }
-
-      // Try sending SMS via backend
-      try {
-        await fetch(BACKEND + '/api/needs/nb001/pledge', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ donorName: 'Demo Donor', amount: 10 }),
-        });
-      } catch (e) {}
-
-      showToast('🤝 Pledged!', "You'll get a reminder 2 hours before the need deadline.", 'success', 6000);
-    });
-  });
-}
-
-// ──────────────────────────────────────
-// FEATURE 4: CARBON PASSPORT SHARE
-// ──────────────────────────────────────
-function initCarbonPassport() {
-  document.querySelectorAll('.share-passport-btn').forEach(btn => {
-    btn.addEventListener('click', () => {
-      const text = "🌱 I've saved 847 meals and prevented 2.1 tonnes of CO₂ as a FoodBridge Ultra volunteer! Join me. #ZeroFoodWaste";
-      if (navigator.share) {
-        navigator.share({ title: 'My FoodBridge Carbon Passport', text, url: window.location.href })
-          .catch(() => copyToClipboard(text));
-      } else {
-        copyToClipboard(text);
-      }
-    });
-  });
-}
-
-function copyToClipboard(text) {
-  navigator.clipboard.writeText(text).then(() => {
-    showToast('📋 Copied!', 'Impact card text copied to clipboard. Share on LinkedIn or WhatsApp!', 'info');
-  }).catch(() => {
-    showToast('📋 Share', 'Copy this: ' + text.substring(0, 60) + '...', 'info');
-  });
-}
-
-// ──────────────────────────────────────
 // EXPIRY COUNTDOWN TIMERS
 // ──────────────────────────────────────
 function initExpiryTimers() {
@@ -800,48 +604,14 @@ function initExpiryTimers() {
 function initActivityFeed() {
   const feed = document.getElementById('activityFeed');
   if (!feed) return;
-
-  const activities = [
-    { icon: '🍛', text: '<strong>Golden Biryani House</strong> donated 45 meals → matched to Hope Kitchen in 43 seconds', time: 'just now' },
-    { icon: '🚴', text: '<strong>Priya S.</strong> picked up 30kg vegetables from Fresh Farms', time: '2 min ago' },
-    { icon: '✅', text: '<strong>Community Care</strong> received 30kg dal & rice — 60 people fed', time: '4 min ago' },
-    { icon: '⚡', text: '<strong>AI Alert:</strong> 3 donations near Madhapur expiring in 45min — volunteers mobilized', time: '6 min ago' },
-    { icon: '🎉', text: '<strong>FoodBridge</strong> milestone: 1,280 total meals saved this month!', time: '8 min ago' },
-    { icon: '🔗', text: '<strong>Bundle engine</strong> grouped 3 pickups for Alex J. — saving 12km of travel', time: '10 min ago' },
-    { icon: '📊', text: '<strong>Surge alert:</strong> Weekend demand forecast 40% above average — 8 volunteers pre-notified', time: '12 min ago' },
-    { icon: '🌱', text: '<strong>Carbon milestone:</strong> 3.2 tonnes CO2 prevented this month!', time: '15 min ago' },
-    { icon: '🤖', text: '<strong>AI Matched:</strong> Sunrise Food Bank ← 25 bread loaves from Golden Bakery (Score: 74)', time: '18 min ago' },
-  ];
-
-  let idx = 0;
-  function addActivity() {
-    const act = activities[idx % activities.length];
-    addToActivityFeed(act.icon, act.text, act.time);
-    idx++;
-  }
-
-  for (let i = 0; i < 4; i++) addActivity();
-  setInterval(addActivity, 7000);
+  feed.replaceChildren();
+  const empty = document.createElement('p');
+  empty.className = 'activity-empty';
+  empty.textContent = 'New donation and delivery activity will appear here.';
+  feed.appendChild(empty);
 }
 
 // ──────────────────────────────────────
-// HOME PAGE AUTO-DEMO TOASTS
-// ──────────────────────────────────────
-function initAutoDemoToasts() {
-  if (!document.getElementById('hero')) return;
-
-  const demos = [
-    { delay: 2500,  title: '🍛 New Donation', msg: 'Spice Garden: 40 biryani packets → AI matching...', type: 'info' },
-    { delay: 5500,  title: '🤖 AI Matched',   msg: 'Hope Kitchen (0.8km) — Score: 87/100. Alerting volunteers!', type: 'success' },
-    { delay: 9000,  title: '🚴 Task Accepted', msg: 'Alex J. accepted task. ETA: 8 mins. Live tracking active.', type: 'info' },
-    { delay: 13000, title: '✅ Delivered!',    msg: '40 meals delivered. 40 people fed. CO2 saved: 2.1kg 🌱', type: 'success' },
-    { delay: 18000, title: '⚡ Surge Alert',   msg: 'AI predicts 40% demand surge Saturday. Pre-notifying 8 volunteers.', type: 'warning' },
-    { delay: 24000, title: '🔗 Bundle Route',  msg: 'AI grouped 3 donations into 1 route. Alex J. saving 12km!', type: 'info' },
-  ];
-
-  demos.forEach(d => setTimeout(() => showToast(d.title, d.msg, d.type, 4500), d.delay));
-}
-
 // ──────────────────────────────────────
 // DASHBOARD WEEKLY CHART (Canvas)
 // ──────────────────────────────────────
@@ -852,6 +622,15 @@ function initDashboardChart() {
   const data   = FB.analytics.weeklyData;
   const labels = FB.analytics.days;
   const max    = Math.max(...data);
+
+  if (!data.length || !data.some(value => Number(value) > 0)) {
+    const ctx = canvas.getContext('2d');
+    canvas.width = canvas.offsetWidth || 500; canvas.height = 180;
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.fillStyle = '#6b7280'; ctx.font = '14px DM Sans, sans-serif';
+    ctx.fillText('No deliveries recorded in the last 7 days.', 16, 32);
+    return;
+  }
 
   requestAnimationFrame(() => {
     canvas.width  = canvas.offsetWidth  || 500;
@@ -938,57 +717,51 @@ function initFoodStory() {
 // NGO VOLUNTEER STATUS LIVE UPDATE
 // ──────────────────────────────────────
 function initLiveVolunteers() {
-  const statusEls = document.querySelectorAll('[data-volunteer-status]');
-  if (!statusEls.length) return;
-
-  const statuses = ['available', 'en_route', 'delivering'];
-  const labels = {
-    available: { text: '🟢 Available', cls: 'badge badge-green' },
-    en_route:  { text: '🟡 En Route',  cls: 'badge badge-amber' },
-    delivering:{ text: '🔵 Delivering', cls: 'badge badge-blue badge-pulse' },
-  };
-
-  setInterval(() => {
-    statusEls.forEach(el => {
-      if (Math.random() > 0.8) {
-        const newStatus = statuses[Math.floor(Math.random() * statuses.length)];
-        el.dataset.volunteerStatus = newStatus;
-        const lbl = labels[newStatus];
-        el.textContent = lbl.text;
-        el.className = lbl.cls;
-      }
-    });
-  }, 8000);
+  // Volunteer status is driven by task events; never rotate placeholder states.
 }
 
 // ──────────────────────────────────────
 // GLOBAL LIVE COUNTER (Firebase/polling)
 // ──────────────────────────────────────
+let liveAnalyticsTimer = null;
+let liveAnalyticsRefresh = null;
+
 function initGlobalCounter() {
-  const el = document.getElementById('globalMealCount');
-  if (!el) return;
-
-  // Try real analytics from backend
-  fetch(BACKEND + '/api/analytics/summary')
-    .then(r => r.json())
-    .then(data => {
-      if (data.analytics?.totalMealsSaved) {
-        FB.mealCount = data.analytics.totalMealsSaved;
-        el.textContent = FB.mealCount.toLocaleString();
-      }
+  const refresh = () => fetch(`${BACKEND}/api/analytics/summary`)
+    .then(async response => {
+      const data = await response.json();
+      if (!response.ok || !data.success || !data.analytics) throw new Error(data.error || 'Analytics unavailable');
+      const analytics = data.analytics;
+      const values = {
+        totalMealsSaved: analytics.totalMealsSaved,
+        totalDelivered: analytics.totalDelivered,
+        totalDonations: analytics.totalDonations,
+        totalVolunteers: analytics.totalVolunteers,
+        activeDonations: analytics.activeDonations,
+        volunteersAssigned: analytics.volunteersAssigned,
+        ngoPartners: analytics.ngoPartners,
+        totalCO2Saved: analytics.totalCO2Saved,
+        avgMatchTime: analytics.avgMatchTime,
+      };
+      FB.analytics.weeklyData = Array.isArray(analytics.weeklyData) ? analytics.weeklyData.map(value => Number(value) || 0) : [];
+      FB.analytics.days = Array.isArray(analytics.weeklyLabels) ? analytics.weeklyLabels.map(String) : [];
+      FB.mealCount = Number(values.totalMealsSaved) || 0;
+      document.querySelectorAll('[data-live-metric]').forEach(element => {
+        const value = values[element.dataset.liveMetric];
+        if (value === null || value === undefined || !Number.isFinite(Number(value))) {
+          element.textContent = '—';
+          return;
+        }
+        element.textContent = Number(value).toLocaleString() + (element.dataset.suffix || '');
+      });
+      const globalCount = document.getElementById('globalMealCount');
+      if (globalCount) globalCount.textContent = FB.mealCount.toLocaleString();
+      initDashboardChart();
     })
-    .catch(() => {});
-
-  // Auto-increment for demo
-  setInterval(() => {
-    if (Math.random() > 0.7) {
-      FB.mealCount += Math.floor(Math.random() * 3) + 1;
-      updateGlobalCounter(FB.mealCount);
-    }
-  }, 5000);
+    .catch(error => console.warn('[FoodBridge] Live analytics unavailable:', error.message));
+  refresh();
+  window.setInterval(refresh, 30000);
 }
-
-// ──────────────────────────────────────
 // SMOOTH PAGE TRANSITIONS
 // ──────────────────────────────────────
 function initPageTransitions() {
@@ -1015,305 +788,308 @@ function initPageTransitions() {
 // GENERATE REPORT BUTTON
 // ──────────────────────────────────────
 function initReportButton() {
-  document.querySelectorAll('[data-report]').forEach(btn => {
-    btn.addEventListener('click', async () => {
-      showToast('📊 Generating...', 'Building your AI impact report — this takes 2-3 seconds.', 'info', 3000);
+  document.querySelectorAll('[data-report]').forEach(button => {
+    button.addEventListener('click', async () => {
+      const ngoId = button.dataset.ngoId;
+      if (!ngoId) {
+        showToast('Organization ID required', 'Add the registered organization ID to this report button.', 'warning');
+        return;
+      }
+      button.disabled = true;
       try {
-        await fetch(BACKEND + '/api/reports/n001');
-      } catch (e) {}
-      setTimeout(() => {
-        showToast('📄 Report Ready!', 'PDF emailed to admin@hopekitchen.org. Check your inbox!', 'success', 6000);
-      }, 2500);
+        const response = await fetch(`${BACKEND}/api/reports/${encodeURIComponent(ngoId)}`);
+        const result = await response.json();
+        if (!response.ok || !result.success) throw new Error(result.error || 'Could not generate report.');
+        showToast('Report generated', `${result.report.deliveries} deliveries and ${result.report.mealsReceived} meals in saved records.`, 'success', 6000);
+      } catch (error) {
+        showToast('Could not generate report', error.message || 'Please try again.', 'error');
+      } finally {
+        button.disabled = false;
+      }
     });
   });
 }
-
-// ──────────────────────────────────────
 // NEEDS FORM SUBMISSION
 // ──────────────────────────────────────
+function appendPostedNeed(need) {
+  const grid = document.getElementById('activeNeedsGrid');
+  if (!grid || !need) return;
+  const card = document.createElement('article');
+  card.className = 'need-card reveal visible';
+  card.dataset.needId = need.id;
+  const addText = (className, text) => {
+    const element = document.createElement('div');
+    element.className = className;
+    element.textContent = text;
+    card.appendChild(element);
+    return element;
+  };
+  addText('need-org', need.ngoName || 'Organization');
+  addText('need-title', need.title || 'Food request');
+  addText('need-desc', need.description || '');
+  const categoryLabels = { cooked: 'Cooked meals', fresh: 'Fresh produce', bakery: 'Bakery', packaged: 'Packaged food', dairy: 'Dairy' };
+  const meta = addText('need-meta', categoryLabels[need.category] || 'Food');
+  if (need.deadline && Number.isFinite(Number(need.deadline))) {
+    const date = new Date(Number(need.deadline));
+    meta.textContent += ` · Due ${date.toLocaleString()}`;
+  }
+  const total = Math.max(0, Number(need.quantity) || 0);
+  const fulfilled = Math.min(total, Math.max(0, Number(need.fulfilled) || 0));
+  const progress = document.createElement('div');
+  progress.className = 'need-progress';
+  const label = document.createElement('div');
+  label.className = 'need-progress-label';
+  label.textContent = `Fulfilled: ${fulfilled} / ${total} ${need.unit || 'units'}`;
+  progress.appendChild(label);
+  const bar = document.createElement('div');
+  bar.className = 'progress-bar-container';
+  const fill = document.createElement('div');
+  fill.className = 'progress-bar-fill';
+  fill.style.width = `${total ? Math.round(fulfilled / total * 100) : 0}%`;
+  bar.appendChild(fill);
+  progress.appendChild(bar);
+  card.appendChild(progress);
+  const pledge = document.createElement('button');
+  pledge.type = 'button';
+  pledge.className = 'btn btn-amber w-full pledge-btn';
+  pledge.textContent = 'Pledge to fulfill';
+  pledge.disabled = fulfilled >= total;
+  pledge.addEventListener('click', async () => {
+    const donorName = window.prompt('Your name to include with this pledge:');
+    if (!donorName?.trim()) return;
+    pledge.disabled = true;
+    try {
+      const response = await fetch(`${BACKEND}/api/needs/${encodeURIComponent(need.id)}/pledge`, {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ donorName: donorName.trim(), amount: Math.min(10, total - fulfilled) }),
+      });
+      const result = await response.json();
+      if (!response.ok || !result.success) throw new Error(result.error || 'Pledge could not be saved.');
+      const updated = Math.min(total, fulfilled + Number(result.amount || 0));
+      label.textContent = `Fulfilled: ${updated} / ${total} ${need.unit || 'units'}`;
+      fill.style.width = `${total ? Math.round(updated / total * 100) : 0}%`;
+      pledge.textContent = 'Pledge saved';
+      pledge.disabled = updated >= total;
+      showToast('Pledge saved', 'Your pledge has been recorded.', 'success');
+    } catch (error) {
+      pledge.disabled = false;
+      showToast('Could not save pledge', error.message || 'Please try again.', 'error');
+    }
+  });
+  card.appendChild(pledge);
+  grid.appendChild(card);
+}
 function initNeedsForm() {
   const needsForm = document.querySelector('form[data-needs-form]');
   if (!needsForm) return;
+  const deadlineInput = needsForm.elements.namedItem('deadline');
+  if (deadlineInput) {
+    const localDateTimeValue = date => {
+      const local = new Date(date.getTime() - date.getTimezoneOffset() * 60000);
+      return local.toISOString().slice(0, 16);
+    };
+    const earliest = Math.ceil(Date.now() / 60000) * 60000 + 5 * 60000;
+    deadlineInput.min = localDateTimeValue(new Date(earliest));
+    if (!deadlineInput.value) deadlineInput.value = localDateTimeValue(new Date(earliest + 55 * 60000));
+    deadlineInput.addEventListener('input', () => deadlineInput.setCustomValidity(''));
+  }
   needsForm.addEventListener('submit', async (e) => {
     e.preventDefault();
-    showToast('📋 Need Posted!', 'Your request is live on the Needs Board. Matching donors notified.', 'success');
-    needsForm.reset();
+    const fields = new FormData(needsForm);
+    const requestedBy = new Date(String(fields.get('deadline') || '')).getTime();
+    if (!Number.isFinite(requestedBy) || requestedBy < Date.now() + 5 * 60000) {
+      if (deadlineInput) {
+        deadlineInput.setCustomValidity('Choose a needed-by time at least five minutes from now.');
+        deadlineInput.reportValidity();
+      }
+      showToast('Choose a future deadline', 'Set “Needed by” at least five minutes from now, then save the request again.', 'warning');
+      return;
+    }
+    if (deadlineInput) deadlineInput.setCustomValidity('');
+    const submitBtn = needsForm.querySelector('[type="submit"]');
+    if (submitBtn) submitBtn.disabled = true;
+    try {
+      const response = await fetch(BACKEND + '/api/needs', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${sessionStorage.getItem('fbIdToken') || ''}` },
+        body: JSON.stringify({
+          ngoName: String(fields.get('ngoName') || '').trim(),
+          title: String(fields.get('title') || '').trim(),
+          category: fields.get('category'),
+          quantity: Number(fields.get('quantity')),
+          unit: fields.get('unit'),
+          deadline: new Date(fields.get('deadline')).getTime(),
+          description: String(fields.get('description') || '').trim(),
+        }),
+      });
+      const result = await response.json();
+      if (!response.ok || !result.success) throw new Error(result.error || 'Could not post this need.');
+      appendPostedNeed(result.need);
+      showToast('📋 Need Posted!', 'Your request is saved. Matching donors have been notified.', 'success');
+      needsForm.reset();
+    } catch (error) {
+      showToast('⚠️ Could Not Post Need', error.message || 'Please try again when the server is available.', 'warning');
+    } finally {
+      if (submitBtn) submitBtn.disabled = false;
+    }
   });
 }
 
-// ──────────────────────────────────────
-// SMS CALL BUTTONS (Twilio integration)
-// ──────────────────────────────────────
-function initSMSCallButtons() {
-  document.querySelectorAll('[data-sms]').forEach(btn => {
-    btn.addEventListener('click', async () => {
-      const phone = btn.dataset.sms;
-      const message = btn.dataset.smsmsg || 'Hello from FoodBridge Ultra!';
-      showToast('📱 Sending SMS...', `Sending to ${phone}`, 'info', 2000);
-      try {
-        const res = await fetch(BACKEND + '/api/sms', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ to: phone, message }),
-        });
-        const data = await res.json();
-        if (data.success) {
-          showToast('✅ SMS Sent', data.demo ? 'SMS logged (demo mode — add Twilio keys to send for real)' : `Sent to ${phone}`, 'success');
-        }
-      } catch (e) {
-        showToast('📱 SMS', 'Demo: SMS would be sent via Twilio in production', 'info');
-      }
-    });
-  });
-
-  document.querySelectorAll('[data-call]').forEach(btn => {
-    btn.addEventListener('click', async () => {
-      const phone = btn.dataset.call;
-      showToast('📞 Calling...', `Placing call to ${phone}`, 'info', 2000);
-      try {
-        const res = await fetch(BACKEND + '/api/call', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ to: phone, message: 'Hello from FoodBridge Ultra. You have a new task.' }),
-        });
-        const data = await res.json();
-        showToast('✅ Call Placed', data.demo ? 'Call simulated (add Twilio keys for real calls)' : `Calling ${phone}`, 'success');
-      } catch (e) {
-        showToast('📞 Call', 'Demo: Call would be placed via Twilio in production', 'info');
-      }
-    });
-  });
+async function initLiveNeeds() {
+  const grid = document.getElementById('activeNeedsGrid');
+  if (!grid) return;
+  grid.replaceChildren();
+  const message = document.createElement('p');
+  message.className = 'activity-empty';
+  message.textContent = 'Loading saved food requests…';
+  grid.appendChild(message);
+  try {
+    const response = await fetch(`${BACKEND}/api/needs`, { cache: 'no-store' });
+    const result = await response.json();
+    if (!response.ok || !result.success) throw new Error(result.error || 'Requests are unavailable.');
+    const currentNeeds = (result.needs || []).filter(need => Number.isFinite(Number(need.deadline)) && Number(need.deadline) > Date.now());
+    grid.replaceChildren();
+    if (!currentNeeds.length) {
+      message.textContent = 'No current food requests. Requests disappear from this list after their needed-by time.';
+      grid.appendChild(message);
+      return;
+    }
+    currentNeeds.forEach(appendPostedNeed);
+  } catch (error) {
+    message.textContent = error.message || 'Could not load saved food requests.';
+  }
 }
+function initOrganizationHandoffs() {
+  const section = document.getElementById('organizationHandoffs');
+  const list = document.getElementById('organizationHandoffList');
+  const refresh = document.getElementById('refreshOrgHandoffs');
+  if (!section || !list || !refresh) return;
+  let role = '';
+  let loading = false;
+  try { role = sessionStorage.getItem('fbUserRole') || ''; } catch (_) {}
+  section.hidden = false;
 
-// ──────────────────────────────────────
+  const load = async () => {
+    if (loading || document.visibilityState === 'hidden') return;
+    const token = (() => { try { return sessionStorage.getItem('fbIdToken') || ''; } catch (_) { return ''; } })();
+    list.replaceChildren();
+    const message = document.createElement('p');
+    message.className = 'activity-empty';
+    if (role !== 'ngo') {
+      message.textContent = 'Organization view: sign in through the Organization portal to see pickups assigned to that organization. The volunteer must start GPS sharing before a location appears.';
+      list.appendChild(message);
+      return;
+    }
+    if (!token) {
+      message.textContent = 'Sign in as your organization to view its active volunteer pickups.';
+      list.appendChild(message);
+      return;
+    }
+    message.textContent = 'Loading active volunteer pickups…';
+    list.appendChild(message);
+    loading = true;
+    refresh.disabled = true;
+    try {
+      const response = await fetch(BACKEND + '/api/tasks/organization/active', {
+        headers: { Authorization: 'Bearer ' + token },
+        cache: 'no-store',
+      });
+      const result = await response.json();
+      if (!response.ok || !result.success) throw new Error(result.error || 'Active pickups are unavailable.');
+      list.replaceChildren();
+      if (!result.tasks?.length) {
+        message.textContent = 'No active volunteer pickups for this organization yet. A task appears here after a volunteer accepts one of your matched donations.';
+        list.appendChild(message);
+        return;
+      }
+      result.tasks.forEach(task => {
+        const card = document.createElement('article');
+        card.className = 'task-card';
+        const title = document.createElement('h3');
+        title.textContent = task.donation?.title || 'Food pickup';
+        const details = document.createElement('p');
+        details.className = 'muted';
+        details.textContent = (task.donation?.quantity ?? 'Quantity pending') + ' ' + (task.donation?.unit || 'items') + ' · ' + (task.volunteer?.name || 'Assigned volunteer') + ' · ' + String(task.status || 'unknown').replaceAll('_', ' ');
+        const id = document.createElement('p');
+        id.className = 'muted';
+        id.textContent = 'Task ID: ' + String(task.id);
+        const track = document.createElement('a');
+        track.className = 'btn btn-primary';
+        track.href = 'live-tracking.html?taskId=' + encodeURIComponent(task.id);
+        track.textContent = 'Open live location';
+        card.append(title, details, id, track);
+        list.appendChild(card);
+      });
+    } catch (error) {
+      message.textContent = error.message || 'Could not load active volunteer pickups.';
+      list.replaceChildren(message);
+    } finally {
+      loading = false;
+      refresh.disabled = false;
+    }
+  };
+  window.refreshOrganizationHandoffs = load;
+  refresh.addEventListener('click', load);
+  load();
+  // Refresh after socket hints, on return to the page, and periodically as a fallback.
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') load(); });
+  window.setInterval(load, 12000);
+}
+function initDashboardLiveFeed() {
+  const tbody = document.getElementById('liveDonationsTableBody');
+  if (!tbody) return;
+  const emptyRow = document.createElement('tr');
+  const emptyCell = document.createElement('td'); emptyCell.colSpan = 7;
+  emptyCell.className = 'activity-empty'; emptyCell.textContent = 'Loading saved donations…';
+  emptyRow.appendChild(emptyCell); tbody.replaceChildren(emptyRow);
+  const load = async () => {
+    try {
+      const response = await fetch(`${BACKEND}/api/donations`);
+      const result = await response.json();
+      if (!response.ok || !result.success) throw new Error(result.error || 'Donations unavailable.');
+      const donations = result.donations || [];
+      tbody.replaceChildren();
+      if (!donations.length) {
+        emptyCell.textContent = 'No saved donations yet.'; emptyRow.replaceChildren(emptyCell); tbody.appendChild(emptyRow); return;
+      }
+      donations.forEach(donation => {
+        const row = document.createElement('tr');
+        const food = document.createElement('td');
+        const title = document.createElement('div'); title.className = 'food-name'; title.textContent = donation.title || 'Food donation';
+        const location = document.createElement('div'); location.className = 'food-qty'; location.textContent = 'Pickup address is shared after an assignment is saved.';
+        food.append(title, location);
+        const donor = document.createElement('td'); donor.textContent = donation.donorName || 'Donor';
+        const quantity = document.createElement('td'); quantity.textContent = `${donation.quantity} ${donation.unit || 'items'}`;
+        const expiry = document.createElement('td');
+        expiry.textContent = Number.isFinite(Number(donation.expiryTime)) ? new Date(Number(donation.expiryTime)).toLocaleString() : '—';
+        const status = document.createElement('td');
+        const badge = document.createElement('span'); badge.className = 'badge badge-green'; badge.textContent = String(donation.status || 'unknown').replaceAll('_', ' '); status.appendChild(badge);
+        const score = document.createElement('td'); score.textContent = Number.isFinite(Number(donation.matchScore)) ? `${donation.matchScore}/100` : '—';
+        const action = document.createElement('td');
+        if (donation.status === 'available') {
+          const claim = document.createElement('button'); claim.type = 'button'; claim.className = 'btn btn-sm btn-primary claim-btn'; claim.dataset.donationId = donation.id; claim.textContent = 'Claim'; action.appendChild(claim);
+        } else action.textContent = '—';
+        row.append(food, donor, quantity, expiry, status, score, action); tbody.appendChild(row);
+      });
+    } catch (error) {
+      emptyCell.textContent = error.message || 'Could not load donations.'; emptyRow.replaceChildren(emptyCell); tbody.replaceChildren(emptyRow);
+    }
+  };
+  load(); window.setInterval(load, 30000);
+}
 // INIT ALL
 // ──────────────────────────────────────
 document.addEventListener('DOMContentLoaded', () => {
-  // Load Socket.io client from backend
-  if (typeof io === 'undefined') {
-    const script = document.createElement('script');
-    script.src = BACKEND + '/socket.io/socket.io.js';
-    script.onload = () => initSocket();
-    script.onerror = () => {}; // Silent fail
-    document.head.appendChild(script);
-  } else {
-    initSocket();
-  }
-
-  initNav();
-  initCounters();
-  initScrollReveal();
-  initFoodScanner();
-  initVoiceCommand();
-  initHeatmap();
-  initForecastChart();
-  initTracking();
-  initDonorForm();
-  initTaskActions();
-  initClaimButtons();
-  initPledgeButtons();
-  initCarbonPassport();
-  initExpiryTimers();
-  initActivityFeed();
-  initAutoDemoToasts();
-  initDashboardChart();
-  initFoodStory();
-  initLiveVolunteers();
-  initGlobalCounter();
-  initPageTransitions();
-  initReportButton();
-  initNeedsForm();
-  initSMSCallButtons();
-  initFloatingChat();
-
-  console.log('%c🍱 FoodBridge Ultra v3', 'font-size:20px;font-weight:bold;color:#26a865;background:#0a3d1f;padding:8px 16px;border-radius:8px');
-  console.log('%c10 World-First Features · AI · Live Tracking · Carbon Passport · Firebase · Twilio', 'font-size:12px;color:#4dbf7e');
-  console.log('%c✅ All systems operational — Backend: ' + BACKEND, 'font-size:12px;color:#9ca3af');
+  const initializers = [
+    initSocket, initNav, initAccountNavigation, initCounters, initScrollReveal, initFoodScanner,
+    initHeatmap, initForecastChart, initTracking,
+    initDonorForm, initTaskActions, initVolunteerTasks, initClaimButtons,
+    initExpiryTimers, initActivityFeed, initDashboardChart,
+    initFoodStory, initLiveVolunteers, initGlobalCounter, initDashboardLiveFeed,
+    initPageTransitions, initReportButton, initNeedsForm, initLiveNeeds, initOrganizationHandoffs,
+  ];
+  initializers.forEach(initialize => {
+    try { initialize(); }
+    catch (error) { console.error(`[FoodBridge] ${initialize.name} failed:`, error); }
+  });
 });
-
-// 🤖 FLOATING AI CHATBOT WIDGET
-function initFloatingChat() {
-  const css = `
-    .fb-chat-widget {
-      position: fixed;
-      bottom: 30px;
-      right: 30px;
-      z-index: 9999;
-      display: flex;
-      flex-direction: column;
-      align-items: flex-end;
-      font-family: 'Inter', sans-serif;
-    }
-    .fb-chat-btn {
-      width: 60px;
-      height: 60px;
-      background: var(--green-600);
-      border-radius: 50%;
-      box-shadow: 0 10px 25px rgba(34, 197, 94, 0.4);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 1.8rem;
-      cursor: pointer;
-      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-      border: none;
-      color: white;
-    }
-    .fb-chat-btn:hover {
-      transform: scale(1.1) rotate(5deg);
-      background: var(--green-500);
-    }
-    .fb-chat-popup {
-      position: absolute;
-      bottom: 80px;
-      right: 0;
-      width: 350px;
-      height: 450px;
-      background: white;
-      border-radius: 16px;
-      box-shadow: 0 15px 50px rgba(0,0,0,0.15);
-      display: none;
-      flex-direction: column;
-      overflow: hidden;
-      border: 1px solid #e2e8f0;
-      transform-origin: bottom right;
-      transition: all 0.3s ease;
-    }
-    .fb-chat-popup.open {
-      display: flex;
-      animation: chat-bounce 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-    }
-    @keyframes chat-bounce {
-      0% { opacity: 0; transform: scale(0.8) translateY(20px); }
-      100% { opacity: 1; transform: scale(1) translateY(0); }
-    }
-    .fb-chat-header {
-      padding: 15px;
-      background: var(--dark);
-      color: white;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-    .fb-chat-body {
-      flex: 1;
-      padding: 15px;
-      overflow-y: auto;
-      background: #f8fafc;
-      font-size: 0.9rem;
-    }
-    .fb-chat-msg {
-      margin-bottom: 12px;
-      padding: 8px 12px;
-      border-radius: 12px;
-      max-width: 85%;
-      line-height: 1.4;
-    }
-    .fb-chat-msg.user {
-      background: var(--green-600);
-      color: white;
-      margin-left: auto;
-      border-bottom-right-radius: 2px;
-    }
-    .fb-chat-msg.ai {
-      background: white;
-      color: var(--dark);
-      margin-right: auto;
-      border: 1px solid #e2e8f0;
-      border-bottom-left-radius: 2px;
-    }
-    .fb-chat-footer {
-      padding: 12px;
-      background: white;
-      border-top: 1px solid #e2e8f0;
-      display: flex;
-      gap: 8px;
-    }
-    .fb-chat-input {
-      flex: 1;
-      padding: 8px 15px;
-      border: 1px solid #e2e8f0;
-      border-radius: 20px;
-      outline: none;
-      font-size: 0.85rem;
-    }
-  `;
-
-  const styleSheet = document.createElement("style");
-  styleSheet.innerText = css;
-  document.head.appendChild(styleSheet);
-
-  const widget = document.createElement("div");
-  widget.className = "fb-chat-widget";
-  widget.innerHTML = `
-    <div class="fb-chat-popup" id="fbChatPopup">
-      <div class="fb-chat-header">
-        <div style="display:flex;align-items:center;gap:10px">
-          <span style="font-size:1.2rem">🤖</span>
-          <div style="line-height:1">
-            <div style="font-weight:700;font-size:0.9rem">FoodBridge AI</div>
-            <span style="font-size:0.7rem;opacity:0.8">English, Hindi, Telugu</span>
-          </div>
-        </div>
-        <button id="fbChatClose" style="background:none;border:none;color:white;cursor:pointer;font-size:1.2rem">&times;</button>
-      </div>
-      <div class="fb-chat-body" id="fbChatBody">
-        <div class="fb-chat-msg ai">Namaste! 👋 I'm your AI assistant. How can I help you save food today?</div>
-      </div>
-      <div class="fb-chat-footer">
-        <input type="text" class="fb-chat-input" id="fbChatInput" placeholder="Ask me anything..." autocomplete="off">
-        <button id="fbChatSend" style="background:var(--green-600);color:white;border:none;border-radius:50%;width:32px;height:32px;display:flex;align-items:center;justify-content:center;cursor:pointer">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
-        </button>
-      </div>
-    </div>
-    <button class="fb-chat-btn" id="fbChatBtn">🤖</button>
-  `;
-  document.body.appendChild(widget);
-
-  const btn = document.getElementById('fbChatBtn');
-  const popup = document.getElementById('fbChatPopup');
-  const close = document.getElementById('fbChatClose');
-  const input = document.getElementById('fbChatInput');
-  const body = document.getElementById('fbChatBody');
-  const send = document.getElementById('fbChatSend');
-
-  btn.onclick = () => popup.classList.toggle('open');
-  close.onclick = () => popup.classList.remove('open');
-
-  async function sendMessage() {
-    const msg = input.value.trim();
-    if (!msg) return;
-
-    // Add user message
-    const userMsg = document.createElement('div');
-    userMsg.className = 'fb-chat-msg user';
-    userMsg.innerText = msg;
-    body.appendChild(userMsg);
-    input.value = '';
-    body.scrollTop = body.scrollHeight;
-
-    // Thinking...
-    const aiMsg = document.createElement('div');
-    aiMsg.className = 'fb-chat-msg ai';
-    aiMsg.innerText = '...';
-    body.appendChild(aiMsg);
-    body.scrollTop = body.scrollHeight;
-
-    try {
-      const resp = await fetch(BACKEND + '/api/ai/chat', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ message: msg })
-      });
-      const data = await resp.json();
-      aiMsg.innerText = data.reply || "I'm offline right now.";
-    } catch (e) {
-      aiMsg.innerText = "Error connecting to AI Assistant.";
-    }
-    body.scrollTop = body.scrollHeight;
-  }
-
-  send.onclick = sendMessage;
-  input.onkeypress = (e) => { if (e.key === 'Enter') sendMessage(); };
-}
