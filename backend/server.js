@@ -167,7 +167,7 @@ function httpError(status, message) {
   return Object.assign(new Error(message), { status });
 }
 
-async function getFirebaseProfile(req, { role, verified = true } = {}) {
+async function getFirebaseProfile(req, { role, verified = true, requireVerifiedEmail = false } = {}) {
   if (!db) throw httpError(503, 'Account services are unavailable until Firebase is configured.');
   const header = String(req.headers.authorization || '');
   const token = header.startsWith('Bearer ') ? header.slice(7) : '';
@@ -180,7 +180,8 @@ async function getFirebaseProfile(req, { role, verified = true } = {}) {
     const profile = snapshot.data();
     if (role && profile.role !== role) throw httpError(403, `This action requires a ${role === 'ngo' ? 'organization' : role} account.`);
     if (verified && profile.verified !== true) throw httpError(403, 'Your partner profile is awaiting verification.');
-    return { uid: decoded.uid, profile };
+    if (requireVerifiedEmail && decoded.email_verified !== true) throw httpError(403, 'Verify your email address before posting donations.');
+    return { uid: decoded.uid, profile, emailVerified: decoded.email_verified === true };
   } catch (error) {
     if (error.status) throw error;
     if (String(error.code || '').startsWith('auth/')) throw httpError(401, 'Your sign-in session expired. Sign in again.');
@@ -592,7 +593,7 @@ app.post('/api/auth/register', async (req, res) => {
     const decoded = await admin.auth().verifyIdToken(token);
     const role = String(req.body?.role || '');
     const name = String(req.body?.name || '').trim().slice(0, 120);
-    if (!['volunteer', 'ngo'].includes(role)) return res.status(400).json({ success: false, error: 'Choose volunteer or organization access.' });
+    if (!['volunteer', 'ngo', 'donor'].includes(role)) return res.status(400).json({ success: false, error: 'Choose donor, volunteer, or organization access.' });
     if (!name) return res.status(400).json({ success: false, error: 'Your name is required.' });
     const ref = db.collection('users').doc(decoded.uid);
     const existing = await ref.get();
@@ -608,11 +609,12 @@ app.post('/api/auth/register', async (req, res) => {
     }
     const profile = {
       id: decoded.uid, email: decoded.email || '', name,
-      role, verified: false, createdAt: Date.now(),
+      role, verified: role === 'donor', createdAt: Date.now(),
       notificationPreferences: { email: req.body?.notificationPreferences?.email === true, sms: req.body?.notificationPreferences?.sms === true },
       ...(role === 'ngo' ? { organizationName: String(req.body?.organizationName || '').trim().slice(0, 160), registrationNumber: String(req.body?.registrationNumber || '').trim().slice(0, 100), phone: String(req.body?.phone || '').trim().slice(0, 40), address: String(req.body?.address || '').trim().slice(0, 300) } : { phone: String(req.body?.phone || '').trim().slice(0, 40) }),
     };
     if (role === 'ngo' && !profile.organizationName) return res.status(400).json({ success: false, error: 'Organization name is required.' });
+    if (role === 'donor' && !profile.phone) return res.status(400).json({ success: false, error: 'A contact phone is required for donor accounts.' });
     if (profile.notificationPreferences.sms && !/^\+[1-9]\d{7,14}$/.test(profile.phone)) return res.status(400).json({ success: false, error: 'To opt in to SMS, enter a phone number with country code, such as +14155552671.' });
     if (role === 'ngo') {
       const ngoProfile = { ...profile, name: profile.organizationName, ngoName: profile.organizationName };
@@ -685,7 +687,7 @@ app.post('/api/auth/verify-token', async (req, res) => {
       const admin   = require('firebase-admin');
       const decoded = await admin.auth().verifyIdToken(token);
       const snap    = await db.collection('users').doc(decoded.uid).get();
-      if (snap.exists) return res.json({ valid: true, user: snap.data() });
+      if (snap.exists) return res.json({ valid: true, emailVerified: decoded.email_verified === true, user: snap.data() });
     }
     return res.status(db ? 401 : 503).json({ valid: false, error: db ? 'User profile not found' : 'Authentication is unavailable until Firebase is configured' });
   } catch (e) {
@@ -762,7 +764,8 @@ app.post('/api/admin/accounts/:uid/approve', async (req, res) => {
 
 app.post('/api/donations', async (req, res) => {
   try {
-    const { donorId, donorName, donorPhone, donorConfirmsUntouched, donorConfirmsInspected, title, description, category,
+    const donor = await getFirebaseProfile(req, { role: 'donor', verified: true, requireVerifiedEmail: true });
+    const { donorConfirmsUntouched, donorConfirmsInspected, title, description, category,
             quantity, unit, availableFrom, expiryTime, location, dietary, photos } = req.body;
 
     if (donorConfirmsUntouched !== true) {
@@ -777,7 +780,9 @@ app.post('/api/donations', async (req, res) => {
     if (!Number.isFinite(Number(quantity)) || Number(quantity) <= 0 || !Number.isFinite(Number(expiryTime)) || Number(expiryTime) <= Date.now()) {
       return res.status(400).json({ error: 'Quantity must be positive and expiry must be in the future.' });
     }
-    if (!donorName?.trim() || !donorPhone?.trim()) return res.status(400).json({ error: 'Donor name and contact phone are required.' });
+    const donorName = String(donor.profile.name || '').trim();
+    const donorPhone = String(donor.profile.phone || '').trim();
+    if (!donorName || !donorPhone) return res.status(400).json({ error: 'Complete your donor profile with a name and contact phone before posting.' });
     if (!db) return res.status(503).json({ error: 'Persistent storage is unavailable. Configure Firebase before posting donations.' });
 
     const donationId      = 'd_' + uuidv4();
@@ -788,8 +793,8 @@ app.post('/api/donations', async (req, res) => {
 
     if (!location || !location.address) return res.status(400).json({ error: 'A pickup address is required' });
     const donation = {
-      id: donationId, donorId: donorId || 'anon', donorName: donorName.trim(),
-      donorPhone: donorPhone.trim(), title: title.trim(), description: description || '',
+      id: donationId, donorId: donor.uid, donorName,
+      donorPhone, title: String(title).trim(), description: description || '',
       donorSmsConsent: req.body?.donorSmsConsent === true,
       donorConfirmsUntouched: true,
       untouchedConfirmedAt: Date.now(),
@@ -823,7 +828,7 @@ app.post('/api/donations', async (req, res) => {
     res.json({ success: true, donationId, urgencyScore, match: matchResult });
   } catch (e) {
     console.error('POST /api/donations error:', e.message);
-    res.status(500).json({ error: e.message });
+    res.status(e.status || 500).json({ success: false, error: e.message || 'The donation could not be saved.' });
   }
 });
 
@@ -1777,7 +1782,7 @@ server.on('error', (err) => {
   throw err;
 });
 
-server.listen(PORT, () => {
+server.listen(PORT, '0.0.0.0', () => {
   console.log('');
   console.log('  ╔══════════════════════════════════════════╗');
   console.log('  ║   FoodBridge  v4                         ║');

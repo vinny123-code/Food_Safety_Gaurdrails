@@ -23,6 +23,16 @@ The current website source is served from this project folder. If the browser re
 
 SMS and email notifications are implemented as opt-in operational updates. They remain unavailable until Twilio and SendGrid are configured in `backend/.env`; a provider's sender number/address must also be approved. A route estimate is not live traffic guidance.
 
+## Hosted live demo (Render)
+
+This repository includes a Render Blueprint in `render.yaml`. In Render, create a new Blueprint and connect this private GitHub repository; Render builds and runs the Node server, which serves both the website and API from one URL. The health check is `/api/health`.
+
+Before the first deploy, add the Firebase Admin project ID, service-account email and private key, Firebase Web API key, web app ID, auth domain, and the comma-separated administrator UID list as Render environment variables. Never paste these values into GitHub or a source file. Optional integrations (USDA, OpenRouteService, Groq, Twilio, and SendGrid) can be configured later in the Render service environment. After Render assigns the live hostname, add that hostname to Firebase Authentication's authorized domains. Firebase email/password sign-in must be enabled.
+
+Donors must create a donor account, verify their email, and sign in before a donation can be posted. The API derives donor identity and contact details from the verified Firebase profile; it rejects anonymous donation posts. Organizations and volunteers continue to use their separate role accounts and approval workflow.
+
+The free Render service can sleep while idle and may take about a minute to wake on its next visit. Its filesystem is temporary; FoodBridge records belong in Firestore. See [Render's free service limits](https://render.com/docs/free).
+
 ## API configuration
 
 Keep credentials in `backend/.env`; never place service-account credentials in browser code or commit `.env`.

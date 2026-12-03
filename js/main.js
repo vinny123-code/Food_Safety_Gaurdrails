@@ -397,7 +397,7 @@ function initDonorForm() {
     }
     try {
       const response = await fetch(`${BACKEND}/api/donations`, {
-        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(fields),
+        method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${sessionStorage.getItem('fbIdToken') || ''}` }, body: JSON.stringify(fields),
       });
       const result = await response.json();
       if (!response.ok || !result.success) throw new Error(result.error || 'The donation could not be saved.');

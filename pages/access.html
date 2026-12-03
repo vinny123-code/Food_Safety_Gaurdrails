@@ -2,11 +2,11 @@
 <html lang="en">
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="description" content="Sign in or create a verified FoodBridge volunteer or community organization account.">
+  <meta name="description" content="Sign in or create a FoodBridge donor, volunteer, or community organization account.">
   <title>Sign in | FoodBridge</title><link rel="stylesheet" href="../css/style.css">
   <script src="../js/api-guard.js?v=4"></script>
   <style>
-    body{background:#f5f7f3}.auth-shell{min-height:100vh;padding:104px 1.2rem 3rem;display:grid;place-items:center;background:radial-gradient(ellipse at 14% 10%,#e3f4e8 0,transparent 32%),radial-gradient(ellipse at 90% 90%,#fff0d5 0,transparent 28%),#f7f8f5}.auth-layout{width:min(100%,1040px);display:grid;grid-template-columns:.92fr 1.08fr;overflow:hidden;background:#fff;border:1px solid #e5eae3;border-radius:26px;box-shadow:0 28px 80px rgba(21,52,32,.12)}.auth-aside{position:relative;overflow:hidden;padding:clamp(2rem,5vw,3.5rem);background:#103c29;color:#fff;display:flex;flex-direction:column;justify-content:space-between;min-height:630px}.auth-aside:after{content:"";position:absolute;width:370px;height:370px;right:-180px;bottom:-150px;border:1px solid #ffffff20;border-radius:50%;box-shadow:0 0 0 35px #ffffff08,0 0 0 75px #ffffff06}.auth-brand{font:700 1.35rem var(--font-display)}.auth-brand span{color:#a7e3b8}.auth-aside h1{position:relative;z-index:1;font:700 clamp(2.5rem,5vw,4rem)/1.06 var(--font-display);letter-spacing:-.04em;margin:2.2rem 0 1rem}.auth-aside p{position:relative;z-index:1;color:#d0e1d5;max-width:350px}.auth-points{position:relative;z-index:1;display:grid;gap:.9rem;margin-top:2rem;color:#e2eee5;font-size:.92rem}.auth-points span:before{content:"✓";color:#93dfa9;margin-right:.65rem;font-weight:800}.auth-panel{padding:clamp(1.4rem,4vw,3rem)}.auth-panel h2{font:700 2rem var(--font-display);margin:.4rem 0}.auth-panel>p{color:#667067;margin-bottom:1.25rem}.role-picker{display:grid;grid-template-columns:1fr 1fr;gap:.65rem;margin:1rem 0 1.3rem}.role-choice{border:1px solid #e0e6df;border-radius:13px;padding:.85rem .9rem;text-align:left;background:#fff;color:#303c33;transition:.2s}.role-choice[aria-pressed=true]{border-color:#25814e;background:#eff8f1;box-shadow:0 0 0 2px #25814e18}.role-choice strong{display:block;font-size:.92rem}.role-choice small{display:block;color:#778078;margin-top:.2rem}.auth-tabs{display:flex;gap:1.2rem;border-bottom:1px solid #e7ebe6;margin-bottom:1rem}.auth-tab{padding:.55rem .1rem;color:#737d74;font-weight:700;border-bottom:2px solid transparent}.auth-tab.active{color:#176b3d;border-color:#21834d}.auth-form .form-group{margin-bottom:.9rem}.auth-form .btn{width:100%;justify-content:center;margin-top:.35rem}.auth-message{padding:.85rem 1rem;border-radius:11px;margin:1rem 0;font-size:.9rem;background:#edf8f1;color:#205c37}.auth-message.error{background:#fff0ed;color:#a33b2d}.auth-message:empty{display:none}.auth-small{font-size:.8rem;color:#778078;margin-top:1rem}.auth-hidden{display:none!important}.ngo-fields{padding:.8rem;background:#f8faf7;border-radius:12px;margin:.6rem 0}.home-link{font-size:.88rem;color:#297447;font-weight:700}@media(max-width:760px){.auth-shell{padding:88px .8rem 1.5rem}.auth-layout{grid-template-columns:1fr}.auth-aside{min-height:0;padding:1.5rem 1.4rem}.auth-aside h1{font-size:2.45rem;margin:1.5rem 0 .7rem}.auth-points{grid-template-columns:1fr 1fr;font-size:.8rem;margin-top:1.2rem}.auth-brand{font-size:1.1rem}.auth-panel{padding:1.4rem}}
+    body{background:#f5f7f3}.auth-shell{min-height:100vh;padding:104px 1.2rem 3rem;display:grid;place-items:center;background:radial-gradient(ellipse at 14% 10%,#e3f4e8 0,transparent 32%),radial-gradient(ellipse at 90% 90%,#fff0d5 0,transparent 28%),#f7f8f5}.auth-layout{width:min(100%,1040px);display:grid;grid-template-columns:.92fr 1.08fr;overflow:hidden;background:#fff;border:1px solid #e5eae3;border-radius:26px;box-shadow:0 28px 80px rgba(21,52,32,.12)}.auth-aside{position:relative;overflow:hidden;padding:clamp(2rem,5vw,3.5rem);background:#103c29;color:#fff;display:flex;flex-direction:column;justify-content:space-between;min-height:630px}.auth-aside:after{content:"";position:absolute;width:370px;height:370px;right:-180px;bottom:-150px;border:1px solid #ffffff20;border-radius:50%;box-shadow:0 0 0 35px #ffffff08,0 0 0 75px #ffffff06}.auth-brand{font:700 1.35rem var(--font-display)}.auth-brand span{color:#a7e3b8}.auth-aside h1{position:relative;z-index:1;font:700 clamp(2.5rem,5vw,4rem)/1.06 var(--font-display);letter-spacing:-.04em;margin:2.2rem 0 1rem}.auth-aside p{position:relative;z-index:1;color:#d0e1d5;max-width:350px}.auth-points{position:relative;z-index:1;display:grid;gap:.9rem;margin-top:2rem;color:#e2eee5;font-size:.92rem}.auth-points span:before{content:"✓";color:#93dfa9;margin-right:.65rem;font-weight:800}.auth-panel{padding:clamp(1.4rem,4vw,3rem)}.auth-panel h2{font:700 2rem var(--font-display);margin:.4rem 0}.auth-panel>p{color:#667067;margin-bottom:1.25rem}.role-picker{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.65rem;margin:1rem 0 1.3rem}.role-choice{border:1px solid #e0e6df;border-radius:13px;padding:.85rem .9rem;text-align:left;background:#fff;color:#303c33;transition:.2s}.role-choice[aria-pressed=true]{border-color:#25814e;background:#eff8f1;box-shadow:0 0 0 2px #25814e18}.role-choice strong{display:block;font-size:.92rem}.role-choice small{display:block;color:#778078;margin-top:.2rem}.auth-tabs{display:flex;gap:1.2rem;border-bottom:1px solid #e7ebe6;margin-bottom:1rem}.auth-tab{padding:.55rem .1rem;color:#737d74;font-weight:700;border-bottom:2px solid transparent}.auth-tab.active{color:#176b3d;border-color:#21834d}.auth-form .form-group{margin-bottom:.9rem}.auth-form .btn{width:100%;justify-content:center;margin-top:.35rem}.auth-message{padding:.85rem 1rem;border-radius:11px;margin:1rem 0;font-size:.9rem;background:#edf8f1;color:#205c37}.auth-message.error{background:#fff0ed;color:#a33b2d}.auth-message:empty{display:none}.auth-small{font-size:.8rem;color:#778078;margin-top:1rem}.auth-hidden{display:none!important}.ngo-fields{padding:.8rem;background:#f8faf7;border-radius:12px;margin:.6rem 0}.home-link{font-size:.88rem;color:#297447;font-weight:700}@media(max-width:760px){.role-picker{grid-template-columns:1fr}.auth-shell{padding:88px .8rem 1.5rem}.auth-layout{grid-template-columns:1fr}.auth-aside{min-height:0;padding:1.5rem 1.4rem}.auth-aside h1{font-size:2.45rem;margin:1.5rem 0 .7rem}.auth-points{grid-template-columns:1fr 1fr;font-size:.8rem;margin-top:1.2rem}.auth-brand{font-size:1.1rem}.auth-panel{padding:1.4rem}}
   </style>
 </head>
 <body>
@@ -14,7 +14,7 @@
   <main class="auth-shell"><section class="auth-layout">
     <aside class="auth-aside"><div><a class="auth-brand" href="../index.html">Food<span>Bridge</span></a><h1>Move good food forward.</h1><p>One trusted network connecting community organizations, volunteers, and the meals that need a next stop.</p></div><div class="auth-points"><span>Role-specific workspaces</span><span>Verified partner network</span><span>Live delivery updates</span></div></aside>
     <div class="auth-panel"><a class="home-link" href="portals.html">← Back to portals</a><h2 id="formHeading">Welcome back</h2><p id="formSubheading">Sign in to continue to your FoodBridge workspace.</p>
-      <div class="role-picker" role="group" aria-label="Select account type"><button class="role-choice" type="button" data-role="volunteer" aria-pressed="true"><strong>Volunteer</strong><small>Pickups & deliveries</small></button><button class="role-choice" type="button" data-role="ngo" aria-pressed="false"><strong>Organization</strong><small>Needs & receiving</small></button></div>
+      <div class="role-picker" role="group" aria-label="Select account type"><button class="role-choice" type="button" data-role="donor" aria-pressed="false"><strong>Donor</strong><small>Post surplus food</small></button><button class="role-choice" type="button" data-role="volunteer" aria-pressed="true"><strong>Volunteer</strong><small>Pickups & deliveries</small></button><button class="role-choice" type="button" data-role="ngo" aria-pressed="false"><strong>Organization</strong><small>Needs & receiving</small></button></div>
       <div class="auth-tabs" role="tablist"><button type="button" class="auth-tab active" id="signinTab" role="tab" aria-selected="true">Sign in</button><button type="button" class="auth-tab" id="registerTab" role="tab" aria-selected="false">Create account</button></div>
       <button type="button" id="signOutButton" class="auth-hidden" style="border:0;background:none;color:#297447;font-weight:700;cursor:pointer;margin:0 0 .8rem;padding:0">Sign out of this account</button>
       <div class="auth-message" id="authMessage" role="status" aria-live="polite"></div>
@@ -41,8 +41,8 @@
     const query = new URLSearchParams(location.search);
     let storedRole = '';
     try { storedRole = sessionStorage.getItem('fbUserRole') || ''; } catch (_) {}
-    let role = query.get('role') === 'ngo' || (!query.has('role') && storedRole === 'ngo') ? 'ngo' : 'volunteer';
-    let mode = 'signin';
+    let role = ['donor', 'ngo', 'volunteer'].includes(query.get('role')) ? query.get('role') : (!query.has('role') && ['donor', 'ngo'].includes(storedRole) ? storedRole : 'volunteer');
+    let mode = query.get('mode') === 'register' ? 'register' : 'signin';
     const message = (text, error = false) => { $('authMessage').textContent = text; $('authMessage').classList.toggle('error', error); };
     function friendlyError(error) {
       const messages = {
@@ -63,16 +63,16 @@
       const code = rawError.split(/[:(]/)[0].trim().toUpperCase();
       return messages[code] || error?.message || 'We could not complete sign-in. Please try again.';
     }
-    const roleName = () => role === 'ngo' ? 'organization' : 'volunteer';
+    const roleName = () => role === 'ngo' ? 'organization' : role;
     function workspaceAfterSignIn() {
-      const fallback = role === 'ngo' ? 'needs-board.html' : 'volunteer.html';
+      const fallback = role === 'ngo' ? 'needs-board.html' : role === 'donor' ? 'donor.html' : 'volunteer.html';
       const requested = query.get('next');
       if (!requested) return fallback;
       try {
         const target = new URL(requested, location.origin);
         const allowedPaths = role === 'ngo'
           ? ['/pages/needs-board.html', '/pages/dashboard.html', '/pages/live-tracking.html']
-          : ['/pages/volunteer.html', '/pages/live-tracking.html'];
+          : role === 'donor' ? ['/pages/donor.html'] : ['/pages/volunteer.html', '/pages/live-tracking.html'];
         if (target.origin !== location.origin || !allowedPaths.includes(target.pathname)) return fallback;
         return `${target.pathname}${target.search}${target.hash}`;
       } catch (_) { return fallback; }
@@ -86,9 +86,10 @@
       $('formSubheading').textContent = registering ? 'Create your account to join the FoodBridge network.' : `Sign in to continue to your ${roleName()} workspace.`;
       $('nameGroup').classList.toggle('auth-hidden', !registering);
       $('ngoFields').classList.toggle('auth-hidden', !(registering && role === 'ngo'));
-      $('volunteerPhoneGroup').classList.toggle('auth-hidden', !(registering && role === 'volunteer'));
+      $('volunteerPhoneGroup').classList.toggle('auth-hidden', !(registering && role !== 'ngo'));
       $('notificationChoices').classList.toggle('auth-hidden', !registering);
       $('name').required = registering; $('organizationName').required = registering && role === 'ngo';
+      $('volunteerPhone').required = registering && role !== 'ngo';
       $('password').autocomplete = registering ? 'new-password' : 'current-password';
       $('submitButton').innerHTML = registering ? `Create ${roleName()} account <span aria-hidden="true">→</span>` : `Sign in as ${roleName()} <span aria-hidden="true">→</span>`;
       $('authMessage').textContent = '';
@@ -126,23 +127,29 @@
           sessionStorage.setItem('fbVolunteerId', credential.localId);
           sessionStorage.setItem('fbIdToken', credential.idToken);
           sessionStorage.setItem('fbUserRole', role);
-          sessionStorage.setItem('fbAccountVerified', 'false');
+          sessionStorage.setItem('fbAccountVerified', role === 'donor' ? 'false' : 'false');
           sessionStorage.setItem('fbDisplayName', profile.name);
+          sessionStorage.setItem('fbPhone', profile.phone);
           if (role === 'ngo') sessionStorage.setItem('fbOrgName', profile.organizationName);
-          message('Account created. Check your inbox to verify your email. Your profile is pending partner verification before protected actions are available.');
+          const createdMessage = role === 'donor'
+            ? 'Account created. Verify your email using the message we sent, then sign in to post a donation.'
+            : 'Account created. Check your inbox to verify your email. Your profile is pending partner verification before protected actions are available.';
+          message(createdMessage);
           $('authForm').reset(); mode = 'signin'; render();
-          message('Account created. Check your inbox to verify your email. Your profile is pending partner verification before protected actions are available.');
+          message(createdMessage);
         } else {
           credential = await firebaseRequest('accounts:signInWithPassword', { email, password, returnSecureToken: true });
           const response = await fetch('/api/auth/verify-token', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ token: credential.idToken }) });
           const data = await response.json().catch(() => ({}));
           if (!response.ok || !data.valid) throw new Error(data.error || 'No account profile is connected to this sign-in. Create an account first.');
-          if (data.user.role !== role) throw new Error(`This email is registered for the ${data.user.role === 'ngo' ? 'organization' : 'volunteer'} portal. Choose that portal to continue.`);
+          if (data.user.role !== role) throw new Error(`This email is registered for the ${data.user.role === 'ngo' ? 'organization' : data.user.role} portal. Choose that portal to continue.`);
+          if (role === 'donor' && data.emailVerified !== true) throw new Error('Verify your email using the message from Firebase before signing in to post a donation.');
           sessionStorage.setItem('fbVolunteerId', credential.localId); sessionStorage.setItem('fbIdToken', credential.idToken); sessionStorage.setItem('fbUserRole', role);
           sessionStorage.setItem('fbDisplayName', data.user.name || '');
+          sessionStorage.setItem('fbPhone', data.user.phone || '');
           if (role === 'ngo') sessionStorage.setItem('fbOrgName', data.user.organizationName || data.user.name || '');
           const accountVerified = data.user.verified === true;
-          sessionStorage.setItem('fbAccountVerified', String(accountVerified));
+          sessionStorage.setItem('fbAccountVerified', String(role === 'donor' ? data.emailVerified === true : accountVerified));
           message(accountVerified ? 'Signed in. Opening your workspace…' : 'Signed in. Your profile is under review; opening your workspace in read-only mode.');
           window.setTimeout(() => { location.href = workspaceAfterSignIn(); }, accountVerified ? 250 : 850);
         }
