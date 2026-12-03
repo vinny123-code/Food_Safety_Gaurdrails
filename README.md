@@ -2,6 +2,9 @@
 
 FoodBridge is a local food-rescue website for recording surplus food, organization requests, and volunteer pickup updates. The site uses saved platform records and reports unavailable services explicitly; it does not generate sample donations, safety scores, or impact totals.
 
+- **Live demo:** [foodbridge-app-uqxc.onrender.com](https://foodbridge-app-uqxc.onrender.com)
+- **Service health:** [API health check](https://foodbridge-app-uqxc.onrender.com/api/health)
+
 ## Run locally
 
 1. Double-click `START_WEBSITE.bat`.
@@ -25,9 +28,9 @@ SMS and email notifications are implemented as opt-in operational updates. They 
 
 ## Hosted live demo (Render)
 
-This repository includes a Render Blueprint in `render.yaml`. In Render, create a new Blueprint and connect this private GitHub repository; Render builds and runs the Node server, which serves both the website and API from one URL. The health check is `/api/health`.
+The live website is deployed from the Render Blueprint in `render.yaml`. Render serves the website and API from the same URL; the health check is `/api/health`. The free service may sleep while idle and take about a minute to wake on the next visit.
 
-Before the first deploy, add the Firebase Admin project ID, service-account email and private key, Firebase Web API key, web app ID, auth domain, and the comma-separated administrator UID list as Render environment variables. Never paste these values into GitHub or a source file. Optional integrations (USDA, OpenRouteService, Groq, Twilio, and SendGrid) can be configured later in the Render service environment. After Render assigns the live hostname, add that hostname to Firebase Authentication's authorized domains. Firebase email/password sign-in must be enabled.
+For a new deployment, add the Firebase Admin project ID, service-account email and private key, Firebase Web API key, web app ID, auth domain, and the comma-separated administrator UID list as Render environment variables. Never paste these values into GitHub or a source file. Optional integrations (USDA, OpenRouteService, Groq, Twilio, and SendGrid) must be configured separately in the Render service environment. Add the live hostname to Firebase Authentication's authorized domains and enable Firebase email/password sign-in before testing production login.
 
 Donors must create a donor account, verify their email, and sign in before a donation can be posted. The API derives donor identity and contact details from the verified Firebase profile; it rejects anonymous donation posts. Organizations and volunteers continue to use their separate role accounts and approval workflow.
 
@@ -45,7 +48,7 @@ Partner email and SMS choices are optional and can be changed from the **Notific
 
 This local checkout has Firebase Admin, USDA, and OpenRouteService credentials configured. The OpenRouteService key was verified with a live directions request. Its key stays in `backend/.env`; the app calls `https://api.heigit.org/openrouteservice`, not the retiring `api.openrouteservice.org` host. Groq, Twilio, and SendGrid are not configured. The map display uses OpenStreetMap, so Google Maps is not required.
 
-Firebase Admin enables server-side database access, but Firebase Web Authentication and server-side identity/role checks still need to be configured before opening donation or administration actions to the public. The current project has no verified public deployment URL.
+Firebase Admin is connected on the deployed service. Firebase Web Authentication must be enabled and the Render hostname must be listed in Firebase Authentication's authorized domains before sign-in can be verified in production. Check the service health endpoint and test with authorized accounts before sharing the demo.
 
 ## Optional local vision bridge
 
